@@ -9,7 +9,7 @@
 </p>
 <!-- UNIFIED_EXPLAINER_HERO_END -->
 
-# Perfect multimagic cubes, verified in Lean 4 (K. Rahim Taylor)
+# Perfect multimagic cubes, verified in Lean 4 (K. Rahim Taylor) <meta name="msvalidate.01" content="B888DBA38DFFFF1359DA1521841F1BFE" />
 
 **Explainer (3B1B and ThingyExplainr styles, narrated):** https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/
 
