@@ -1,0 +1,21 @@
+name = "tetramagic4096"
+defaultTargets = ["PerfectTetramagicCube4096", "PerfectTetramagicCube2048"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "PerfectTetramagic4096"
+
+[[lean_lib]]
+name = "PerfectTetramagic4096Witness"
+
+[[lean_lib]]
+name = "PerfectTetramagicCube4096"
+
+[[lean_lib]]
+name = "PerfectTetramagic2048Witness"
+
+[[lean_lib]]
+name = "PerfectTetramagicCube2048"

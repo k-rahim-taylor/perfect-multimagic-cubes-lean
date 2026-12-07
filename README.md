@@ -1,0 +1,26 @@
+# Perfect multimagic cubes, verified in Lean 4 (K. Rahim Taylor)
+
+**Explainer (3B1B and ThingyExplainr styles, narrated):** https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/
+
+## Theorems (all kernel-checked; axioms: propext, Classical.choice, Quot.sound; no sorry, admit or native_decide)
+
+| File | Main theorem | What it proves |
+|---|---|---|
+| PerfectTetramagicCube4096.lean | `PerfectTetramagicCube4096.perfect_tetramagic_cube_lt_8192` | a perfect tetramagic cube (powers 1-4 magic on every row, column, pillar, planar diagonal and space diagonal; normal) of order 4,096 |
+| PerfectTetramagicCube2048.lean | `PerfectTetramagicCube2048.perfect_tetramagic_cube_lt_4096` | the same for order 2,048 |
+| UnifiedMultimagic.lean | `UnifiedMultimagic.unified_multimagic_master_theorem` | dual-distance multimagic invariants: pentamagic 3D cube, tetramagic tesseract, Sierpinski S_8 and T_12, harmonic design on S^11 (zero dependencies) |
+
+The order-128 perfect trimagic cube: https://github.com/k-rahim-taylor/perfect-trimagic-cube-128-lean
+
+## Build
+- `lake build` (Lean leanprover/lean4:v4.37.0-rc2, Mathlib per lake-manifest.json): builds the tetramagic files (6,660 jobs).
+- `lean UnifiedMultimagic.lean` (no dependencies; about 20 s).
+
+## sha256
+- PerfectTetramagic2048Witness.lean: `cd56a0447b345f3256a488dcce7bc4b72417dee02fc7ab2936d6afa4f93eb6dc`
+- PerfectTetramagic4096.lean: `43bc0d9fcec59ec507b6ea453508424a77c65185a0d0b7794e80fb1e9f4e3ba1`
+- PerfectTetramagic4096Witness.lean: `2d1e4dfcc91cd821646abd92405f47e039423df2521ef74a5a3920766b7bb09e`
+- PerfectTetramagicCube2048.lean: `5fa206615edd0daeefc1e571f758dd1c7be600e0efeb2a9e2885e8673385c4fd`
+- PerfectTetramagicCube4096.lean: `56f030792a2061f2f682dbd1f5b6cad2fe22c57832cfd4c837bb540830f6d588`
+- UnifiedMultimagic.lean: `e28de9499011194055a2bf69038daa637402e056e6b9a4dd04fe8cda35dd5608`
+- index.html: `bfb41f3c4b115f80ddfbf700e799ea58c4bdfa29e322b935a1fffaa56b253cdf`
