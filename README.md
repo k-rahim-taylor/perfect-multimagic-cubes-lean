@@ -1,3 +1,14 @@
+<!-- UNIFIED_EXPLAINER_HERO_START -->
+<p align="center">
+  <a href="https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/KRTAYLOR_MULTIMAGIC_UNIFIED.html">
+    <img src="krtaylor_magic_unified_for_github.gif" alt="K. Rahim Taylor — Unified Multimagic Verification Interactive Proof Explainer (Lean 4)" width="100%">
+  </a>
+</p>
+<p align="center">
+  <a href="https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/KRTAYLOR_MULTIMAGIC_UNIFIED.html"><strong>▶ Launch Interactive Proof Explainer</strong></a> &nbsp;·&nbsp; <a href="https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/KRTAYLOR_MULTIMAGIC_UNIFIED.html#mode=m1">3B1B Mode</a> &nbsp;·&nbsp; <a href="https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/KRTAYLOR_MULTIMAGIC_UNIFIED.html#mode=m2">ThingyExplainr Mode</a>
+</p>
+<!-- UNIFIED_EXPLAINER_HERO_END -->
+
 # Perfect multimagic cubes, verified in Lean 4 (K. Rahim Taylor)
 
 **Explainer (3B1B and ThingyExplainr styles, narrated):** https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/
