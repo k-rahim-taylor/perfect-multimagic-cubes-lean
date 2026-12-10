@@ -1,0 +1,82 @@
+A PERFECT TETRAMAGIC NONARY HYPERTIME-CRYSTAL
+K. Rahim Taylor, with Claude.  10 December 2026.  Certificate checked by the Lean 4 kernel.
+
+WHAT IT IS
+A 5-dimensional periodic array: 4 axes of space and 1 of time, each of side n = 9^8 = 43,046,721.
+Its 9^40 cells carry the numbers 1 to 9^40, each once. The number in a cell is a linear function,
+over the field of 9 elements, of the 40 base-9 digits of the cell's 5 coordinates. Along every line
+of each of 34 chosen directions the numbers, their squares, their cubes and their fourth powers have
+the same four sums.
+
+THE FORMULA
+  GF(9)  = {a + b z : a, b in 0,1,2},  z^2 = -1.          Code of a + b z:  a + 3b   (0..8).
+  GF(81) = {x + y t : x, y in GF(9)},  t^2 = 1 + z.       Code of x + y t:  x + 9y   (0..80).
+  w = (z + t)^4, a primitive 20th root of unity. Twenty points p_u = w^u, u = 0..19.
+  Generator over GF(81), 20 x 20:   A[u][4i + c] = t^i * p_u^(4i + c)     (axis i = 0..4, c = 0..3).
+  Write each entry of A, and t times it, as two GF(9) digits: a 40 x 40 matrix M over GF(9).
+  Cell with digit vector x in GF(9)^40 (digit j of coordinate i is entry 8i + j):
+      number(x) = 1 + sum over r = 0..39 of 9^r * (M x)_r      (each digit read as its code).
+  A line of direction v = (v_0..v_4) through x: digit j of coordinate i moves by v_i * s_j, for all
+  s in GF(9)^8 (digit-wise arithmetic in GF(9); for an axis this is the ordinary line).
+
+THE 40 KEY NUMBERS  (row r of M as one integer: sum over c of M[r][c] * 9^c; rows 0..39, read across)
+   11085663493707344951821307576925709024   99770957794473235975264088713717620756
+   57574018028013100835633065559110377169   76586992303268296616085520827478526052
+   80611204034800735977710899622525052394  143457098886552185887188810977866451799
+   91616866877569743137993570557651847368   85462312992829772326028589060000276057
+   26469559338905024971519085803252469008   90372439829120159155174044203440932183
+    3717487364024957411513302160969895652   33457361985025325091660163587850367748
+   30931265585869252813317600813682195345  123161259931851002920834900591732067928
+  124658395928789047632010628136356223124   87376680979756825991717106043045948125
+   73514324005633920779176401797978604223   77849382907947173749780516800207118254
+  107659687431088034661129061133653937335   80169299698635048071549207087254571688
+    5610429545433095284690059737535031678   50493838395983459197605425034669594234
+  114148391090264956189105274220650393716  145934690499495975953823145310023821675
+  139006761027746563860590295080383330513   72285991053739512333123440551714210386
+  128106477950532359031973081029664146547  120142976300323723753934518460594591244
+   46533464751149308384040541206253098737  130528894698475066062178601812458429672
+    1892964366349776528537691655087359492   17036661829884945270528452901849801828
+   43693741466157992969213252329724649550   97604876738418539120552596118856159465
+   95470212861700277085070812033029030485  118408856074179511456617354677575114686
+  146509399469770404662398482180653587066  138073913588918650736809916704061312481
+   65684828261781741584052473695590098548  142217240185756152370367485585821400689
+
+WHY IT WORKS
+Along a line of direction v the label digits move by a 40 x 8 matrix H_v. H_v comes from the GF(81)
+matrix S_v(p_u) * p_u^c, with S_v(x) = v_0 + v_1 t x^4 + v_2 t^2 x^8 + v_3 t^3 x^12 + v_4 t^4 x^16.
+If S_v is not zero at any of the 20 points, any 4 rows are a Vandermonde matrix times nonzero
+factors, so every 4 rows of H_v are independent ("strength 4"). Then any 4 digits of the label are
+evenly spread along every line, and the sums of powers 1 to 4 do not depend on the line.
+
+THE 34 DIRECTIONS
+All 31 nonzero directions with entries 0 or 1 (the 5 axes, every mixture of them, the main
+space-time diagonal), and the time-knot (2,3,1,1,1) in its three nonary readings: (2,0,1,1,1),
+(2,z,1,1,1) and its mirror (2,-z,1,1,1). Any other direction passes if its 20 values S_v(p_u) are
+all nonzero; 6,936 of the 7,381 directions of GF(9)^5 do (script count).
+
+THE FOUR MAGIC SUMS  (with N = 9^40: n(N+1)/2, n(N+1)(2N+1)/6, nN(N+1)^2/4, n(N+1)(2N+1)(3N^2+3N-1)/30)
+  S1 = 3181342720567971179237414381269267115466631521
+  S2 = 3134870289953349478983116367103521059720076859403012910310957096280064578275
+      22397921
+  S3 = 3475211309428618319123494669741532577902494324562528691974867356257454631639
+      6439171440326253894808530513656804763052585921
+  S4 = 4109335324913122972490299683231177016000144550597792838014324093388105461329
+      6763903436982904503447456645792869039817851677305202511405223278017194618168
+      09095201
+
+WHAT IS PROVED, AND HOW FAR
+Lean 4 (file HypertimeCrystalF9.lean, no Mathlib; theorem hypertime_crystal_f9_master_theorem;
+axioms propext, Classical.choice, Quot.sound; no sorry, no native_decide) proves: M is invertible;
+strength 4 in each of the 34 directions and in every direction that passes the test; every function
+of at most 4 label digits has the same sum on every line of such a direction; the 40 integers above
+are the rows of M; the four sums above equal their closed forms.
+Not in Lean: the last step from "4 digits evenly spread" to "equal sums of powers 1 to 4" (the
+standard expansion of a power of a sum). It is supported by a direct count: 43 complete lines, all
+43,046,721 cells of each, were added up exactly and gave S1, S2, S3, S4.
+"Perfect" here means the 34 directions above, not every direction. Diagonal lines are digit-wise
+lines over GF(9), not integer-step diagonals. Whether a smaller side (9^5) is possible is open.
+
+CHECK IT YOURSELF
+  lean HypertimeCrystalF9.lean        (Lean 4, v4.37.0-rc2; no other file needed)
+  Or rebuild M from the formula in any language and compare with the 40 integers.
+  https://github.com/k-rahim-taylor/perfect-multimagic-cubes-lean
