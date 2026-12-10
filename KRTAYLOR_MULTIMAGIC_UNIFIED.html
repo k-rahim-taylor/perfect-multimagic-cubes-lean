@@ -655,6 +655,13 @@ svg.bars{width:100%;height:auto;overflow:visible}
 .g-stitle{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g-emerald-bright);margin-bottom:9px;display:flex;
   align-items:center;justify-content:space-between;gap:8px}
 .g-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g-grid.g3{grid-template-columns:1fr 1fr 1fr}
+#g-dock [hidden],#g-obs [hidden]{display:none!important}
+.g-grid.g-shapes{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));max-height:232px;overflow-y:auto;padding-right:2px}
+.g-order{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--g-muted)}
+.g-order select{flex:1;background:rgba(255,255,255,.06);color:var(--g-text);border:1px solid var(--g-border);border-radius:6px;padding:4px 6px;font:12px var(--g-mono)}
+.g-ltag{margin-top:8px;font:600 10px/1.3 var(--g-mono);letter-spacing:.04em;color:var(--g-emerald-bright)}
+.g-lean{margin-top:4px;max-height:30vh;overflow:auto;font:11px/1.45 var(--g-mono);color:#d1fae5;white-space:pre-wrap;background:rgba(0,0,0,.35);border-radius:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.06)}
+.g-lstat{margin-top:6px;font:10.5px/1.4 var(--g-mono);color:var(--g-muted)}.g-lstat b{color:var(--g-emerald-bright)}.g-lstat b.pending{color:#facc15}
 .g-btn,.g-sbtn{font:600 11.5px/1.2 var(--g-sans);background:rgba(255,255,255,.04);border:1px solid var(--g-border);color:var(--g-text);padding:8px 6px;border-radius:8px;
   cursor:pointer;transition:all .18s ease}
 .g-sbtn{font-size:10.5px;padding:4px 8px;background:rgba(255,255,255,.06)}
@@ -753,6 +760,7 @@ svg.bars{width:100%;height:auto;overflow:visible}
   <div id="g-obs" class="g-panel" role="status">
     <div class="g-phead"><span class="g-tag">Emerald observatory · story paused</span><button class="g-sbtn" id="g-back">Back to the story</button></div>
     <div class="g-oname" id="g-obs-name"></div><div class="g-osub" id="g-obs-sub"></div>
+    <div class="g-ltag" id="g-obs-file"></div><pre class="g-lean" id="g-obs-lean"></pre><div class="g-lstat" id="g-obs-status"></div>
     <div class="g-note">The coloured lines are the lines of equal sums. Drag to turn the stage, scroll to zoom; press play to go on with the story.</div></div>
   <button id="g-dockbtn" aria-expanded="false" aria-controls="g-dock">Settings</button>
   <div id="g-grip" title="Drag left to widen the settings: wider sliders move in finer steps"></div>
@@ -767,17 +775,19 @@ svg.bars{width:100%;height:auto;overflow:visible}
     </div>
     <div class="g-sec">
       <div class="g-stitle"><span>Emerald shape</span><span id="g-shape-name"></span></div>
-      <div class="g-grid" id="g-shapes"><button class="g-btn" data-shape="0">Hypertrefoil</button><button class="g-btn" data-shape="1">Hypercube</button><button class="g-btn" data-shape="2">Tetrix</button><button class="g-btn" data-shape="3">Torus</button></div>
+      <div class="g-grid g-shapes" id="g-shapes" role="tablist" aria-label="Proven shapes"></div>
       <div class="g-note" id="g-shape-sub"></div>
+      <div class="g-order" id="g-order" hidden><span id="g-order-lab">Order</span><select id="g-order-pick" aria-label="Order"></select></div>
       <div class="g-note">Picking a shape pauses the story and shows the shape; play goes back to the story.</div>
       <div id="g-sl-shape" style="margin-top:9px"></div>
     </div>
-    <div class="g-sec"><div class="g-stitle"><span>Hypertrefoil</span></div><div id="g-sl-knot"></div></div>
+    <div class="g-sec" id="g-sec-knot"><div class="g-stitle"><span>Hypertrefoil</span></div><div id="g-sl-knot"></div></div>
     <div class="g-sec">
       <div class="g-stitle"><span>Lines of equal sums</span></div>
       <label class="g-tg"><span><span class="g-sw" style="background:var(--g-ruby);box-shadow:0 0 8px var(--g-ruby)"></span><span id="g-fam-0"></span></span><input id="g-chk-0" type="checkbox" checked></label>
       <label class="g-tg"><span><span class="g-sw" style="background:var(--g-benitoite);box-shadow:0 0 8px var(--g-benitoite)"></span><span id="g-fam-1"></span></span><input id="g-chk-1" type="checkbox" checked></label>
       <label class="g-tg"><span><span class="g-sw" style="background:var(--g-diamond);box-shadow:0 0 8px var(--g-diamond)"></span><span id="g-fam-2"></span></span><input id="g-chk-2" type="checkbox" checked></label>
+      <div class="g-note" id="g-sample-note"></div>
       <div id="g-sl-lines" style="margin-top:7px"></div>
     </div>
     <div class="g-sec"><div class="g-stitle"><span>Emerald glass</span></div><div id="g-sl-glass"></div></div>
@@ -3551,149 +3561,6 @@ SC.laughpath = (c, m) => { const { k, tb } = c, bs = beatsOf(m, S.ch), L = (k + 
     svg.querySelector(".lp-thm").style.opacity = eout((post - 2) / .6); }
 };
 
-/* GOLDOVAL:js */
-/* ===================== GOLDOVAL (12-09; extend_goldoval_2612.py) =====================
-   A third look over the same narration. S.skin = "gold" draws the story on the emerald stage of emerald-hypertrefoil.html
-   (assets/js/goldoval_gem.js: createGemWorld), with its badge, settings dock and panels. S.mode (m1 | m2) still picks the
-   narration, captions, beats and pictures, so every m1/m2 branch of the story runs unchanged. Hash: #skin=gold, #shape=N,
-   #obs=N (observatory view with shape N, in a preview), #dock=W (dock width in px). Key g switches GOLDOVAL on and off. */
-const GOLD = { W: null, GS: null, loading: null, obs: false, hero: false, dockW: 312, rkey: "", tkey: "", fps: [0, 0], SL: [] };
-const PAL_M1 = PAL.m1, PAL_M2 = PAL.m2;
-const PAL_GOLD = { stops: ["#053d2c", "#10b981", "#e11d48", "#3b7bff", "#facc15"], bg: "#040807", wire: "#d1fae5",
-  fam: ["#e11d48", "#3b7bff", "#facc15", "#6ee7b7", "#ffffff"] };
-S.skin = "";
-const goldNarrow = () => VW <= 760 || VW / VH <= .8;
-function goldReserve() { return S.skin && !goldNarrow() ? GOLD.dockW + 28 : 0; }
-// the gem module: a file next to the page, or (in the self-contained index.html) the text of the text/plain script tag with id "gem-module"
-function goldLoad() {
-  if (!GOLD.loading) { const tag = $("gem-module");
-    GOLD.loading = (tag ? import(URL.createObjectURL(new Blob([tag.textContent], { type: "text/javascript" }))) : import("./assets/js/goldoval_gem.js"))
-      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); } })
-      .catch(e => { console.warn("GOLDOVAL: the emerald stage did not load", e); }); }
-  return GOLD.loading;
-}
-function goldInitWorld() {
-  const W = GOLD.W, P = W.P, gl = $("gl");
-  P.showShape = false;
-  if (Q.has("shape")) P.shape = clamp(parseInt(Q.get("shape")) || 0, 0, 3);
-  // the stage turns by drag and wheel only while the emerald shape is the picture (title, end, observatory)
-  for (const t of ["pointerdown", "wheel"]) gl.addEventListener(t, e => { if (!(S.skin && GOLD.hero)) e.stopImmediatePropagation(); }, { passive: true });
-  W.orbit.attach(gl);
-  goldBuildSliders(); goldShapeUI();
-}
-/* ---- sliders: [key, label, min, max, base step], the table of emerald-hypertrefoil.html; the step shrinks as the dock widens ---- */
-const GOLD_GROUPS = {
-  "g-sl-shape": [["morphSpeed", "Change speed", .3, 5, .1]],
-  "g-sl-knot": [["flow", "Flow speed (one way, round the loop)", 0, 3, .05], ["tube", "Tube thickness", .12, .62, .01], ["facR", "Facets round the tube", 4, 16, 1], ["facU", "Facets along the knot", 16, 120, 2]],
-  "g-sl-lines": [["rutR", "Line thickness", .003, .04, .001], ["glow", "Line brightness", .2, 3, .05], ["back", "Far-side lines", 0, 1, .02], ["star", "Starburst size", .3, 2, .05]],
-  "g-sl-glass": [["clarity", "Clarity", .5, 1, .01], ["depth", "Depth of the green", .3, 5, .05], ["body", "Inner glow", 0, 1.5, .02], ["ior", "Bending of light", 1.2, 2.4, .01], ["dispersion", "Rainbow fire", 0, 10, .25], ["inclusions", "Inclusions", 0, 1, .05]],
-  "g-sl-stage": [["spin", "Turntable speed", 0, 3, .05], ["exposure", "Exposure", .4, 2, .02], ["reflect", "Floor reflection", 0, 1, .02], ["dust", "Light motes", 0, 1, .02], ["swirl", "Mote drift", 0, 2, .05]]
-};
-const goldDec = s => Math.max(0, Math.min(5, Math.ceil(-Math.log10(s) - 1e-9)));
-function goldBuildSliders() {
-  const P = GOLD.W.P;
-  for (const [id, rows] of Object.entries(GOLD_GROUPS)) for (const [k, label, mn, mx, st] of rows) {
-    const row = document.createElement("div"); row.className = "g-row";
-    row.innerHTML = `<div class="g-lab"><span>${label}</span><span></span></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]}" aria-label="${label}">`;
-    $(id).appendChild(row); const inp = row.querySelector("input"), out = row.querySelector(".g-lab span:last-child");
-    const s = { k, st, inp, out, int: st >= 1, show() { out.textContent = s.int ? String(Math.round(P[k])) : P[k].toFixed(goldDec(+inp.step)); } };
-    inp.addEventListener("input", () => { P[k] = +inp.value; s.show(); }); s.show(); GOLD.SL.push(s); }
-  [0, 1, 2].forEach(f => { const k = ["showRuby", "showBlue", "showGold"][f], c = $("g-chk-" + f); c.checked = P[k]; c.onchange = e => { P[k] = e.target.checked; }; });
-  goldFine(GOLD.dockW);
-}
-function goldFine(w) { const f = Math.max(1, w / 312);
-  for (const s of GOLD.SL) { if (s.int) continue; const p = Math.pow(10, Math.floor(Math.log10(s.st / f))), m = s.st / f / p; s.inp.step = String((m >= 5 ? 5 : m >= 2 ? 2 : 1) * p); s.show(); }
-  $("g-hint").textContent = f > 1.05 ? `Sliders are ${f.toFixed(1)}× finer` : "Drag the left edge to widen: finer sliders"; }
-function goldShapeUI() {
-  if (!GOLD.W || !GOLD.GS) return; const i = GOLD.W.P.shape, s = GOLD.GS[i];
-  setText("g-shape-name", s.name); setText("g-shape-sub", s.sub); setText("g-obs-name", s.name); setText("g-obs-sub", s.sub);
-  s.fam.forEach((t, f) => setText("g-fam-" + f, t));
-  document.querySelectorAll("#g-shapes button").forEach(b => b.classList.toggle("active", +b.dataset.shape === i));
-}
-/* ---- sliding dock ---- */
-function goldDock(w) {
-  GOLD.dockW = Math.round(Math.max(240, Math.min(window.innerWidth - 28, w))); APP.style.setProperty("--dock", GOLD.dockW + "px");
-  goldFine(GOLD.dockW); $("g-widen").textContent = GOLD.dockW > 330 ? "Narrow ⇥" : "⇤ Widen";
-}
-{ const grip = $("g-grip");
-  grip.addEventListener("pointerdown", e => { grip.setPointerCapture(e.pointerId); grip.classList.add("dragging"); });
-  grip.addEventListener("pointermove", e => { if (grip.classList.contains("dragging")) goldDock(window.innerWidth - e.clientX - 14); });
-  grip.addEventListener("pointerup", () => grip.classList.remove("dragging"));
-  $("g-widen").onclick = () => goldDock(GOLD.dockW > 330 ? 312 : Math.min(window.innerWidth * .6, 900));
-  window.addEventListener("resize", () => goldDock(GOLD.dockW));
-  const openDock = on => { APP.classList.toggle("gopen", on); $("g-dockbtn").setAttribute("aria-expanded", String(on)); };
-  $("g-dockbtn").onclick = () => openDock(!APP.classList.contains("gopen"));
-  $("g-close").onclick = () => openDock(false);
-  $("g-cam").onclick = () => { if (GOLD.W) GOLD.W.orbit.reset(); };
-  $("g-back").onclick = () => { GOLD.obs = false; };
-  document.querySelectorAll("#g-voice button").forEach(b => b.onclick = () => setMode(b.dataset.v));
-  document.querySelectorAll("#g-shapes button").forEach(b => b.onclick = () => goldPick(+b.dataset.shape));
-  $("scrub").addEventListener("pointerdown", () => { GOLD.obs = false; }); }
-// a shape picked in the dock: on the title and end screens it becomes the hero; in the story it pauses the narration (observatory view)
-function goldPick(i) {
-  if (!GOLD.W) return; GOLD.W.P.shape = i; goldShapeUI();
-  if (S.started && !S.ended) { if (S.playing) pause(); GOLD.obs = true; }
-}
-// style buttons (bar and dock): GOLDOVAL switches the skin on; 3B1B or ThingyExplainr switches it off and picks that style
-function goldStyle(m) { if (m === "gold") { goldSkin(true); return; } if (S.skin) goldSkin(false); setMode(m); }
-function goldTog() {
-  document.querySelectorAll("#tog button, #g-style button").forEach(b => b.setAttribute("aria-pressed", String(S.skin ? b.dataset.m === "gold" : b.dataset.m === S.mode)));
-  document.querySelectorAll("#g-voice button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.mode)));
-}
-async function goldSkin(on) {
-  on = !!on;
-  if (on && R && !GOLD.W) await goldLoad();
-  S.skin = on ? "gold" : ""; APP.classList.toggle("gold", on);
-  if (!on) { GOLD.obs = false; APP.classList.remove("ghero", "gobs", "gopen"); }
-  PAL.m1 = on ? PAL_GOLD : PAL_M1; PAL.m2 = on ? PAL_GOLD : PAL_M2;
-  setStyle(S.mode); ovKey = ""; buildOverlay(); goldTog(); GOLD.rkey = "";
-  goldSnap();
-}
-function goldHero() {
-  const h = !!S.skin && (!S.started || S.ended || GOLD.obs); GOLD.hero = h;
-  APP.classList.toggle("ghero", h); APP.classList.toggle("gobs", !!S.skin && GOLD.obs); return h;
-}
-// put the shape at its final size at once (previews run few frames)
-function goldSnap() { if (!GOLD.W) return; GOLD.W.P.showShape = goldHero(); GOLD.W.snap(); }
-// the gem camera: centred in the free area (left of the dock; right of the title or end panel when the shape is the hero)
-function goldResize(hero) {
-  const W = GOLD.W, narrow = goldNarrow(), res = goldReserve(); let L = 0, offY = 0;
-  if (hero && !GOLD.obs) { if (narrow) offY = !S.ended ? Math.round(VH * .2) : 0;
-    else { const el = S.ended ? $("end") : $("title"); L = Math.round(el.getBoundingClientRect().right); } }
-  const shift = Math.round((res - L) / 2), key = `${VW}x${VH}:${shift}:${offY}:${window.devicePixelRatio}`;
-  if (key === GOLD.rkey) return; GOLD.rkey = key;
-  // on tall screens the gem world would move its camera back past its own fog; frame the same view by zooming out instead
-  W.resize(narrow ? Math.max(VW, Math.ceil(1.2 * VH)) : VW, VH, shift);
-  W.camera.aspect = VW / VH; W.camera.zoom = narrow ? Math.min(1, VW / (1.2 * VH)) : 1;
-  if (offY) W.camera.setViewOffset(VW, VH, shift, offY, VW, VH);
-  W.camera.updateProjectionMatrix();
-}
-// per frame (from frame()): the stage first, then the story's own 3D on top of it, with only the depth cleared between
-function goldRender(dt) {
-  const r = R.renderer;
-  if (!S.skin || !GOLD.W) { r.render(R.scene, R.camera); return; }
-  if (S.playing) GOLD.obs = false;
-  const W = GOLD.W, hero = goldHero();
-  W.P.showShape = hero; goldResize(hero);
-  const ex = r.toneMappingExposure; W.update(Math.max(0, dt)); r.toneMappingExposure = ex;
-  W.render();
-  if (!hero) { const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(R.scene, R.camera); r.autoClear = ac; }
-}
-function goldUI(dt) {
-  setText("g-chap", $("chn").textContent + " · " + $("chtt").textContent);
-  $("g-hud").classList.toggle("fresh", $("chtitle").classList.contains("on"));
-  setText("g-stat", `CHAPTER ${S.ch + 1} / ${NCH} · VOICE ${STYLE[S.mode]}`);
-  GOLD.fps[0] += Math.max(0, dt); GOLD.fps[1]++; if (GOLD.fps[0] > .5) { setText("g-fps", String(Math.round(GOLD.fps[1] / GOLD.fps[0]))); GOLD.fps = [0, 0]; }
-  const tag = "Narration · " + STYLE[S.mode], cap = $("cap"); if (cap.dataset.tag !== tag) cap.dataset.tag = tag;
-  const tk = S.mode + S.skin; if (tk !== GOLD.tkey) { GOLD.tkey = tk; goldTog(); }
-}
-async function goldInitFromHash() {
-  if (Q.has("dock")) goldDock(+Q.get("dock") || 312);
-  await goldSkin(true);
-  if (Q.has("obs")) goldPick(clamp(parseInt(Q.get("obs")) || 0, 0, 3));
-  goldSnap();
-}
-/* /GOLDOVAL:js */
 /* GLASS3B1B:js */
 /* ===================== 3B1B GLASS (12-09; extend_3b1b_glass_2612.py) =====================
    The 3B1B look (S.mode "m1", no gold skin) drawn as clear glass. Only the drawing changes: every object, colour, position,
@@ -3969,6 +3836,172 @@ const GLASS = (() => {
   return { on };
 })();
 /* /GLASS3B1B:js */
+/* GOLDOVAL:js */
+/* ===================== GOLDOVAL (12-09; extend_goldoval_2612.py) =====================
+   A third look over the same narration. S.skin = "gold" draws the story on the emerald stage of emerald-hypertrefoil.html
+   (assets/js/goldoval_gem.js: createGemWorld), with its badge, settings dock and panels. S.mode (m1 | m2) still picks the
+   narration, captions, beats and pictures, so every m1/m2 branch of the story runs unchanged. Hash: #skin=gold, #shape=N,
+   #obs=N (observatory view with shape N, in a preview), #dock=W (dock width in px). Key g switches GOLDOVAL on and off.
+   The shape buttons, the observatory panel (name, line, Lean text and status) and the order picker come from the module's
+   registry GEM_SHAPES, and the sliders are the same table as emerald-hypertrefoil.html. */
+const GOLD = { W: null, GS: null, loading: null, obs: false, hero: false, dockW: 312, rkey: "", tkey: "", fps: [0, 0], SL: [], ORD: [], nkey: "" };
+const goldMax = () => (GOLD.GS ? GOLD.GS.length : 4) - 1;
+const PAL_M1 = PAL.m1, PAL_M2 = PAL.m2;
+const PAL_GOLD = { stops: ["#053d2c", "#10b981", "#e11d48", "#3b7bff", "#facc15"], bg: "#040807", wire: "#d1fae5",
+  fam: ["#e11d48", "#3b7bff", "#facc15", "#6ee7b7", "#ffffff"] };
+S.skin = "";
+const goldNarrow = () => VW <= 760 || VW / VH <= .8;
+function goldReserve() { return S.skin && !goldNarrow() ? GOLD.dockW + 28 : 0; }
+// the gem module: a file next to the page, or (in the self-contained index.html) the text of the text/plain script tag with id "gem-module"
+function goldLoad() {
+  if (!GOLD.loading) { const tag = $("gem-module");
+    GOLD.loading = (tag ? import(URL.createObjectURL(new Blob([tag.textContent], { type: "text/javascript" }))) : import("./assets/js/goldoval_gem.js"))
+      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); } })
+      .catch(e => { console.warn("GOLDOVAL: the emerald stage did not load", e); }); }
+  return GOLD.loading;
+}
+function goldInitWorld() {
+  const W = GOLD.W, P = W.P, gl = $("gl");
+  P.showShape = false;
+  if (Q.has("shape")) P.shape = clamp(parseInt(Q.get("shape")) || 0, 0, goldMax());
+  GOLD.ORD = GOLD.GS.map(() => 0); goldBuildShapes();
+  // the stage turns by drag and wheel only while the emerald shape is the picture (title, end, observatory)
+  for (const t of ["pointerdown", "wheel"]) gl.addEventListener(t, e => { if (!(S.skin && GOLD.hero)) e.stopImmediatePropagation(); }, { passive: true });
+  W.orbit.attach(gl);
+  // the explainer shows the stage beside its title and end panels: frame the shapes a little further back than the Emerald page
+  const reset0 = W.orbit.reset; W.orbit.reset = () => { reset0(); W.orbit.tDist = 13.5; }; W.orbit.dist = W.orbit.tDist = 13.5;
+  goldBuildSliders(); goldShapeUI();
+}
+/* ---- sliders: [key, label, min, max, base step], the table of emerald-hypertrefoil.html; the step shrinks as the dock widens ---- */
+const GOLD_GROUPS = {
+  "g-sl-shape": [["morphSpeed", "Change speed", .3, 5, .1], ["flow", "Flow speed (one way)", 0, 3, .05]],
+  "g-sl-knot": [["tube", "Tube thickness", .12, .62, .01], ["aspect", "Tube width ÷ depth", .7, 1.6, .01], ["cut", "Cut: round → flat faces", 0, 1, .02], ["stagger", "Diamond cut (0 step cut, 1 diamond)", 0, 1, 1], ["facR", "Facets round the tube", 4, 16, 1], ["facU", "Facets along the knot", 16, 120, 2]],
+  "g-sl-lines": [["linesShown", "Lines shown (share of each family; 1 = all)", .05, 1, .05], ["rutR", "Line thickness", .002, .04, .0005], ["glow", "Line brightness", .2, 3, .05], ["back", "Far-side lines", 0, 1, .02], ["lineTrue", "Lines bent by the facets (0) or straight (1)", 0, 1, .02], ["star", "Starburst size", .3, 2, .05]],
+  "g-sl-glass": [["clarity", "Clarity", .5, 1, .01], ["depth", "Depth of the green", .3, 5, .05], ["body", "Inner glow", 0, 1.5, .02], ["ior", "Bending of light", 1.2, 2.4, .01], ["dispersion", "Rainbow fire", 0, 10, .25], ["inclusions", "Inclusions and fractures", 0, 1, .05], ["edges", "Facet edges", 0, 2, .05]],
+  "g-sl-stage": [["spin", "Turntable speed", 0, 3, .05], ["exposure", "Exposure", .4, 2, .02], ["reflect", "Floor reflection", 0, 1, .02], ["wet", "Wet stone", 0, 1, .02], ["dof", "Depth of field (floor blur)", 0, 2, .05], ["dust", "Light motes", 0, 1, .02], ["swirl", "Mote drift", 0, 2, .05],
+    ["quality", "Render quality (inner passes)", .4, 1, .05], ["autoQ", "Auto step-down under 28 fps (1 on, 0 off)", 0, 1, 1]]
+};
+const goldDec = s => Math.max(0, Math.min(5, Math.ceil(-Math.log10(s) - 1e-9)));
+function goldBuildSliders() {
+  const P = GOLD.W.P;
+  for (const [id, rows] of Object.entries(GOLD_GROUPS)) for (const [k, label, mn, mx, st] of rows) {
+    const row = document.createElement("div"); row.className = "g-row";
+    row.innerHTML = `<div class="g-lab"><span>${label}</span><span></span></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]}" aria-label="${label}">`;
+    $(id).appendChild(row); const inp = row.querySelector("input"), out = row.querySelector(".g-lab span:last-child");
+    const s = { k, st, inp, out, int: st >= 1, show() { out.textContent = s.int ? String(Math.round(P[k])) : P[k].toFixed(goldDec(+inp.step)); } };
+    inp.addEventListener("input", () => { P[k] = +inp.value; s.show(); }); s.show(); GOLD.SL.push(s); }
+  [0, 1, 2].forEach(f => { const k = ["showRuby", "showBlue", "showGold"][f], c = $("g-chk-" + f); c.checked = P[k]; c.onchange = e => { P[k] = e.target.checked; }; });
+  goldFine(GOLD.dockW);
+}
+function goldFine(w) { const f = Math.max(1, w / 312);
+  for (const s of GOLD.SL) { if (s.int) continue; const p = Math.pow(10, Math.floor(Math.log10(s.st / f))), m = s.st / f / p; s.inp.step = String((m >= 5 ? 5 : m >= 2 ? 2 : 1) * p); s.show(); }
+  $("g-hint").textContent = f > 1.05 ? `Sliders are ${f.toFixed(1)}× finer` : "Drag the left edge to widen: finer sliders"; }
+// one button per registry entry
+function goldBuildShapes() { const box = $("g-shapes"); box.innerHTML = "";
+  GOLD.GS.forEach((s, i) => { const b = document.createElement("button"); b.className = "g-btn"; b.dataset.shape = i; b.setAttribute("role", "tab");
+    b.textContent = s.name; b.title = s.sub.replace("{order}", "…"); b.onclick = () => goldPick(i); box.appendChild(b); });
+  $("g-order-pick").onchange = e => { GOLD.ORD[GOLD.W.P.shape] = +e.target.value; goldShapeUI(); }; }
+function goldEntry(i) { const s = GOLD.GS[i], o = s.orders ? s.orders[GOLD.ORD[i] || 0] : null;
+  return { sub: s.sub.replace("{order}", o ? (o.sub || o.label) : String(s.order ?? "")), lean: o ? o.lean : s.lean.text }; }
+function goldShapeUI() {
+  if (!GOLD.W || !GOLD.GS) return; const i = GOLD.W.P.shape, s = GOLD.GS[i], t = goldEntry(i), st = s.lean.status;
+  setText("g-shape-name", s.name); setText("g-shape-sub", t.sub); setText("g-obs-name", s.name); setText("g-obs-sub", t.sub);
+  s.fam.forEach((t, f) => setText("g-fam-" + f, t)); [0, 1, 2].forEach(f => { $("g-chk-" + f).closest("label").hidden = f >= s.fam.length; });
+  document.querySelectorAll("#g-shapes button").forEach(b => { const on = +b.dataset.shape === i; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
+  $("g-sec-knot").hidden = s.solid !== "knot";
+  const sel = $("g-order-pick"); $("g-order").hidden = !s.orders;
+  if (s.orders) { setText("g-order-lab", s.id === "spectrum" ? "d" : "Order"); sel.innerHTML = ""; s.orders.forEach((o, k) => sel.add(new Option(o.label, k))); sel.value = GOLD.ORD[i] || 0; }
+  // the Lean text of the entry, copied from the source file, and its status (bold only the words "Checked by Lean")
+  setText("g-obs-file", s.lean.file ? "Lean 4 · " + s.lean.file : "Not Lean"); setText("g-obs-lean", t.lean);
+  const el = $("g-obs-status"), head = st.startsWith("Checked by Lean") ? "Checked by Lean" : st.startsWith("Checked by a script only") ? "Checked by a script only" : "";
+  el.textContent = ""; if (head) { const b = document.createElement("b"); b.textContent = head; if (!st.startsWith("Checked by Lean")) b.className = "pending"; el.appendChild(b); }
+  el.appendChild(document.createTextNode(st.slice(head.length)));
+}
+/* ---- sliding dock ---- */
+function goldDock(w) {
+  GOLD.dockW = Math.round(Math.max(240, Math.min(window.innerWidth - 28, w))); APP.style.setProperty("--dock", GOLD.dockW + "px");
+  goldFine(GOLD.dockW); $("g-widen").textContent = GOLD.dockW > 330 ? "Narrow ⇥" : "⇤ Widen";
+}
+{ const grip = $("g-grip");
+  grip.addEventListener("pointerdown", e => { grip.setPointerCapture(e.pointerId); grip.classList.add("dragging"); });
+  grip.addEventListener("pointermove", e => { if (grip.classList.contains("dragging")) goldDock(window.innerWidth - e.clientX - 14); });
+  grip.addEventListener("pointerup", () => grip.classList.remove("dragging"));
+  $("g-widen").onclick = () => goldDock(GOLD.dockW > 330 ? 312 : Math.min(window.innerWidth * .6, 900));
+  window.addEventListener("resize", () => goldDock(GOLD.dockW));
+  const openDock = on => { APP.classList.toggle("gopen", on); $("g-dockbtn").setAttribute("aria-expanded", String(on)); };
+  $("g-dockbtn").onclick = () => openDock(!APP.classList.contains("gopen"));
+  $("g-close").onclick = () => openDock(false);
+  $("g-cam").onclick = () => { if (GOLD.W) GOLD.W.orbit.reset(); };
+  $("g-back").onclick = () => { GOLD.obs = false; };
+  document.querySelectorAll("#g-voice button").forEach(b => b.onclick = () => setMode(b.dataset.v));
+  $("scrub").addEventListener("pointerdown", () => { GOLD.obs = false; }); }
+// a shape picked in the dock: on the title and end screens it becomes the hero; in the story it pauses the narration (observatory view)
+function goldPick(i) {
+  if (!GOLD.W) return; GOLD.W.P.shape = i; goldShapeUI();
+  if (S.started && !S.ended) { if (S.playing) pause(); GOLD.obs = true; }
+}
+// style buttons (bar and dock): GOLDOVAL switches the skin on; 3B1B or ThingyExplainr switches it off and picks that style
+function goldStyle(m) { if (m === "gold") { goldSkin(true); return; } if (S.skin) goldSkin(false); setMode(m); }
+function goldTog() {
+  document.querySelectorAll("#tog button, #g-style button").forEach(b => b.setAttribute("aria-pressed", String(S.skin ? b.dataset.m === "gold" : b.dataset.m === S.mode)));
+  document.querySelectorAll("#g-voice button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.mode)));
+}
+async function goldSkin(on) {
+  on = !!on;
+  if (on && R && !GOLD.W) await goldLoad();
+  S.skin = on ? "gold" : ""; APP.classList.toggle("gold", on);
+  if (!on) { GOLD.obs = false; APP.classList.remove("ghero", "gobs", "gopen"); }
+  PAL.m1 = on ? PAL_GOLD : PAL_M1; PAL.m2 = on ? PAL_GOLD : PAL_M2;
+  setStyle(S.mode); ovKey = ""; buildOverlay(); goldTog(); GOLD.rkey = "";
+  goldSnap();
+}
+function goldHero() {
+  const h = !!S.skin && (!S.started || S.ended || GOLD.obs); GOLD.hero = h;
+  APP.classList.toggle("ghero", h); APP.classList.toggle("gobs", !!S.skin && GOLD.obs); return h;
+}
+// put the shape at its final size at once (previews run few frames)
+function goldSnap() { if (!GOLD.W) return; GOLD.W.P.showShape = goldHero(); GOLD.W.snap(); }
+// the gem camera: centred in the free area (left of the dock; right of the title or end panel when the shape is the hero)
+function goldResize(hero) {
+  const W = GOLD.W, narrow = goldNarrow(), res = goldReserve(); let L = 0, offY = 0;
+  if (hero && !GOLD.obs) { if (narrow) offY = !S.ended ? Math.round(VH * .2) : 0;
+    else { const el = S.ended ? $("end") : $("title"); L = Math.round(el.getBoundingClientRect().right); } }
+  const shift = Math.round((res - L) / 2), key = `${VW}x${VH}:${shift}:${offY}:${window.devicePixelRatio}`;
+  if (key === GOLD.rkey) return; GOLD.rkey = key;
+  // on tall screens the gem world would move its camera back past its own fog; frame the same view by zooming out instead
+  W.resize(narrow ? Math.max(VW, Math.ceil(1.2 * VH)) : VW, VH, shift);
+  W.camera.aspect = VW / VH; W.camera.zoom = narrow ? Math.min(1, VW / (1.2 * VH)) : 1;
+  if (offY) W.camera.setViewOffset(VW, VH, shift, offY, VW, VH);
+  W.camera.updateProjectionMatrix();
+}
+// per frame (from frame()): the stage first, then the story's own 3D on top of it, with only the depth cleared between
+function goldRender(dt) {
+  const r = R.renderer;
+  if (!S.skin || !GOLD.W) { r.render(R.scene, R.camera); return; }
+  if (S.playing) GOLD.obs = false;
+  const W = GOLD.W, hero = goldHero();
+  W.P.showShape = hero; goldResize(hero);
+  const ex = r.toneMappingExposure; W.update(Math.max(0, dt)); r.toneMappingExposure = ex;
+  W.render();
+  if (!hero) { const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(R.scene, R.camera); r.autoClear = ac; }
+}
+function goldUI(dt) {
+  setText("g-chap", $("chn").textContent + " · " + $("chtt").textContent);
+  $("g-hud").classList.toggle("fresh", $("chtitle").classList.contains("on"));
+  setText("g-stat", `CHAPTER ${S.ch + 1} / ${NCH} · VOICE ${STYLE[S.mode]}`);
+  GOLD.fps[0] += Math.max(0, dt); GOLD.fps[1]++; if (GOLD.fps[0] > .5) { setText("g-fps", String(Math.round(GOLD.fps[1] / GOLD.fps[0]))); GOLD.fps = [0, 0];
+    if (GOLD.W) { const P = GOLD.W.P, all = GOLD.W.counts(), n = GOLD.W.shapes[P.shape].drawn || all, k = n.join() + "/" + all.join() + P.linesShown;
+      if (k !== GOLD.nkey) { GOLD.nkey = k; setText("g-sample-note", P.linesShown < 1 ? `A sample is drawn: ${n.join(" + ")} of the ${all.join(" + ")} lines of this picture (slider "Lines shown").` : `All ${all.join(" + ")} lines of this picture are drawn.`); } } }
+  const tag = "Narration · " + STYLE[S.mode], cap = $("cap"); if (cap.dataset.tag !== tag) cap.dataset.tag = tag;
+  const tk = S.mode + S.skin; if (tk !== GOLD.tkey) { GOLD.tkey = tk; goldTog(); }
+}
+async function goldInitFromHash() {
+  if (Q.has("dock")) goldDock(+Q.get("dock") || 312);
+  await goldSkin(true);
+  if (Q.has("obs")) goldPick(clamp(parseInt(Q.get("obs")) || 0, 0, goldMax()));
+  goldSnap();
+}
+/* /GOLDOVAL:js */
 setStyle(S.mode); APP.classList.toggle("m1", S.mode === "m1"); APP.classList.toggle("m2", S.mode === "m2");
 document.querySelectorAll("#tog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === S.mode)));
 buildSegs(); setTitleText(); buildOverlay();

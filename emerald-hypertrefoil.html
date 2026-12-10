@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emerald Hypertrefoil Observatory</title>
+  <style>
+    :root {
+      --bg: #040807;
+      --panel: rgba(7, 16, 13, 0.78);
+      --border: rgba(52, 211, 153, 0.24);
+      --border-strong: rgba(52, 211, 153, 0.55);
+      --emerald: #10b981;
+      --emerald-bright: #6ee7b7;
+      --ruby: #e11d48;
+      --benitoite: #2563eb;
+      --diamond: #facc15;
+      --text: #e6f4ef;
+      --muted: #86a89b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #071913 0%, #030706 70%, #010303 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    /* Top Observatory HUD */
+    #hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-badge {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .hud-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+    }
+
+    .hud-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    #stats-bar {
+      display: flex;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--emerald-bright);
+    }
+
+    #stats-bar span strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Lean 4 Proof Banner (Bottom Left) */
+    #proof-panel {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      width: min(520px, calc(100vw - 360px));
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 12px;
+      padding: 12px 14px;
+      z-index: 20;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .proof-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .proof-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .proof-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .proof-nav button {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .proof-nav button:hover {
+      border-color: var(--border-strong);
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    #proof-code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #d1fae5;
+      white-space: pre-wrap;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Right Control Dock */
+    #controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: 312px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 25;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    #controls::-webkit-scrollbar { width: 6px; }
+    #controls::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.25);
+      border-radius: 999px;
+    }
+
+    .section {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* the shape tabs come from the registry (GEM_SHAPES): a wrapping grid that scrolls when there are many */
+    .shape-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+      gap: 6px;
+      max-height: 232px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    [hidden] { display: none !important; }
+    .order-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+    .order-row select { flex: 1; background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; font-family: var(--mono); }
+
+    .shape-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .shape-btn:hover {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--border-strong);
+    }
+
+    .shape-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.22));
+      border-color: var(--emerald-bright);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .ctrl-row {
+      margin-bottom: 8px;
+    }
+    .ctrl-row:last-child { margin-bottom: 0; }
+
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .ctrl-label span:last-child {
+      font-family: var(--mono);
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .gem-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald-bright);
+    }
+
+    /* WebGPU Status Overlay (hidden once initialized) */
+    #boot-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 7, 5, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: opacity 0.4s ease;
+    }
+    #boot-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .boot-card {
+      max-width: 440px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: #06140f;
+      text-align: center;
+    }
+    .boot-card h2 {
+      font-size: 15px;
+      color: var(--emerald-bright);
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .boot-card p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    /* --- 2026-12-09: sliding dock, flow, honest labels --- */
+    :root { --dock: 312px; }
+    #hud-top { right: calc(var(--dock) + 28px); }
+    #proof-panel { width: min(560px, calc(100vw - var(--dock) - 48px)); }
+    #controls { width: var(--dock); max-width: calc(100vw - 28px); }
+    #controls.dragging { transition: none; }
+    #dock-grip { position: fixed; top: 14px; bottom: 14px; right: calc(var(--dock) + 8px); width: 14px; z-index: 26; cursor: ew-resize; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    #dock-grip::before { content: ""; width: 4px; height: 64px; border-radius: 4px; background: rgba(52, 211, 153, 0.45); box-shadow: 0 0 10px rgba(16,185,129,.4); }
+    #dock-grip:hover::before, #dock-grip.dragging::before { background: var(--emerald-bright); }
+    .dock-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .dock-head span { font-size: 10.5px; color: var(--muted); }
+    .dock-head button { font-size: 10.5px; padding: 4px 8px; }
+    .fam-note { font-size: 10.5px; color: var(--muted); line-height: 1.4; margin-top: 6px; }
+    .proof-status { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .proof-status b { color: var(--emerald-bright); font-weight: 600; }
+    .proof-status b.pending { color: var(--diamond); }
+    @media (max-width: 760px) { #proof-panel { display: none; } #hud-top { right: 16px; } #stats-bar { display: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <div id="boot-overlay">
+    <div class="boot-card">
+      <h2 id="boot-title">Cutting the emerald</h2>
+      <p id="boot-msg">Building the glass, the stone floor and the equal-sum lines…</p>
+    </div>
+  </div>
+
+  <div id="hud-top">
+    <div class="hud-badge">
+      <div class="title-row">
+        <span class="status-dot" id="gpu-dot"></span>
+        <span class="hud-title">Emerald Hypertrefoil Observatory</span>
+      </div>
+      <div class="hud-sub" id="backend-label">K. Rahim Taylor · the coloured lines are the lines of equal sums</div>
+    </div>
+    <div class="hud-badge" id="stats-bar">
+      <span>FPS <strong id="stat-fps">60</strong></span>
+      <span>DIRECTIONS <strong id="stat-dirs">6</strong></span>
+      <span>POWERS <strong id="stat-pow">1–3</strong></span>
+      <span>LINES DRAWN <strong id="stat-rutiles">37</strong></span>
+    </div>
+  </div>
+
+  <div id="proof-panel">
+    <div class="proof-header">
+      <span class="proof-tag" id="proof-stage-tag"></span>
+      <div class="proof-nav">
+        <button id="btn-proof-prev">◀ Prev</button>
+        <button id="btn-proof-play">▶ Auto</button>
+        <button id="btn-proof-next">Next ▶</button>
+      </div>
+    </div>
+    <pre id="proof-code"></pre>
+    <div class="proof-status" id="proof-status"></div>
+  </div>
+
+  <div id="dock-grip" title="Drag left to widen the settings: wider sliders move in finer steps"></div>
+  <aside id="controls">
+    <div class="dock-head">
+      <span id="dock-hint">Drag the left edge to widen: finer sliders</span>
+      <button class="btn-secondary" id="btn-dock">⇤ Widen</button>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Shape</span><span id="morph-readout">Hypertrefoil</span></div>
+      <div class="shape-grid" id="shape-grid" role="tablist" aria-label="Proven shapes"></div>
+      <div class="fam-note" id="shape-sub"></div>
+      <div class="order-row" id="order-row" hidden><span id="order-lab">Order</span><select id="order-pick" aria-label="Order"></select></div>
+      <div id="sl-shape" style="margin-top:9px;"></div>
+    </div>
+    <div class="section" id="sec-knot">
+      <div class="section-title"><span>Hypertrefoil</span></div>
+      <div id="sl-knot"></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Lines of equal sums</span></div>
+      <label class="toggle-row"><span><span class="gem-swatch" style="background:var(--ruby);box-shadow:0 0 8px var(--ruby);"></span><span id="fam-0"></span></span><input id="chk-0" type="checkbox" checked /></label>
+      <label class="toggle-row"><span><span class="gem-swatch" style="background:var(--benitoite);box-shadow:0 0 8px var(--benitoite);"></span><span id="fam-1"></span></span><input id="chk-1" type="checkbox" checked /></label>
+      <label class="toggle-row"><span><span class="gem-swatch" style="background:var(--diamond);box-shadow:0 0 8px var(--diamond);"></span><span id="fam-2"></span></span><input id="chk-2" type="checkbox" checked /></label>
+      <div class="fam-note">A golden starburst marks one cell, with fine needles around it. <span id="sample-note"></span></div>
+      <div id="sl-lines" style="margin-top:7px;"></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Emerald glass</span></div>
+      <div id="sl-glass"></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Stage</span></div>
+      <div id="sl-stage"></div>
+      <div class="action-row">
+        <button class="btn-secondary" id="btn-reset-cam">Reset camera</button>
+        <button class="btn-secondary" id="btn-save">Save picture</button>
+        <button class="btn-secondary" id="btn-obj" style="grid-column:1/3">Save 3D model (.obj)</button>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from "./assets/js/three.module.js";
+    import { createGemWorld, GEM_SHAPES } from "./assets/js/goldoval_gem.js";
+    const $ = id => document.getElementById(id);
+    window.addEventListener("error", e => { window.__err = String(e.message) + " @" + e.lineno; });
+    { const ce = console.error.bind(console); console.error = (...a) => { if (!window.__err) window.__err = a.map(String).join(" ").slice(0, 400); ce(...a); }; } // shader errors too, for #dbg=1
+    const Q = new URLSearchParams(location.hash.slice(1));
+    const canvas = $("viewport");
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }); }
+    catch (e) { $("boot-title").textContent = "This browser could not start 3D graphics"; $("boot-msg").textContent = "The page needs WebGL 2. Try a current Chrome, Edge, Firefox or Safari."; throw e; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const UI0 = new URLSearchParams(location.hash.slice(1)).get("ui") === "0"; // #ui=0: the picture alone, centred
+    let dockW = UI0 ? 0 : 312;
+    const W = createGemWorld(THREE, renderer), P = W.P;
+    W.orbit.attach(canvas);
+    if (Q.has("shape")) P.shape = +Q.get("shape") || 0;
+    for (const [k, v] of Q) if (k in P && k !== "shape") P[k] = typeof P[k] === "boolean" ? v === "1" : +v;
+    if (Q.get("ui") === "0") for (const id of ["hud-top", "proof-panel", "controls", "dock-grip", "boot-overlay"]) $(id).style.display = "none"; // #ui=0: the picture alone
+    if (Q.has("az")) W.orbit.az = W.orbit.tAz = +Q.get("az"); if (Q.has("el")) W.orbit.el = W.orbit.tEl = +Q.get("el"); if (Q.has("dist")) W.orbit.dist = W.orbit.tDist = +Q.get("dist");
+
+    /* ---- sliders: [key, label, min, max, base step] ; the step shrinks as the dock widens ---- */
+    const GROUPS = {
+      "sl-shape": [["morphSpeed", "Change speed", .3, 5, .1], ["flow", "Flow speed (one way)", 0, 3, .05]],
+      "sl-knot": [["tube", "Tube thickness", .12, .62, .01], ["aspect", "Tube width ÷ depth", .7, 1.6, .01], ["cut", "Cut: round → flat faces", 0, 1, .02], ["stagger", "Diamond cut (0 step cut, 1 diamond)", 0, 1, 1], ["facR", "Facets round the tube", 4, 16, 1], ["facU", "Facets along the knot", 16, 120, 2]],
+      "sl-lines": [["linesShown", "Lines shown (share of each family; 1 = all)", .05, 1, .05], ["rutR", "Line thickness", .002, .04, .0005], ["glow", "Line brightness", .2, 3, .05], ["back", "Far-side lines", 0, 1, .02], ["lineTrue", "Lines bent by the facets (0) or straight (1)", 0, 1, .02], ["star", "Starburst size", .3, 2, .05]],
+      "sl-glass": [["clarity", "Clarity", .5, 1, .01], ["depth", "Depth of the green", .3, 5, .05], ["body", "Inner glow", 0, 1.5, .02], ["ior", "Bending of light", 1.2, 2.4, .01], ["dispersion", "Rainbow fire", 0, 10, .25], ["inclusions", "Inclusions and fractures", 0, 1, .05], ["edges", "Facet edges", 0, 2, .05]],
+      "sl-stage": [["spin", "Turntable speed", 0, 3, .05], ["exposure", "Exposure", .4, 2, .02], ["reflect", "Floor reflection", 0, 1, .02], ["wet", "Wet stone", 0, 1, .02], ["dof", "Depth of field (floor blur)", 0, 2, .05], ["dust", "Light motes", 0, 1, .02], ["swirl", "Mote drift", 0, 2, .05],
+        ["quality", "Render quality (inner passes)", .4, 1, .05], ["autoQ", "Auto step-down under 28 fps (1 on, 0 off)", 0, 1, 1]]
+    };
+    const SL = [];
+    const dec = s => Math.max(0, Math.min(5, Math.ceil(-Math.log10(s) - 1e-9)));
+    for (const [id, rows] of Object.entries(GROUPS)) for (const [k, label, mn, mx, st] of rows) {
+      const row = document.createElement("div"); row.className = "ctrl-row";
+      row.innerHTML = `<div class="ctrl-label"><span>${label}</span><span></span></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]}" aria-label="${label}">`;
+      $(id).appendChild(row); const inp = row.querySelector("input"), out = row.querySelector(".ctrl-label span:last-child");
+      const s = { k, st, inp, out, int: st >= 1, show() { out.textContent = s.int ? String(Math.round(P[k])) : P[k].toFixed(dec(+inp.step)); } };
+      inp.addEventListener("input", () => { P[k] = +inp.value; s.show(); }); s.show(); SL.push(s); }
+    function fineSteps(w) { const f = Math.max(1, w / 312); for (const s of SL) { if (s.int) continue; const p = Math.pow(10, Math.floor(Math.log10(s.st / f))); const m = s.st / f / p; s.inp.step = String((m >= 5 ? 5 : m >= 2 ? 2 : 1) * p); s.show(); }
+      $("dock-hint").textContent = f > 1.05 ? `Sliders are ${f.toFixed(1)}× finer` : "Drag the left edge to widen: finer sliders"; }
+
+    /* ---- sliding dock ---- */
+    const grip = $("dock-grip"), root = document.documentElement;
+    function setDock(w) { dockW = UI0 ? 0 : Math.max(240, Math.min(window.innerWidth - 28, w)); root.style.setProperty("--dock", dockW + "px"); fineSteps(dockW); if (window.__sized) resize(); $("btn-dock").textContent = dockW > 330 ? "Narrow ⇥" : "⇤ Widen"; }
+    grip.addEventListener("pointerdown", e => { grip.setPointerCapture(e.pointerId); grip.classList.add("dragging"); });
+    grip.addEventListener("pointermove", e => { if (grip.classList.contains("dragging")) setDock(window.innerWidth - e.clientX - 14); });
+    grip.addEventListener("pointerup", () => grip.classList.remove("dragging"));
+    $("btn-dock").onclick = () => setDock(dockW > 330 ? 312 : Math.min(window.innerWidth * .6, 900));
+    if (Q.has("dock")) setDock(+Q.get("dock"));
+
+    /* ---- the shape tabs and the proof panel come from the registry GEM_SHAPES (assets/js/goldoval_gem.js): its Lean text is
+       copied from the source files; an entry with several orders gets a picker (the picture is the same, the text changes) ---- */
+    const NS = GEM_SHAPES.length, ORD = GEM_SHAPES.map(() => 0);
+    let auto = false, autoT = 0;
+    GEM_SHAPES.forEach((s, i) => { const b = document.createElement("button"); b.className = "shape-btn"; b.dataset.shape = i; b.setAttribute("role", "tab");
+      b.textContent = s.name; b.title = s.sub.replace("{order}", "…"); b.onclick = () => setShape(i); $("shape-grid").appendChild(b); });
+    function entryText(i) { const s = GEM_SHAPES[i], o = s.orders ? s.orders[ORD[i]] : null;
+      return { sub: s.sub.replace("{order}", o ? (o.sub || o.label) : String(s.order ?? "")), lean: o ? o.lean : s.lean.text }; }
+    function showProof(i) { const s = GEM_SHAPES[i], t = entryText(i), st = s.lean.status, el = $("proof-status");
+      $("proof-stage-tag").textContent = s.lean.file ? "Lean 4 · " + s.lean.file : "Not Lean"; $("proof-code").textContent = t.lean;
+      const head = st.startsWith("Checked by Lean") ? "Checked by Lean" : st.startsWith("Checked by a script only") ? "Checked by a script only" : "";
+      el.textContent = ""; if (head) { const b = document.createElement("b"); b.textContent = head; if (!st.startsWith("Checked by Lean")) b.className = "pending"; el.appendChild(b); }
+      el.appendChild(document.createTextNode(st.slice(head.length))); }
+    function setShape(i) { i = ((i % NS) + NS) % NS; P.shape = i; const s = GEM_SHAPES[i], t = entryText(i);
+      $("morph-readout").textContent = s.name; $("shape-sub").textContent = t.sub;
+      document.querySelectorAll(".shape-btn").forEach(b => { const on = +b.dataset.shape === i; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); if (on) b.scrollIntoView({ block: "nearest" }); });
+      s.fam.forEach((t, f) => $("fam-" + f).textContent = t); [0, 1, 2].forEach(f => $("chk-" + f).closest("label").hidden = f >= s.fam.length);
+      $("stat-dirs").textContent = s.ndirs; $("stat-pow").textContent = s.powers;
+      const sel = $("order-pick"); $("order-row").hidden = !s.orders;
+      if (s.orders) { $("order-lab").textContent = s.id === "spectrum" ? "d" : "Order"; sel.innerHTML = ""; s.orders.forEach((o, k) => sel.add(new Option(o.label, k))); sel.value = ORD[i]; }
+      $("sec-knot").hidden = s.solid !== "knot";   // the knot's own sliders mean nothing for the other solids
+      showProof(i); }
+    $("order-pick").onchange = e => { ORD[P.shape] = +e.target.value; setShape(P.shape); };
+    $("btn-proof-prev").onclick = () => setShape(P.shape - 1); $("btn-proof-next").onclick = () => setShape(P.shape + 1);
+    $("btn-proof-play").onclick = () => { auto = !auto; autoT = 0; $("btn-proof-play").textContent = auto ? "⏸ Pause" : "▶ Auto"; };
+    [0, 1, 2].forEach(f => { const k = ["showRuby", "showBlue", "showGold"][f]; $("chk-" + f).checked = P[k]; $("chk-" + f).onchange = e => { P[k] = e.target.checked; }; });
+    $("btn-reset-cam").onclick = () => W.orbit.reset();
+    $("btn-save").onclick = () => { W.render(); const a = document.createElement("a"); a.download = "emerald-" + GEM_SHAPES[P.shape].name.toLowerCase() + ".png"; a.href = canvas.toDataURL("image/png"); a.click(); };
+    $("btn-obj").onclick = () => { const a = document.createElement("a"); a.download = "emerald-" + GEM_SHAPES[P.shape].name.toLowerCase() + ".obj"; a.href = URL.createObjectURL(new Blob([W.toOBJ()], { type: "text/plain" })); a.click(); };
+    if (Q.has("order")) ORD[Math.min(NS - 1, P.shape)] = +Q.get("order") || 0;
+    setShape(P.shape); W.snap();
+
+    function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); W.resize(w, h, w > 760 ? Math.min(dockW, w * .5) / 2 : 0); }
+    window.addEventListener("resize", () => { setDock(dockW); }); window.__sized = true; resize();
+    let last = performance.now(), fAcc = 0, fN = 0, first = true;
+    function frame() { const now = performance.now(), dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;
+      if (auto) { autoT += dt; if (autoT > 9) { autoT = 0; setShape(P.shape + 1); } }
+      W.update(dt); W.render();
+      fAcc += dt; fN++; if (fAcc > .5) { $("stat-fps").textContent = Math.round(fN / fAcc); fAcc = 0; fN = 0; const all = W.counts(), sh = W.shapes[P.shape], n = sh.drawn || all, on = [P.showRuby, P.showBlue, P.showGold]; $("stat-rutiles").textContent = n.reduce((s, v, i) => s + (on[i] ? v : 0), 0);
+        $("sample-note").textContent = P.linesShown < 1 ? `A sample is drawn: ${n.join(" + ")} of the ${all.join(" + ")} lines of this picture (slider "Lines shown").` : `All ${all.join(" + ")} lines of this picture are drawn.`; }
+      if (first) { first = false; $("boot-overlay").classList.add("hidden"); window.__ready = true; }
+      requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+    window.__world = W;
+    if (Q.has("dbg")) setTimeout(() => { document.body.setAttribute("data-dbg", JSON.stringify({ err: window.__err || null, shape: P.shape, obj: W.toOBJ().length, fps: $("stat-fps").textContent, w: W.shapes.map(s => [+s.w.toFixed(3), s.g.visible, +s.g.position.y.toFixed(2), +s.g.scale.x.toFixed(2)]) })); }, 2500);
+  </script>
+</body>
+</html>
