@@ -539,6 +539,155 @@ svg.bars{width:100%;height:auto;overflow:visible}
   .lp-badge{font-size:var(--fs-xs)}
 }
 
+/* GOLDOVAL:css */
+/* GOLDOVAL (12-09; extend_goldoval_2612.py): the look, layout and interface of emerald-hypertrefoil.html over the same story.
+   Everything here is scoped to #app.gold, so the 3B1B (m1) and ThingyExplainr (m2) styles do not change. */
+#g-hud,#g-dock,#g-grip,#g-obs,#g-dockbtn{display:none}
+/* phones (all styles): the style switch now has three buttons; tighter padding keeps the control bar on its rows */
+@media (max-aspect-ratio:4/5){#tog button{padding:0 .5em}#bar{gap:6px}}
+#app.gold{--dock:312px;--dockL:calc(var(--dock) + 28px);--g-panel:rgba(7,16,13,.78);--g-solid:rgba(5,12,10,.9);--g-border:rgba(52,211,153,.24);--g-border-strong:rgba(52,211,153,.55);
+  --g-emerald:#10b981;--g-emerald-bright:#6ee7b7;--g-ruby:#e11d48;--g-benitoite:#3b7bff;--g-diamond:#facc15;--g-text:#e6f4ef;--g-muted:#86a89b;
+  --g-mono:'MonoE',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--g-sans:'UIfont',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app.gold.m1,#app.gold.m2{--bg:#040807;--fg:#e6f4ef;--blue:#6ea8ff;--yellow:#facc15;--brown:#fb7185;--pink:#e11d48;--teal:#6ee7b7;--muted:#86a89b;
+  --panel:rgba(7,16,13,.78);--line:rgba(52,211,153,.24);--txt:var(--g-sans);--head:var(--g-sans);--accent:#6ee7b7}
+#app.gold #bg{background:radial-gradient(circle at 50% 45%,#071913 0%,#030706 70%,#010303 100%)}
+#app.gold #bg::after{display:none}
+/* the chapter name lives in the top-left badge */
+#app.gold .chtitle{display:none}
+/* the story's cards and labels: emerald glass, kept left of the dock (the overlay area follows --dock) */
+#app.gold #ov{right:var(--dockL);container-type:inline-size}
+#app.gold.ghero #ov,#app.gold.ghero #strokes,#app.gold.ghero #labels{visibility:hidden}
+#app.gold .card{background:var(--g-panel);border:1px solid var(--g-border);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#app.gold .lbl{background:rgba(4,12,9,.84);border:1px solid var(--g-border);border-radius:7px;font-weight:500}
+#app.gold .pill{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:var(--fg);font-weight:500}
+#app.gold .ext-badge{background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.4);color:var(--g-emerald-bright);box-shadow:none}
+#app.gold .code{color:#d1fae5}
+#app.gold #ov{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.65)}
+#app.gold .t-h1,#app.gold .t-h2,#app.gold .big{font-weight:700}
+@media (min-width:761px) and (min-aspect-ratio:4/5){
+  /* text sizes follow the overlay area when the dock is widened (unchanged at the default dock on a 16:10 screen) */
+  #app.gold #ov{--fs-hero:clamp(22px,min(5.6vmin,4.8cqw),140px);--fs-h1:clamp(18px,min(4.4vmin,3.8cqw),110px);--fs-h2:clamp(15px,min(3.3vmin,2.85cqw),84px);
+    --fs-b:clamp(12px,min(2.45vmin,2.1cqw),62px);--fs-s:clamp(11px,min(1.85vmin,1.6cqw),46px);--fs-xs:clamp(10px,min(1.35vmin,1.16cqw),34px)}
+  #app.gold .zl{left:5cqw;top:max(10vh,104px);width:min(43cqw,1600px)}
+  #app.gold .zr{right:5cqw;top:max(10vh,104px);width:min(40cqw,1500px)}
+  #app.gold .zc{top:max(9vh,100px);width:min(86cqw,2600px)}
+  #app.gold .zb{width:min(86cqw,2600px)}
+  #app.gold .zm{width:min(90cqw,2600px)}
+  #app.gold .ext-zl{width:min(45cqw,1680px)}
+  #app.gold .zbadge{right:4cqw}
+  #app.gold .zone.zl[style*="58vw"]{width:min(58cqw,2200px)!important}
+  #app.gold .zone.zl[style*="54vw"]{width:min(54cqw,2000px)!important}
+  #app.gold .zone.zl[style*="50vw"]{width:min(50cqw,1900px)!important}
+  #app.gold .zone.zl[style*="49vw"]{width:min(49cqw,1850px)!important}
+  #app.gold .lp-top{left:4cqw;right:4cqw;top:max(9vh,100px)}
+  #app.gold .lp-l{left:5cqw;width:min(44cqw,1600px)}
+  #app.gold .lp-r{right:5cqw;width:min(38cqw,1400px)}
+}
+/* bottom-left panel: the narration caption, as the Emerald proof panel */
+#app.gold #cap{left:16px;bottom:calc(var(--barH) + 10px);transform:none;width:min(820px,calc(100vw - var(--dockL) - 32px));max-width:none;text-align:left;
+  font:400 clamp(12px,1.5vmin,21px)/1.5 var(--g-mono);color:#d1fae5;padding:10px 14px 12px;border-radius:12px;background:var(--g-solid);
+  border:1px solid var(--g-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#app.gold #cap::before{content:attr(data-tag);display:block;width:fit-content;margin-bottom:6px;font:400 10px/1.4 var(--g-mono);letter-spacing:.09em;
+  text-transform:uppercase;color:var(--g-emerald-bright);background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);padding:2px 7px;border-radius:999px}
+#app.gold.gobs #cap{display:none}
+/* transport bar */
+#app.gold #bar{right:var(--dockL);background:linear-gradient(to top,rgba(2,9,6,.82),transparent)}
+#app.gold #bar button{background:rgba(16,185,129,.12);box-shadow:inset 0 0 0 1px var(--g-border)}
+#app.gold #bar button:hover{background:rgba(16,185,129,.24);box-shadow:inset 0 0 0 1px var(--g-border-strong)}
+#app.gold #bar button:focus-visible,#app.gold #tog button:focus-visible{outline-color:var(--g-emerald-bright)}
+#app.gold #tog{background:rgba(7,16,13,.7);border-color:var(--g-border)}
+#app.gold #tog button{border:0;background:transparent;box-shadow:none}
+#app.gold #tog button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(16,185,129,.92),rgba(5,150,105,.85));color:#fff;box-shadow:0 0 14px rgba(16,185,129,.35)}
+#app.gold .seg{background:rgba(110,231,183,.16)}#app.gold .seg.cur{background:rgba(110,231,183,.3)}#app.gold .seg i{background:var(--g-emerald-bright)}
+#app.gold #chtip{background:var(--g-panel);border:1px solid var(--g-border)}
+#app.gold #foot{right:calc(var(--dockL) + 4px);color:rgba(134,168,155,.75)}
+/* title and end screens: glass panels, so the emerald shape stands free beside them */
+#app.gold #title{inset:auto;left:16px;bottom:calc(var(--barH) + 10px);width:min(600px,calc(100vw - var(--dockL) - 32px));max-height:calc(100% - var(--barH) - 120px);
+  overflow:auto;align-items:flex-start;justify-content:flex-start;text-align:left;gap:12px;padding:18px 20px;border-radius:14px;background:var(--g-solid);
+  border:1px solid var(--g-border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+#app.gold #title .kick{color:var(--g-emerald-bright);font:400 11px/1.2 var(--g-mono);letter-spacing:.16em}
+#app.gold #title h1{font:700 clamp(20px,3vmin,40px)/1.2 var(--g-sans);max-width:none}
+#app.gold #title h1 .who{color:var(--g-emerald-bright);letter-spacing:.12em;font-size:.55em;margin-bottom:.4em}
+#app.gold #title .sub,#app.gold #title .t-s{font-size:clamp(11px,1.5vmin,18px);color:var(--g-muted)}
+#app.gold .bigplay{background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:clamp(13px,1.8vmin,24px);
+  box-shadow:0 0 0 .5vmin rgba(16,185,129,.2),0 1vmin 3vmin rgba(0,0,0,.4)}
+#app.gold #recrow,#app.gold #recmsg,#app.gold #recstep{display:none}
+#app.gold #end{inset:auto;left:16px;top:96px;bottom:calc(var(--barH) + 10px);width:min(620px,calc((100vw - var(--dockL)) * .6));padding:20px 22px;gap:14px;
+  align-items:flex-start;text-align:left;background:var(--g-solid);border:1px solid var(--g-border);border-radius:14px;backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+#app.gold #end h2{font:700 clamp(20px,3vmin,40px)/1.2 var(--g-sans)}
+#app.gold .facts{font-size:clamp(11px,1.45vmin,18px);max-width:none}
+#app.gold .facts dt{color:var(--g-emerald-bright)}
+#app.gold a{color:var(--g-emerald-bright)}
+/* top-left badge */
+#app.gold #g-hud{display:block;position:absolute;top:14px;left:16px;max-width:calc(100vw - var(--dockL) - 32px);z-index:9;pointer-events:none}
+.g-badge{background:var(--g-panel);border:1px solid var(--g-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:10px;padding:10px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transition:border-color .6s,box-shadow .6s}
+#g-hud.fresh .g-badge{border-color:var(--g-border-strong);box-shadow:0 0 18px rgba(16,185,129,.3),0 10px 30px rgba(0,0,0,.45)}
+.g-trow{display:flex;align-items:center;gap:9px}
+.g-dot{width:9px;height:9px;border-radius:50%;background:var(--g-emerald);box-shadow:0 0 10px var(--g-emerald);flex:none}
+.g-htitle{font:700 13px/1.25 var(--g-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--g-emerald-bright)}
+.g-hsub{margin-top:4px;font:500 13px/1.3 var(--g-sans);color:var(--g-text)}
+.g-hstat{margin-top:3px;font:400 10.5px/1.3 var(--g-mono);color:var(--g-muted)}
+/* observatory panel (story paused, a shape picked in the dock) */
+.g-panel{background:var(--g-panel);border:1px solid var(--g-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:12px 14px;
+  box-shadow:0 12px 32px rgba(0,0,0,.5);color:var(--g-text);font-family:var(--g-sans)}
+#app.gold.gobs #g-obs{display:block;background:var(--g-solid);position:absolute;left:16px;bottom:calc(var(--barH) + 10px);width:min(560px,calc(100vw - var(--dockL) - 32px));z-index:9}
+.g-phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.g-tag{font:400 10px/1.4 var(--g-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--g-emerald-bright);background:rgba(16,185,129,.14);
+  border:1px solid rgba(16,185,129,.35);padding:2px 7px;border-radius:999px}
+.g-oname{font:700 18px/1.25 var(--g-sans);color:#fff}
+.g-osub{margin-top:3px;font:400 12.5px/1.45 var(--g-mono);color:#d1fae5}
+/* right settings dock: drag its left edge to widen it; wider sliders move in finer steps */
+#app.gold #g-dock{display:block;position:absolute;top:14px;right:14px;bottom:14px;width:var(--dock);max-width:calc(100vw - 28px);background:var(--g-panel);
+  border:1px solid var(--g-border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;padding:14px;overflow-y:auto;z-index:25;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);font-family:var(--g-sans);color:var(--g-text)}
+#g-dock::-webkit-scrollbar{width:6px}#g-dock::-webkit-scrollbar-thumb{background:rgba(52,211,153,.25);border-radius:999px}
+#app.gold #g-grip{display:flex;position:absolute;top:14px;bottom:14px;right:calc(var(--dock) + 8px);width:14px;z-index:26;cursor:ew-resize;align-items:center;
+  justify-content:center;touch-action:none}
+#g-grip::before{content:"";width:4px;height:64px;border-radius:4px;background:rgba(52,211,153,.45);box-shadow:0 0 10px rgba(16,185,129,.4)}
+#g-grip:hover::before,#g-grip.dragging::before{background:var(--g-emerald-bright)}
+.g-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.g-dhead span{font-size:10.5px;color:var(--g-muted)}
+.g-sec{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.g-sec:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.g-stitle{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g-emerald-bright);margin-bottom:9px;display:flex;
+  align-items:center;justify-content:space-between;gap:8px}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g-grid.g3{grid-template-columns:1fr 1fr 1fr}
+.g-btn,.g-sbtn{font:600 11.5px/1.2 var(--g-sans);background:rgba(255,255,255,.04);border:1px solid var(--g-border);color:var(--g-text);padding:8px 6px;border-radius:8px;
+  cursor:pointer;transition:all .18s ease}
+.g-sbtn{font-size:10.5px;padding:4px 8px;background:rgba(255,255,255,.06)}
+.g-btn:hover,.g-sbtn:hover{background:rgba(16,185,129,.18);border-color:var(--g-border-strong)}
+.g-btn.active,.g-btn[aria-pressed="true"]{background:linear-gradient(135deg,rgba(16,185,129,.35),rgba(5,150,105,.22));border-color:var(--g-emerald-bright);color:#fff;
+  box-shadow:0 0 14px rgba(16,185,129,.28)}
+.g-btn:focus-visible,.g-sbtn:focus-visible,#g-dockbtn:focus-visible{outline:2px solid var(--g-emerald-bright);outline-offset:2px}
+.g-row{margin-bottom:8px}.g-row:last-child{margin-bottom:0}
+.g-lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--g-muted);margin-bottom:3px}
+.g-lab span:last-child{font-family:var(--g-mono);color:var(--g-text)}
+#g-dock input[type="range"]{width:100%;accent-color:var(--g-emerald);cursor:pointer;height:5px;margin:0}
+.g-tg{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.03);
+  margin-bottom:5px;border:1px solid rgba(255,255,255,.05);cursor:pointer}
+.g-sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.g-note{font-size:10.5px;color:var(--g-muted);line-height:1.4;margin-top:6px}
+#g-dockbtn{font:600 12px/1 var(--g-sans);color:#fff;background:var(--g-panel);border:1px solid var(--g-border-strong);border-radius:99em;padding:10px 14px;cursor:pointer;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.rec #g-dock,.rec #g-grip,.rec #g-dockbtn{display:none!important}
+/* narrow screens and portrait: the dock folds behind a button and opens as a bottom sheet */
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  #app.gold{--dockL:0px}
+  #app.gold #g-grip,#app.gold #g-dock{display:none}
+  #app.gold.gopen #g-dock{display:block;left:8px;right:8px;top:auto;bottom:calc(var(--barH) + 8px);width:auto;max-width:none;max-height:56vh}
+  #app.gold #g-dockbtn{display:block;position:absolute;top:10px;right:10px;z-index:27}
+  #app.gold #g-hud{top:10px;left:10px;max-width:calc(100vw - 120px)}
+  #app.gold .g-badge{padding:7px 10px}
+  #app.gold .g-htitle{font-size:10.5px}#app.gold .g-hsub{font-size:11.5px;margin-top:2px}#app.gold .g-hstat{display:none}
+  #app.gold #cap{left:8px;right:8px;width:auto;bottom:calc(var(--barH) + 6px);font-size:clamp(11px,3.3vw,16px);padding:8px 10px 9px}
+  #app.gold #title{left:8px;right:8px;width:auto;bottom:calc(var(--barH) + 6px);max-height:56vh;padding:14px 16px;gap:9px}
+  #app.gold #end{left:8px;right:8px;width:auto;top:70px;bottom:calc(var(--barH) + 6px)}
+  #app.gold.gobs #g-obs{left:8px;right:8px;width:auto;bottom:calc(var(--barH) + 6px)}
+}
+/* /GOLDOVAL:css */
 </style>
 </head>
 <body>
@@ -593,10 +742,49 @@ svg.bars{width:100%;height:auto;overflow:visible}
     <span id="time">0:00 / 0:00</span>
     <button id="cc" aria-pressed="true" title="Captions (C)">CC</button>
     <div id="tog" role="group" aria-label="Style">
-      <button data-m="m1" aria-pressed="true">3B1B</button><button data-m="m2" aria-pressed="false">ThingyExplainr</button>
+      <button data-m="m1" aria-pressed="true">3B1B</button><button data-m="m2" aria-pressed="false">ThingyExplainr</button><button data-m="gold" aria-pressed="false">GOLDOVAL</button>
     </div>
   </div>
   <div id="foot">Styles inspired by 3Blue1Brown and Kurzgesagt; not affiliated with either.</div>
+  <!-- GOLDOVAL:html -->
+  <div id="g-hud"><div class="g-badge">
+    <div class="g-trow"><span class="g-dot"></span><span class="g-htitle">K. Rahim Taylor · Perfect Multimagic Cubes</span></div>
+    <div class="g-hsub" id="g-chap"></div><div class="g-hstat"><span id="g-stat"></span> · <span id="g-fps">60</span> FPS</div></div></div>
+  <div id="g-obs" class="g-panel" role="status">
+    <div class="g-phead"><span class="g-tag">Emerald observatory · story paused</span><button class="g-sbtn" id="g-back">Back to the story</button></div>
+    <div class="g-oname" id="g-obs-name"></div><div class="g-osub" id="g-obs-sub"></div>
+    <div class="g-note">The coloured lines are the lines of equal sums. Drag to turn the stage, scroll to zoom; press play to go on with the story.</div></div>
+  <button id="g-dockbtn" aria-expanded="false" aria-controls="g-dock">Settings</button>
+  <div id="g-grip" title="Drag left to widen the settings: wider sliders move in finer steps"></div>
+  <aside id="g-dock" aria-label="GOLDOVAL settings">
+    <div class="g-dhead"><span id="g-hint">Drag the left edge to widen: finer sliders</span><button class="g-sbtn" id="g-widen">⇤ Widen</button></div>
+    <div class="g-sec">
+      <div class="g-stitle"><span>Style</span></div>
+      <div class="g-grid g3" id="g-style"><button class="g-btn" data-m="m1">3B1B</button><button class="g-btn" data-m="m2">ThingyExplainr</button><button class="g-btn" data-m="gold">GOLDOVAL</button></div>
+      <div class="g-stitle" style="margin-top:10px"><span>Narration</span></div>
+      <div class="g-grid" id="g-voice"><button class="g-btn" data-v="m1">3B1B voice</button><button class="g-btn" data-v="m2">ThingyExplainr voice</button></div>
+      <div class="g-note">GOLDOVAL tells the story with the voice, captions and pictures of the narration picked here.</div>
+    </div>
+    <div class="g-sec">
+      <div class="g-stitle"><span>Emerald shape</span><span id="g-shape-name"></span></div>
+      <div class="g-grid" id="g-shapes"><button class="g-btn" data-shape="0">Hypertrefoil</button><button class="g-btn" data-shape="1">Hypercube</button><button class="g-btn" data-shape="2">Tetrix</button><button class="g-btn" data-shape="3">Torus</button></div>
+      <div class="g-note" id="g-shape-sub"></div>
+      <div class="g-note">Picking a shape pauses the story and shows the shape; play goes back to the story.</div>
+      <div id="g-sl-shape" style="margin-top:9px"></div>
+    </div>
+    <div class="g-sec"><div class="g-stitle"><span>Hypertrefoil</span></div><div id="g-sl-knot"></div></div>
+    <div class="g-sec">
+      <div class="g-stitle"><span>Lines of equal sums</span></div>
+      <label class="g-tg"><span><span class="g-sw" style="background:var(--g-ruby);box-shadow:0 0 8px var(--g-ruby)"></span><span id="g-fam-0"></span></span><input id="g-chk-0" type="checkbox" checked></label>
+      <label class="g-tg"><span><span class="g-sw" style="background:var(--g-benitoite);box-shadow:0 0 8px var(--g-benitoite)"></span><span id="g-fam-1"></span></span><input id="g-chk-1" type="checkbox" checked></label>
+      <label class="g-tg"><span><span class="g-sw" style="background:var(--g-diamond);box-shadow:0 0 8px var(--g-diamond)"></span><span id="g-fam-2"></span></span><input id="g-chk-2" type="checkbox" checked></label>
+      <div id="g-sl-lines" style="margin-top:7px"></div>
+    </div>
+    <div class="g-sec"><div class="g-stitle"><span>Emerald glass</span></div><div id="g-sl-glass"></div></div>
+    <div class="g-sec"><div class="g-stitle"><span>Stage</span></div><div id="g-sl-stage"></div>
+      <div class="g-grid" style="margin-top:8px"><button class="g-btn" id="g-cam">Reset camera</button><button class="g-btn" id="g-close">Close</button></div></div>
+  </aside>
+  <!-- /GOLDOVAL:html -->
   <div id="asserts" hidden></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -927,7 +1115,7 @@ function placeCamera(extraAz) {
   const portrait = VH > VW * 1.25, d = dist * 1.22 * (portrait ? 1.95 : 1);
   R.camera.position.set(tx + d * Math.cos(el) * Math.sin(a), ty + d * Math.sin(el), tz + d * Math.cos(el) * Math.cos(a));
   R.camera.lookAt(tx, ty, tz);
-  const sx = ST.shift[0] * VW * (portrait ? 0 : 1), sy = (portrait ? (ST.shift[1] || .17) : 0) * VH;
+  const gr = portrait ? 0 : goldReserve(), sx = ST.shift[0] * (VW - gr) * (portrait ? 0 : 1) - gr / 2, sy = (portrait ? (ST.shift[1] || .17) : 0) * VH;
   R.camera.setViewOffset(VW, VH, -sx, -sy, VW, VH); R.camera.aspect = VW / VH; R.camera.updateProjectionMatrix();
 }
 function project(v) { if (!R) return [0, 0, 2]; const p = v.clone().project(R.camera); return [(p.x * .5 + .5) * VW, (-p.y * .5 + .5) * VH, p.z]; }
@@ -2468,7 +2656,7 @@ function setMode(m, keepPlace = true) {
   if (m === S.mode) return; const old = S.mode; let k = 0, f = 0;
   if (keepPlace) { const b = beatAt(old, S.ch, S.t); k = b.k; f = S.t < beatsOf(old, S.ch)[0].s ? -1 : 0; }
   S.mode = m; APP.classList.toggle("m1", m === "m1"); APP.classList.toggle("m2", m === "m2");
-  document.querySelectorAll("#tog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  document.querySelectorAll("#tog button").forEach(b => b.setAttribute("aria-pressed", String(S.skin ? b.dataset.m === "gold" : b.dataset.m === m)));
   setStyle(m); buildSegs(); ovKey = ""; buildOverlay(); setTitleText();
   const nt = f < 0 ? 0 : Math.max(0, beatsOf(m, S.ch)[k].s - 0.25);
   if (S.started && !S.ended) seekTo(S.ch, nt, S.playing); else S.t = nt;
@@ -2476,7 +2664,7 @@ function setMode(m, keepPlace = true) {
 function setTitleText() {
   $("titlesub").textContent = S.mode === "m1" ? "A 3Blue1Brown-style lesson: magic cubes, bits, parity over GF(2), and the Lean 4 kernel check."
     : "The same story in simple words: a big box of numbers where every line adds up the same.";
-  $("titlehint").textContent = "Pick a style below: 3B1B or ThingyExplainr. You can switch at any time; the story stays at the same chapter.";
+  $("titlehint").textContent = "Pick a style below: 3B1B, ThingyExplainr or GOLDOVAL. You can switch at any time; the story stays at the same chapter.";
 }
 function seekTo(ch, t, play) {
   const chChanged = ch !== S.ch; if (chChanged) { S.camFrom = CAM.slice(); }
@@ -2495,7 +2683,7 @@ audio.addEventListener("ended", () => { if (S.playing && !S.clock) nextChapter()
 $("bigplay").onclick = startPlay; $("replay").onclick = () => { S.ended = false; $("end").classList.add("hide"); S.started = true; seekTo(0, 0, true); };
 $("pp").onclick = () => { if (!S.started || S.ended) startPlay(); else if (S.playing) pause(); else seekTo(S.ch, S.t, true); };
 $("cc").onclick = () => { S.cc = !S.cc; APP.classList.toggle("nocc", !S.cc); $("cc").classList.toggle("off", !S.cc); $("cc").setAttribute("aria-pressed", String(S.cc)); };
-document.querySelectorAll("#tog button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.querySelectorAll("#tog button, #g-style button").forEach(b => b.onclick = () => goldStyle(b.dataset.m));
 function scrubAt(clientX, commit) { const r = $("segs").getBoundingClientRect(); const x = clamp((clientX - r.left) / r.width); let acc = 0; const tot = total(S.mode);
   for (let i = 0; i < NCH; i++) { const d = durOf(S.mode, i) / tot; if (x <= acc + d || i === NCH - 1) { const t = clamp((x - acc) / d) * durOf(S.mode, i);
       if (commit) { $("title").classList.add("hide"); S.started = true; seekTo(i, t, S.playing || !S.started); } return [i, t]; } acc += d; } }
@@ -2507,6 +2695,7 @@ $("scrub").addEventListener("pointerup", () => { dragging = false; });
 window.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return;
   if (e.code === "Space") { e.preventDefault(); $("pp").click(); }
   else if (e.key === "c" || e.key === "C") $("cc").click();
+  else if (e.key === "g" || e.key === "G") goldSkin(!S.skin);
   else if (e.key === "m" || e.key === "M") setMode(S.mode === "m1" ? "m2" : "m1");
   else if (e.key === "ArrowRight") { const b = beatAt(S.mode, S.ch, S.t), bs = beatsOf(S.mode, S.ch); if (b.k + 1 < bs.length) seekTo(S.ch, bs[b.k + 1].s - .2, S.playing); else if (S.ch + 1 < NCH) seekTo(S.ch + 1, 0, S.playing); }
   else if (e.key === "ArrowLeft") { const b = beatAt(S.mode, S.ch, S.t), bs = beatsOf(S.mode, S.ch); if (b.tb > 1.5 || b.k === 0) seekTo(b.k === 0 && b.tb < 1.5 && S.ch > 0 ? S.ch - 1 : S.ch, b.k === 0 && b.tb < 1.5 && S.ch > 0 ? 0 : Math.max(0, bs[b.k].s - .2), S.playing); else seekTo(S.ch, Math.max(0, bs[b.k - 1].s - .2), S.playing); } });
@@ -2590,7 +2779,8 @@ function frame(now) {
   const segs = $("segs").children; for (let i = 0; i < segs.length; i++) { const fr = i < S.ch ? 1 : i > S.ch ? 0 : clamp(S.t / durOf(m, i)); const w = (fr * 100).toFixed(2) + "%";
     const bar = segs[i].firstChild; if (bar.style.width !== w) bar.style.width = w; segs[i].classList.toggle("cur", i === S.ch); }
   setText("time", `${fmtT(S.ended ? tot : before + S.t)} / ${fmtT(tot)}`);
-  if (R) { applyScene(m, c.t); placeCamera(ST.spin + idleSpin + (S.playing ? 0 : 0)); if (window.__UNIFIED_3D_SYNC__) window.__UNIFIED_3D_SYNC__(m, c.t); R.renderer.render(R.scene, R.camera); drawStrokes(m); drawLabels(); }
+  if (R) { applyScene(m, c.t); placeCamera(ST.spin + idleSpin + (S.playing ? 0 : 0)); if (window.__UNIFIED_3D_SYNC__) window.__UNIFIED_3D_SYNC__(m, c.t); goldRender(dt); drawStrokes(m); drawLabels(); }
+  if (S.skin) goldUI(dt);
   if (!RENDER) requestAnimationFrame(frame);
 }
 
@@ -3361,9 +3551,153 @@ SC.laughpath = (c, m) => { const { k, tb } = c, bs = beatsOf(m, S.ch), L = (k + 
     svg.querySelector(".lp-thm").style.opacity = eout((post - 2) / .6); }
 };
 
+/* GOLDOVAL:js */
+/* ===================== GOLDOVAL (12-09; extend_goldoval_2612.py) =====================
+   A third look over the same narration. S.skin = "gold" draws the story on the emerald stage of emerald-hypertrefoil.html
+   (assets/js/goldoval_gem.js: createGemWorld), with its badge, settings dock and panels. S.mode (m1 | m2) still picks the
+   narration, captions, beats and pictures, so every m1/m2 branch of the story runs unchanged. Hash: #skin=gold, #shape=N,
+   #obs=N (observatory view with shape N, in a preview), #dock=W (dock width in px). Key g switches GOLDOVAL on and off. */
+const GOLD = { W: null, GS: null, loading: null, obs: false, hero: false, dockW: 312, rkey: "", tkey: "", fps: [0, 0], SL: [] };
+const PAL_M1 = PAL.m1, PAL_M2 = PAL.m2;
+const PAL_GOLD = { stops: ["#053d2c", "#10b981", "#e11d48", "#3b7bff", "#facc15"], bg: "#040807", wire: "#d1fae5",
+  fam: ["#e11d48", "#3b7bff", "#facc15", "#6ee7b7", "#ffffff"] };
+S.skin = "";
+const goldNarrow = () => VW <= 760 || VW / VH <= .8;
+function goldReserve() { return S.skin && !goldNarrow() ? GOLD.dockW + 28 : 0; }
+// the gem module: a file next to the page, or (in the self-contained index.html) the text of the text/plain script tag with id "gem-module"
+function goldLoad() {
+  if (!GOLD.loading) { const tag = $("gem-module");
+    GOLD.loading = (tag ? import(URL.createObjectURL(new Blob([tag.textContent], { type: "text/javascript" }))) : import("./assets/js/goldoval_gem.js"))
+      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); } })
+      .catch(e => { console.warn("GOLDOVAL: the emerald stage did not load", e); }); }
+  return GOLD.loading;
+}
+function goldInitWorld() {
+  const W = GOLD.W, P = W.P, gl = $("gl");
+  P.showShape = false;
+  if (Q.has("shape")) P.shape = clamp(parseInt(Q.get("shape")) || 0, 0, 3);
+  // the stage turns by drag and wheel only while the emerald shape is the picture (title, end, observatory)
+  for (const t of ["pointerdown", "wheel"]) gl.addEventListener(t, e => { if (!(S.skin && GOLD.hero)) e.stopImmediatePropagation(); }, { passive: true });
+  W.orbit.attach(gl);
+  goldBuildSliders(); goldShapeUI();
+}
+/* ---- sliders: [key, label, min, max, base step], the table of emerald-hypertrefoil.html; the step shrinks as the dock widens ---- */
+const GOLD_GROUPS = {
+  "g-sl-shape": [["morphSpeed", "Change speed", .3, 5, .1]],
+  "g-sl-knot": [["flow", "Flow speed (one way, round the loop)", 0, 3, .05], ["tube", "Tube thickness", .12, .62, .01], ["facR", "Facets round the tube", 4, 16, 1], ["facU", "Facets along the knot", 16, 120, 2]],
+  "g-sl-lines": [["rutR", "Line thickness", .003, .04, .001], ["glow", "Line brightness", .2, 3, .05], ["back", "Far-side lines", 0, 1, .02], ["star", "Starburst size", .3, 2, .05]],
+  "g-sl-glass": [["clarity", "Clarity", .5, 1, .01], ["depth", "Depth of the green", .3, 5, .05], ["body", "Inner glow", 0, 1.5, .02], ["ior", "Bending of light", 1.2, 2.4, .01], ["dispersion", "Rainbow fire", 0, 10, .25], ["inclusions", "Inclusions", 0, 1, .05]],
+  "g-sl-stage": [["spin", "Turntable speed", 0, 3, .05], ["exposure", "Exposure", .4, 2, .02], ["reflect", "Floor reflection", 0, 1, .02], ["dust", "Light motes", 0, 1, .02], ["swirl", "Mote drift", 0, 2, .05]]
+};
+const goldDec = s => Math.max(0, Math.min(5, Math.ceil(-Math.log10(s) - 1e-9)));
+function goldBuildSliders() {
+  const P = GOLD.W.P;
+  for (const [id, rows] of Object.entries(GOLD_GROUPS)) for (const [k, label, mn, mx, st] of rows) {
+    const row = document.createElement("div"); row.className = "g-row";
+    row.innerHTML = `<div class="g-lab"><span>${label}</span><span></span></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]}" aria-label="${label}">`;
+    $(id).appendChild(row); const inp = row.querySelector("input"), out = row.querySelector(".g-lab span:last-child");
+    const s = { k, st, inp, out, int: st >= 1, show() { out.textContent = s.int ? String(Math.round(P[k])) : P[k].toFixed(goldDec(+inp.step)); } };
+    inp.addEventListener("input", () => { P[k] = +inp.value; s.show(); }); s.show(); GOLD.SL.push(s); }
+  [0, 1, 2].forEach(f => { const k = ["showRuby", "showBlue", "showGold"][f], c = $("g-chk-" + f); c.checked = P[k]; c.onchange = e => { P[k] = e.target.checked; }; });
+  goldFine(GOLD.dockW);
+}
+function goldFine(w) { const f = Math.max(1, w / 312);
+  for (const s of GOLD.SL) { if (s.int) continue; const p = Math.pow(10, Math.floor(Math.log10(s.st / f))), m = s.st / f / p; s.inp.step = String((m >= 5 ? 5 : m >= 2 ? 2 : 1) * p); s.show(); }
+  $("g-hint").textContent = f > 1.05 ? `Sliders are ${f.toFixed(1)}× finer` : "Drag the left edge to widen: finer sliders"; }
+function goldShapeUI() {
+  if (!GOLD.W || !GOLD.GS) return; const i = GOLD.W.P.shape, s = GOLD.GS[i];
+  setText("g-shape-name", s.name); setText("g-shape-sub", s.sub); setText("g-obs-name", s.name); setText("g-obs-sub", s.sub);
+  s.fam.forEach((t, f) => setText("g-fam-" + f, t));
+  document.querySelectorAll("#g-shapes button").forEach(b => b.classList.toggle("active", +b.dataset.shape === i));
+}
+/* ---- sliding dock ---- */
+function goldDock(w) {
+  GOLD.dockW = Math.round(Math.max(240, Math.min(window.innerWidth - 28, w))); APP.style.setProperty("--dock", GOLD.dockW + "px");
+  goldFine(GOLD.dockW); $("g-widen").textContent = GOLD.dockW > 330 ? "Narrow ⇥" : "⇤ Widen";
+}
+{ const grip = $("g-grip");
+  grip.addEventListener("pointerdown", e => { grip.setPointerCapture(e.pointerId); grip.classList.add("dragging"); });
+  grip.addEventListener("pointermove", e => { if (grip.classList.contains("dragging")) goldDock(window.innerWidth - e.clientX - 14); });
+  grip.addEventListener("pointerup", () => grip.classList.remove("dragging"));
+  $("g-widen").onclick = () => goldDock(GOLD.dockW > 330 ? 312 : Math.min(window.innerWidth * .6, 900));
+  window.addEventListener("resize", () => goldDock(GOLD.dockW));
+  const openDock = on => { APP.classList.toggle("gopen", on); $("g-dockbtn").setAttribute("aria-expanded", String(on)); };
+  $("g-dockbtn").onclick = () => openDock(!APP.classList.contains("gopen"));
+  $("g-close").onclick = () => openDock(false);
+  $("g-cam").onclick = () => { if (GOLD.W) GOLD.W.orbit.reset(); };
+  $("g-back").onclick = () => { GOLD.obs = false; };
+  document.querySelectorAll("#g-voice button").forEach(b => b.onclick = () => setMode(b.dataset.v));
+  document.querySelectorAll("#g-shapes button").forEach(b => b.onclick = () => goldPick(+b.dataset.shape));
+  $("scrub").addEventListener("pointerdown", () => { GOLD.obs = false; }); }
+// a shape picked in the dock: on the title and end screens it becomes the hero; in the story it pauses the narration (observatory view)
+function goldPick(i) {
+  if (!GOLD.W) return; GOLD.W.P.shape = i; goldShapeUI();
+  if (S.started && !S.ended) { if (S.playing) pause(); GOLD.obs = true; }
+}
+// style buttons (bar and dock): GOLDOVAL switches the skin on; 3B1B or ThingyExplainr switches it off and picks that style
+function goldStyle(m) { if (m === "gold") { goldSkin(true); return; } if (S.skin) goldSkin(false); setMode(m); }
+function goldTog() {
+  document.querySelectorAll("#tog button, #g-style button").forEach(b => b.setAttribute("aria-pressed", String(S.skin ? b.dataset.m === "gold" : b.dataset.m === S.mode)));
+  document.querySelectorAll("#g-voice button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.mode)));
+}
+async function goldSkin(on) {
+  on = !!on;
+  if (on && R && !GOLD.W) await goldLoad();
+  S.skin = on ? "gold" : ""; APP.classList.toggle("gold", on);
+  if (!on) { GOLD.obs = false; APP.classList.remove("ghero", "gobs", "gopen"); }
+  PAL.m1 = on ? PAL_GOLD : PAL_M1; PAL.m2 = on ? PAL_GOLD : PAL_M2;
+  setStyle(S.mode); ovKey = ""; buildOverlay(); goldTog(); GOLD.rkey = "";
+  goldSnap();
+}
+function goldHero() {
+  const h = !!S.skin && (!S.started || S.ended || GOLD.obs); GOLD.hero = h;
+  APP.classList.toggle("ghero", h); APP.classList.toggle("gobs", !!S.skin && GOLD.obs); return h;
+}
+// put the shape at its final size at once (previews run few frames)
+function goldSnap() { if (!GOLD.W) return; GOLD.W.P.showShape = goldHero(); GOLD.W.snap(); }
+// the gem camera: centred in the free area (left of the dock; right of the title or end panel when the shape is the hero)
+function goldResize(hero) {
+  const W = GOLD.W, narrow = goldNarrow(), res = goldReserve(); let L = 0, offY = 0;
+  if (hero && !GOLD.obs) { if (narrow) offY = !S.ended ? Math.round(VH * .2) : 0;
+    else { const el = S.ended ? $("end") : $("title"); L = Math.round(el.getBoundingClientRect().right); } }
+  const shift = Math.round((res - L) / 2), key = `${VW}x${VH}:${shift}:${offY}:${window.devicePixelRatio}`;
+  if (key === GOLD.rkey) return; GOLD.rkey = key;
+  // on tall screens the gem world would move its camera back past its own fog; frame the same view by zooming out instead
+  W.resize(narrow ? Math.max(VW, Math.ceil(1.2 * VH)) : VW, VH, shift);
+  W.camera.aspect = VW / VH; W.camera.zoom = narrow ? Math.min(1, VW / (1.2 * VH)) : 1;
+  if (offY) W.camera.setViewOffset(VW, VH, shift, offY, VW, VH);
+  W.camera.updateProjectionMatrix();
+}
+// per frame (from frame()): the stage first, then the story's own 3D on top of it, with only the depth cleared between
+function goldRender(dt) {
+  const r = R.renderer;
+  if (!S.skin || !GOLD.W) { r.render(R.scene, R.camera); return; }
+  if (S.playing) GOLD.obs = false;
+  const W = GOLD.W, hero = goldHero();
+  W.P.showShape = hero; goldResize(hero);
+  const ex = r.toneMappingExposure; W.update(Math.max(0, dt)); r.toneMappingExposure = ex;
+  W.render();
+  if (!hero) { const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(R.scene, R.camera); r.autoClear = ac; }
+}
+function goldUI(dt) {
+  setText("g-chap", $("chn").textContent + " · " + $("chtt").textContent);
+  $("g-hud").classList.toggle("fresh", $("chtitle").classList.contains("on"));
+  setText("g-stat", `CHAPTER ${S.ch + 1} / ${NCH} · VOICE ${STYLE[S.mode]}`);
+  GOLD.fps[0] += Math.max(0, dt); GOLD.fps[1]++; if (GOLD.fps[0] > .5) { setText("g-fps", String(Math.round(GOLD.fps[1] / GOLD.fps[0]))); GOLD.fps = [0, 0]; }
+  const tag = "Narration · " + STYLE[S.mode], cap = $("cap"); if (cap.dataset.tag !== tag) cap.dataset.tag = tag;
+  const tk = S.mode + S.skin; if (tk !== GOLD.tkey) { GOLD.tkey = tk; goldTog(); }
+}
+async function goldInitFromHash() {
+  if (Q.has("dock")) goldDock(+Q.get("dock") || 312);
+  await goldSkin(true);
+  if (Q.has("obs")) goldPick(clamp(parseInt(Q.get("obs")) || 0, 0, 3));
+  goldSnap();
+}
+/* /GOLDOVAL:js */
 setStyle(S.mode); APP.classList.toggle("m1", S.mode === "m1"); APP.classList.toggle("m2", S.mode === "m2");
 document.querySelectorAll("#tog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === S.mode)));
 buildSegs(); setTitleText(); buildOverlay();
+if (Q.get("skin") === "gold") await goldInitFromHash();
 if (PREVIEW && Q.get("end") === "1") { $("end").classList.remove("hide"); }
 if (Q.get("cc") === "0") $("cc").click();
 if (!RENDER) requestAnimationFrame(frame);
