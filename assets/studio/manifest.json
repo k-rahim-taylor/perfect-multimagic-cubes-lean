@@ -1,5 +1,13 @@
 {
- "frames": {},
+ "frames": {
+  "hexprism64": 36,
+  "hypertrefoil": 36,
+  "tesseract4": 36,
+  "tetrix12": 36,
+  "timecrystal9": 36,
+  "torus49": 36,
+  "trimagic3": 36
+ },
  "step_deg": 10,
  "size": 720,
  "renderer": "Blender 4.5 Cycles",

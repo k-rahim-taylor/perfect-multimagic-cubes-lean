@@ -144,7 +144,7 @@ function showTC(){cur.shape="tess";
  for(let u=0;u<20;u++)for(let k=0;k<20;k++){const a=m81(pw(9,k/4|0),pw(pts[u],k));[a,m81(9,a)].forEach((v,j)=>{M[2*u+j][2*k]=v%9;M[2*u+j][2*k+1]=v/9|0})}
  const rank=R=>{R=R.map(r=>[...r]);let k=0;for(let c=0;c<R[0].length&&k<R.length;c++){let p=-1;for(let i=k;i<R.length;i++)if(R[i][c]){p=i;break}if(p<0)continue;[R[k],R[p]]=[R[p],R[k]];const iv=IV[R[k][c]];R[k]=R[k].map(x=>MU[iv][x]);
    for(let i=0;i<R.length;i++)if(i!=k&&R[i][c]){const f=NG[R[i][c]];R[i]=R[i].map((x,j)=>AD[x][MU[f][R[k][j]]])}k++}return k};
- $("info").textContent="PERFECT TETRAMAGIC NONARY HYPERTIME-CRYSTAL\n5 dimensions (4 of space, 1 of time), side 9^8 = 43,046,721, cells 9^40.\ntheorem HypertimeCrystalF9.hypertime_crystal_f9_master_theorem   (HypertimeCrystalF9.lean, no Mathlib)\nGF(9) = {a + b z}, z^2 = -1.  GF(81) = {x + y t}, t^2 = 1 + z.  w = (z + t)^4.  Points p_u = w^u, u = 0..19.\nA[u][4i+c] = t^i * p_u^(4i+c); each entry, and t times it, written as two GF(9) digits: a 40 x 40 matrix M.\nnumber(cell) = 1 + sum 9^r * (M x)_r, x = the 40 base-9 digits of the 5 coordinates.\nLean certifies M and strength 4 in 34 directions; it does not yet contain the last step to the power sums.\nLines are digit-wise lines over GF(9). The drawing is one instant: a 4D slice.";
+ $("info").textContent="PERFECT TETRAMAGIC NONARY HYPERTIME-CRYSTAL\n5 dimensions (4 of space, 1 of time), side 9^8 = 43,046,721, cells 9^40.\ntheorem HypertimeCrystalF9.hypertime_crystal_f9_master_theorem   (HypertimeCrystalF9.lean, no Mathlib)\nGF(9) = {a + b z}, z^2 = -1.  GF(81) = {x + y t}, t^2 = 1 + z.  w = (z + t)^4.  Points p_u = w^u, u = 0..19.\nA[u][4i+c] = t^i * p_u^(4i+c); each entry, and t times it, written as two GF(9) digits: a 40 x 40 matrix M.\nnumber(cell) = 1 + sum 9^r * (M x)_r, x = the 40 base-9 digits of the 5 coordinates.\nLean proves M invertible, strength 4 in 34 directions, and that every line of them has the four magic sums of powers 1..4.\nLines are digit-wise lines over GF(9). The drawing is one instant: a 4D slice.\nA second crystal (side 9^20, HypertimeCrystalAll.lean) is tetramagic in EVERY direction: second button.";
  say("the 40 key numbers (row r of M as an integer, sum of M[r][c] * 9^c), rebuilt here from the formula:");say(M.map(r=>r.reduce((s,v,c)=>s+B(v)*9n**B(c),0n)).join(" "));
  const rk=rank(M);say("rank of M over GF(9) = "+rk+" of 40"+(rk==40?"  -> every number 1..9^40 appears exactly once":"  FAIL"),rk==40?"g":"r");
  const dirs=[];for(let m=1;m<32;m++)dirs.push([0,1,2,3,4].map(i=>m>>i&1));dirs.push([2,0,1,1,1],[2,3,1,1,1],[2,6,1,1,1]);
@@ -153,6 +153,25 @@ function showTC(){cur.shape="tess";
    for(let a=0;a<40&&ok;a++)for(let b=a+1;b<40&&ok;b++)for(let c=b+1;c<40&&ok;c++)for(let d=c+1;d<40;d++)if(rank([H[a],H[b],H[c],H[d]])<4){ok=0;break}
    if(!ok)bad++;st.textContent="direction "+(q+1)+" of 34 ...\n";await new Promise(r=>setTimeout(r))}
   st.textContent="34 directions (all 31 zero-one directions and 3 knot readings): every 4 of the 40 rows independent, 91,390 sets each; failures: "+bad+"   ("+((performance.now()-t0)/1e3).toFixed(1)+" s)\n";st.className=bad?"r":"g";busy=0});
+ btn("Every-direction crystal (side 9^20): rebuild and check",async()=>{busy=1;$("out").textContent="";const st=say("building ...");await new Promise(r=>setTimeout(r));
+  // GF(243) = F3[y], y^5 = y + 2 (code sum c_i 3^i).  K = GF(243)[z], z^2 = -1 (code re + 243 im).  g = y^2 + z.  p_u = g^(u+1).  A[u][k] = p_u^k.
+  const dc=c=>[0,1,2,3,4].map(i=>(c/3**i|0)%3),en=v=>v.reduce((s,x,i)=>s+x*3**i,0),T=new Map;
+  const m3=(a,b)=>{const k=a*243+b;if(T.has(k))return T.get(k);const A=dc(a),Bv=dc(b),q=Array(9).fill(0);for(let i=0;i<5;i++)for(let j=0;j<5;j++)q[i+j]=(q[i+j]+A[i]*Bv[j])%3;
+   for(let d=8;d>4;d--){const c=q[d];q[d]=0;q[d-4]=(q[d-4]+c)%3;q[d-5]=(q[d-5]+2*c)%3}const r=en(q.slice(0,5));T.set(k,r);return r};
+  const a3=(a,b)=>en(dc(a).map((x,i)=>(x+dc(b)[i])%3)),n3=a=>en(dc(a).map(x=>(3-x)%3));
+  const mK=(x,y)=>{const a=x%243,b=x/243|0,c=y%243,d=y/243|0;return a3(m3(a,c),n3(m3(b,d)))+243*a3(m3(a,d),m3(b,c))},aK=(x,y)=>a3(x%243,y%243)+243*a3(x/243|0,y/243|0);
+  const pK=(x,k)=>{let r=1;while(k--)r=mK(r,x);return r},co=x=>{const r=dc(x%243),m=dc(x/243|0);return r.map((v,j)=>v+3*m[j])};
+  const P=[...Array(20)].map((_,u)=>pK(252,u+1)),MM=[...Array(100)].map(()=>Array(100).fill(0));
+  for(let u=0;u<20;u++)for(let k=0;k<20;k++){const e=pK(P[u],k);for(let a=0;a<5;a++)co(mK(3**a,e)).forEach((v,b2)=>MM[5*u+a][5*k+b2]=v)}
+  say("the 20 points (codes): "+P.join(" "));say("the first 3 of the 100 key numbers (row r of M as an integer):\n"+MM.slice(0,3).map(r=>r.reduce((s,v,c)=>s+B(v)*9n**B(c),0n)).join("\n"));
+  const rk=rank(MM);say("rank of M over GF(9) = "+rk+" of 100"+(rk==100?"  -> every number 1..9^100 appears exactly once":"  FAIL"),rk==100?"g":"r");await new Promise(r=>setTimeout(r));
+  const Q=P.map(p=>{const q=pK(p,4);return[0,1,2,3,4].map(i=>pK(q,i))}),ind=Q.every(q=>rank(q.map(co))==5);
+  say("at each of the 20 points, 1, q, q^2, q^3, q^4 (q = p^4) are independent over GF(9): "+(ind?"yes":"NO"),ind?"g":"r");
+  let bad=0,nd=0;const v=[0,0,0,0,0];for(let c=1;c<59049;c++){for(let i=0,t=c;i<5;i++,t=t/9|0)v[i]=t%9;if(v.find(x=>x)!=1)continue;nd++;
+   for(const q of Q){let z=0;for(let i=0;i<5;i++)if(v[i])z=aK(z,mK(v[i]%3+243*(v[i]/3|0),q[i]));if(!z)bad++}
+   if(nd%500==0){st.textContent="direction "+nd+" of 7381 ...\n";await new Promise(r=>setTimeout(r))}}
+  st.textContent="every direction of GF(9)^5: "+nd+" directions x 20 points, S_v(p) = 0 found "+bad+" times\n";st.className=bad?"r":"g";
+  say("So every direction has strength 4. Lean (hypertime_crystal_all_master_theorem) proves from this that every line of every direction,\nand every ordinary unbroken diagonal, has the four magic sums. Broken (wrap-around) integer-step diagonals do not; they are not claimed.");busy=0});
  btn("Spin on/off",()=>spin=!spin)}
 function showCert(){$("info").textContent="OTHER SHAPES in the master theorem (UnifiedMultimagic.unified_multimagic_master_theorem, ultra/Ultra/Unified.lean)";
  say("These are certified in Lean as matrices with the needed independence and dual distance. This page lists them; it does not recompute them.\n\n"+
@@ -194,5 +213,5 @@ D.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.oncli
 // optional start: #t64 or #t64/full, #t64/sample, #t64/txt, #prod/14, #knot/sample
 const h=location.hash.slice(1).split("/"),o0=D.find(o=>o.i==h[0])||D[0];pick(o0);draw();
 if(h[1]){const b=[...$("ctl").querySelectorAll("button")];if(o0.w)({full:()=>check(C,1,o0.hex),sample:()=>check(C,0,o0.hex),txt:()=>txt(C,o0,0)})[h[1]]();
- else if(o0.i=="prod"){$("ctl").querySelector("input").value=h[1];b[0].click()}else if(o0.i=="knot"||o0.i=="tc")b[0].click()}
+ else if(o0.i=="prod"){$("ctl").querySelector("input").value=h[1];b[0].click()}else if(o0.i=="knot"||o0.i=="tc")b[h[1]=="all"?1:0].click()}
 </script>

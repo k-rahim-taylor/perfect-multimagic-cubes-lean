@@ -65,16 +65,14 @@ THE FOUR MAGIC SUMS  (with N = 9^40: n(N+1)/2, n(N+1)(2N+1)/6, nN(N+1)^2/4, n(N+
       09095201
 
 WHAT IS PROVED, AND HOW FAR
-Lean 4 (file HypertimeCrystalF9.lean, no Mathlib; theorem hypertime_crystal_f9_master_theorem;
-axioms propext, Classical.choice, Quot.sound; no sorry, no native_decide) proves: M is invertible;
-strength 4 in each of the 34 directions and in every direction that passes the test; every function
-of at most 4 label digits has the same sum on every line of such a direction; the 40 integers above
-are the rows of M; the four sums above equal their closed forms.
-Not in Lean: the last step from "4 digits evenly spread" to "equal sums of powers 1 to 4" (the
-standard expansion of a power of a sum). It is supported by a direct count: 43 complete lines, all
-43,046,721 cells of each, were added up exactly and gave S1, S2, S3, S4.
-"Perfect" here means the 34 directions above, not every direction. Diagonal lines are digit-wise
-lines over GF(9), not integer-step diagonals. Whether a smaller side (9^5) is possible is open.
+Lean 4 (file HypertimeCrystalF9.lean, no Mathlib; axioms propext, Classical.choice, Quot.sound; no sorry,
+no native_decide) proves: M is invertible; strength 4 in each of the 34 directions and in every direction
+that passes the test; and (theorem hypertime_crystal_f9_power_sum_theorem) every line of every such
+direction has exactly the four sums S1, S2, S3, S4 above. The 40 integers above are the rows of M.
+"Perfect" here means the 34 directions above, not every direction: 445 of the 7,381 directions cannot pass
+in a field of 81 elements. Lines are digit-wise lines over GF(9). A second crystal, of side 9^20, is
+tetramagic in EVERY direction and on all ordinary unbroken diagonals: see
+KRTAYLOR_HYPERTIME_CRYSTAL_EVERY_DIRECTION.txt.
 
 CHECK IT YOURSELF
   lean HypertimeCrystalF9.lean        (Lean 4, v4.37.0-rc2; no other file needed)

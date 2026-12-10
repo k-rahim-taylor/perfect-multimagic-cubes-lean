@@ -1,0 +1,71 @@
+A HYPERTIME-CRYSTAL THAT IS TETRAMAGIC IN EVERY DIRECTION
+K. Rahim Taylor, with Claude.  10 December 2026.  Proved in Lean 4 (kernel-checked).
+
+WHAT IT IS
+A 5-dimensional periodic array, 4 axes of space and 1 of time, of side n = 9^20 =
+12,157,665,459,056,928,801. Its 9^100 cells carry the numbers 1 to 9^100, each once, by a rule that is
+linear over the field of 9 elements in the 100 base-9 digits of a cell's 5 coordinates.
+On EVERY line of EVERY direction of GF(9)^5 (all 7,381 of them) the numbers, their squares, their cubes and
+their fourth powers have the same four sums. So do all the ordinary unbroken diagonals: step +1, -1 or 0 in
+each coordinate, counted with ordinary integers, in every sub-array of every dimension.
+
+THE FORMULA
+  GF(9)   = {a + b zeta}, zeta^2 = -1.                    Code a + 3b.
+  GF(243) = F3[y] with y^5 = y + 2.                         Code c0 + 3 c1 + 9 c2 + 27 c3 + 81 c4.
+  K = GF(9^5) = {re + im z : re, im in GF(243)}, z^2 = -1.  Code code(re) + 243 code(im).
+  g = y^2 + z.  Twenty points p_u = g^(u+1), u = 0..19.
+  Generator over K, 20 x 20:   A[u][k] = p_u^k     (column 4i + c belongs to axis i; axis 4 is time).
+  Write y^a * A[u][k], a = 0..4, in the basis 1, y, .., y^4 over GF(9): a 100 x 100 matrix M over GF(9).
+  Cell with digit vector x in GF(9)^100 (digit j of coordinate i is entry 20i + j):
+      number(x) = 1 + sum over r = 0..99 of 9^r * (M x)_r.
+  A line of direction v through x: digit j of coordinate i moves by v_i * s_j, for all s in GF(9)^20.
+
+THE KEY NUMBERS
+  The two polynomials y^5 - y - 2 and z^2 + 1, the generator g (code 252), and the 20 point codes:
+  252 4457 501 1594 26512 3764 42143 41362 312 19095
+  7558 6767 48482 49294 19030 51022 34328 11710 57827 21922
+  These rebuild everything. The 100 rows of M as integers (96 digits each) are in the file
+  KRTAYLOR_HYPERTIME_CRYSTAL_EVERY_DIRECTION_KEY_NUMBERS.txt; Lean proves they are the rows of M.
+
+WHY EVERY DIRECTION
+Along direction v the label digits move by a matrix that comes from S_v(p_u) * p_u^c over K, with
+S_v(p) = v_0 + v_1 p^4 + v_2 p^8 + v_3 p^12 + v_4 p^16. Strength 4 needs S_v(p_u) nonzero at the 20 points.
+In K the five numbers 1, q, q^2, q^3, q^4 (q = p_u^4) are independent over GF(9), so no nonzero v can make
+S_v vanish. (A field of 81 elements is too small for this: there, 445 directions must fail.)
+
+THE KNOT (2,3,1,1,1)
+In characteristic 3 the number 3 is 0, so read as integers the knot and its mirror are one direction,
+(2,0,1,1,1); read as nonary digits they are (2,zeta,1,1,1) and (2,-zeta,1,1,1). All three are proved by name,
+and the one statement "for every nonzero direction" contains them all: each, both, and their unification.
+
+THE FOUR MAGIC SUMS
+  S1 = 16146230089992770037576124182566809573511865260135509275097262858887216128467303693236212945
+       70963173588119440050801
+  S2 = 28591097196737693977405413612190367644459964433636063584733670041023781514782982133150882513
+       98365889722896645141396036709915162163134128616179490810181041808340754513792780617739533869
+       77511734255956423529546801
+  S3 = 56956465295725051121981540813552217550442494589107009055426639665401921994296437316146162695
+       78620590665604553837798830278085956812944773396930226493469725514475978907344464874403510555
+       45228472659460044301390670439844987735256126282130637096882704626867031314879789420373798402
+       14360395500724718035009416801
+  S4 = 12102747151574288866607099174577501338853168417126065148892675956113912982719390353197936014
+       55295892805231574877160199067448338458615987932254858982741630243657432465042832206052592576
+       72221544098129168328922454004261755640288434234320491028410054943905148862450429505055560690
+       52783529363709437191180566543859946018133217239772417044638783165244627085997481678527694957
+       920479573310940229165031095986001
+
+WHAT IS PROVED, AND WHERE IT STOPS
+Lean 4, file HypertimeCrystalAll.lean (no Mathlib; theorem hypertime_crystal_all_master_theorem; axioms
+propext, Classical.choice, Quot.sound; no sorry, no native_decide): M is invertible; strength 4 for every
+nonzero v; every line of every direction has the sums S1..S4; the three knot readings; every ordinary unbroken
+diagonal has the sums S1..S4; the sums equal their closed forms; the points and the 100 integers are as stated.
+No complete line of this crystal was added up by a program (a line has 9^20 cells); the proof is the guarantee.
+Smaller copies of the same construction were added up line by line and agree.
+NOT true, and not claimed: broken (wrap-around) integer-step diagonals. Tested, they fail.
+Open: a smaller side. 9^20 is the smallest for this construction; another kind of witness is not excluded.
+
+The first crystal (side 9^8, 34 directions) is now complete too: HypertimeCrystalF9.lean proves its power sums.
+
+CHECK IT YOURSELF
+  lean HypertimeCrystalAll.lean      (Lean 4, v4.37.0-rc2; no other file needed; about 4 minutes)
+  https://github.com/k-rahim-taylor/perfect-multimagic-cubes-lean

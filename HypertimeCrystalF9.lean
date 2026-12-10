@@ -1,40 +1,41 @@
 /-
 ## The proof, as a joke (Alice in Wonderland)
 
-Alice found the White Rabbit staring at a pocket-watch with five hands: four for the places one can
-be, and one for the time. "It is a crystal," he said, "and it is so large that nobody can ever look
-at all of it. Its side is forty-three million and something, and it has five sides to its sides."
-"Then how do you know every line of it adds up?" asked Alice.
-"We never add the lines," said the Rabbit. "We ask the Hatter for twenty guests, the twentieth
-roots of one, seated at a table of eighty-one places, and we check that no two guests are the same
-guest. Then the watch can be wound forwards and backwards: every cell gets a number of its own."
-"And the lines?"
-"For each way of walking (along a place, along the time, along any mixture of them made of noughts
-and ones, and three ways round the knot) the Queen calls out one sum at each guest. If no guest
-ever hears nought, then no four digits of the label can conspire along that walk. Thirty-four
-walks, twenty guests, six hundred and eighty sums, and not a nought among them."
-"And if I think of another walk?"
-"Then call out its twenty sums yourself," said the Rabbit, "and if none is nought, the same holds."
-"But that is only the watch's works," said Alice, "not the crystal."
-"Quite so," said the Rabbit. "A watch that cannot be wrong, for a crystal nobody can hold."
+"You said the watch could not be wrong," said Alice to the White Rabbit, "but a watch is not a
+crystal. You showed me that no four digits of a label can conspire along a walk. I asked whether
+every line ADDS UP: the labels, their squares, their cubes and their fourth powers."
+"Nobody can add a line," said the Rabbit. "It has forty-three million cells."
+"Then let the Hatter do it without adding," said Alice.
+The Hatter took a label and wrote it as one and forty digits, each with its own weight. "A fourth
+power," he said, "is four labels multiplied. Open one of them: it falls apart into its digits.
+Hand each digit to the Dormouse, who keeps at most four digits in his teapot and never the same
+one twice. Open the next label, and the next. When all four are open the Dormouse holds at most
+four digits, and of those, said the Rabbit's watch, every line has exactly the same collection."
+"So every line of a walk gives the same sum," said Alice. "But WHICH sum?"
+"Ah," said the Queen, "add up ALL the lines of the walk. Every cell is counted once, and the
+labels are one, two, three, up to the last, each once. Divide by the number of lines."
+"That is a sum even I can do," said Alice, and she wrote down four numbers.
+"Those are the four numbers," said the Rabbit, "on every line of every walk that passes."
 
-PUNCH LINE: hypertime_crystal_f9_master_theorem.
-The theorem states exactly this and no more: the 40 x 40 matrix A_tc over GF(9) has linearly
-independent rows; for each of the 31 nonzero 0/1 directions, for the three knot directions, and for
-every direction v in GF(9)^5 that passes the test "none of its twenty scale values is zero" (the 34
-named directions pass it), no nonzero combination of fewer than 5 rows of the 40 x 8 direction
-matrix H_tc v vanishes, and every function of at most 4 label digits has the same sum on every
-line of that direction.
+PUNCH LINE: hypertime_crystal_f9_power_sum_theorem.
+The theorem states exactly this and no more: for every direction v in GF(9)^5 that passes the
+test "none of its twenty scale values is zero" (the 31 nonzero 0/1 directions and the three knot
+directions pass it), the sum of label^k over the 9^8 cells of the line of direction v through a
+cell is the same for every cell, for every k <= 4, and for k = 1, 2, 3, 4 it equals the four
+stated integers; a line is { x + s*v : s in GF(9)^8 } with digit-wise GF(9) arithmetic, and the
+label of a cell with digits x is 1 + sum_rho 9^rho * (A_tc x)_rho.
 -/
 
 /-!
-# Perfect tetramagic nonary hypertime-crystal over GF(9): the matrix certificate
+# Perfect tetramagic nonary hypertime-crystal over GF(9): matrix certificate AND power sums
 
 Self-contained Lean 4 (no Mathlib, no `sorry`, no `native_decide`, no new axiom).
+This file is the published `HypertimeCrystalF9.lean` (sections 1-8, unchanged) with two new
+sections (9 and 10) that remove its limit "the power sums are not proved in Lean".
 
 Object: a 5-dimensional periodic array (4 space axes + 1 time axis) of side n = 9^8 = 43,046,721
-(9^40 cells). A cell has 5 coordinates of 8 base-9 digits each: 40 digits x in GF(9)^40. Its label
-is 1 + sum_rho 9^rho * (A_tc x)_rho: an F9-linear function of the digits.
+(9^40 cells). A cell has 5 coordinates of 8 base-9 digits each: 40 digits x in GF(9)^40 (digit j
+of coordinate i is entry 8 i + j). Its label is 1 + sum_rho 9^rho * (A_tc x)_rho.
 A line of direction v in GF(9)^5 through a cell x is { x (+) s*v : s in GF(9)^8 } (digit j of
 coordinate i moves by v_i * s_j, arithmetic in GF(9)); along it the label digits move by H_tc v.
 
@@ -43,23 +44,28 @@ g = z + t generates K*; w = g^4; the 20 points p_u = w^u are the twentieth roots
 scalings are beta_i = t^i; the generator over K is A[u][4i+c] = t^i * p_u^(4i+c) (20 x 20
 Vandermonde), and A_tc is its flat lift to GF(9) (40 x 40).
 
-WHAT IS PROVED HERE (theorem `hypertime_crystal_f9_master_theorem`):
-1. `rowIndep A_tc`: the labelling matrix is invertible (each label 1..9^40 exactly once).
-2. `hasDualMinDist (H_tc v) 5` (strength 4 over GF(9): every 4 rows independent) for the 31 nonzero
-   0/1 directions (the 5 axes, ..., the main space-time diagonal), for the three knot directions,
-   and for every v with `passesTC v = true`.
-3. For every such v: any function of any p <= 4 label digits has the same sum over every line of
-   direction v (digit-tuple invariance, from the uniform-fibre theorem).
-Also `hypertime_crystal_f9_magic_sums_exact`: the four magic constants equal their closed forms
-(integer arithmetic only).
+WHAT IS PROVED HERE
+A. `hypertime_crystal_f9_master_theorem` (unchanged): `rowIndep A_tc`; strength 4 over GF(9)
+   (`hasDualMinDist (H_tc v) 5`) for the 34 named directions and for every v with
+   `passesTC v = true`; digit-tuple invariance.
+B. `hypertime_crystal_f9_power_sum_theorem` (new): for every passing direction v,
+   (1) for every k <= 4 the sum of label^k over a line of direction v does not depend on the line;
+   (2) for k = 1, 2, 3, 4 that sum is the magic constant (the four integers in `tetramagicTC`);
+   (3) so the 31 nonzero 0/1 directions and the three knot directions are tetramagic.
+   Route: (1) `FField.power_sum_aux` (induction on the exponent: one factor of the power is opened
+   into its digit terms, each absorbed into a function of at most 4 distinct digits, to which the
+   digit-tuple invariance applies). (2) `lineSum_total`: summing the line sum over all cells, the
+   labels 1..9^40 are each met 9^8 times (the labelling is a bijection), so
+   9^40 * (line sum) = 9^8 * (1^k + 2^k + ... + (9^40)^k); the closed forms of these sums are
+   proved by induction (`faulhaber1..4`).
+C. `hypertime_crystal_f9_key_numbers`, `hypertime_crystal_f9_magic_sums_exact` (unchanged).
 
-WHAT IS NOT PROVED HERE: the step from item 3 to "the sums of label^k, k = 1..4, are equal on all
-lines and equal the magic constants" (expanding (sum 9^rho d_rho)^k into terms with at most 4
-digits) is standard but is not formalized in this file. It was checked by script on 43 complete
-lines of the full-size object (check.py, check.log), not in Lean.
+WHAT IS NOT PROVED HERE: nothing is claimed for directions that fail the test (445 of the 7,381
+directions of GF(9)^5 fail it; see the report), nor for lines taken with ordinary integer steps
+other than the axis lines.
 
-Sections 1-5 and 7A below are the field/list/lift library of the project's Unified.lean,
-copied unchanged; sections 6 and 8 are new.
+Sections 1-5 and 7A are the field/list/lift library of the project's Unified.lean, copied
+unchanged; sections 6 and 8 are the published crystal; sections 9 and 10 are new.
 -/
 
 namespace HypertimeCrystalF9
@@ -2479,9 +2485,621 @@ theorem hypertime_crystal_f9_magic_sums_exact :
     30 * 4109335324913122972490299683231177016000144550597792838014324093388105461329676390343698290450344745664579286903981785167730520251140522327801719461816809095201 = n * (N + 1) * (2 * N + 1) * (3 * N * N + 3 * N - 1) := by
   decide
 
+
+-- ============================================================================
+-- SECTION 9: From strength 4 to equal sums of powers (generic part)
+-- ============================================================================
+
+namespace FField
+
+variable {F : Type} [FField F]
+
+/-- Sum of natural numbers over `Fin n`. -/
+def natSumFin : {n : Nat} → (Fin n → Nat) → Nat
+  | 0, _ => 0
+  | n + 1, f => f ⟨0, Nat.zero_lt_succ n⟩ + natSumFin (fun i => f i.succ)
+
+theorem natSumFin_congr {n : Nat} {f g : Fin n → Nat} (h : ∀ i, f i = g i) :
+    natSumFin f = natSumFin g := by
+  have hfg : f = g := funext h
+  rw [hfg]
+
+theorem natSumFin_mul_right : ∀ {n : Nat} (f : Fin n → Nat) (x : Nat),
+    natSumFin f * x = natSumFin (fun i => f i * x)
+  | 0, _, _ => by simp only [natSumFin, Nat.zero_mul]
+  | n + 1, f, x => by
+    simp only [natSumFin, Nat.add_mul]
+    rw [natSumFin_mul_right (fun i => f i.succ) x]
+
+theorem natSumFin_mul_left : ∀ {n : Nat} (x : Nat) (f : Fin n → Nat),
+    x * natSumFin f = natSumFin (fun i => x * f i)
+  | 0, _, _ => by simp only [natSumFin, Nat.mul_zero]
+  | n + 1, x, f => by
+    simp only [natSumFin, Nat.mul_add]
+    rw [natSumFin_mul_left x (fun i => f i.succ)]
+
+theorem sumListNat_add {α : Type} (f g : α → Nat) :
+    ∀ l : List α, sumListNat l (fun a => f a + g a) = sumListNat l f + sumListNat l g
+  | [] => rfl
+  | a :: l => by
+    simp only [sumListNat, sumListNat_add f g l]; omega
+
+theorem sumListNat_natSumFin {α : Type} : ∀ {n : Nat} (l : List α) (f : α → Fin n → Nat),
+    sumListNat l (fun a => natSumFin (fun i => f a i)) =
+    natSumFin (fun i => sumListNat l (fun a => f a i))
+  | 0, l, f => by
+    simp only [natSumFin]
+    exact sumListNat_zero (fun _ _ => rfl)
+  | n + 1, l, f => by
+    simp only [natSumFin]
+    rw [sumListNat_add, sumListNat_natSumFin l (fun a i => f a i.succ)]
+
+theorem sumListNat_swap {α β : Type} (f : α → β → Nat) (l2 : List β) :
+    ∀ l1 : List α, sumListNat l1 (fun a => sumListNat l2 (fun b => f a b)) =
+      sumListNat l2 (fun b => sumListNat l1 (fun a => f a b))
+  | [] => by
+    simp only [sumListNat]
+    exact (sumListNat_zero (fun _ _ => rfl)).symm
+  | a :: l1 => by
+    simp only [sumListNat]
+    rw [sumListNat_swap f l2 l1, ← sumListNat_add]
+
+theorem sumListNat_append {α : Type} (f : α → Nat) :
+    ∀ l1 l2 : List α, sumListNat (l1 ++ l2) f = sumListNat l1 f + sumListNat l2 f
+  | [], l2 => by simp [sumListNat]
+  | a :: l1, l2 => by
+    simp only [List.cons_append, sumListNat, sumListNat_append f l1 l2]; omega
+
+theorem sumListNat_lflatMap {α β : Type} (g : α → List β) (f : β → Nat) :
+    ∀ l : List α, sumListNat (lflatMap g l) f = sumListNat l (fun a => sumListNat (g a) f)
+  | [] => rfl
+  | a :: l => by
+    simp only [lflatMap, sumListNat, sumListNat_append, sumListNat_lflatMap g f l]
+
+theorem sumListNat_map {α β : Type} (g : α → β) (f : β → Nat) :
+    ∀ l : List α, sumListNat (l.map g) f = sumListNat l (fun a => f (g a))
+  | [] => rfl
+  | a :: l => by simp only [List.map, sumListNat, sumListNat_map g f l]
+
+theorem sumListNat_const {α : Type} (c : Nat) :
+    ∀ l : List α, sumListNat l (fun _ => c) = sumListNat l (fun _ => 1) * c
+  | [] => by simp [sumListNat]
+  | a :: l => by
+    simp only [sumListNat, sumListNat_const c l, Nat.add_mul, Nat.one_mul]
+
+theorem consVec_zero {α : Type} {n : Nat} (a : α) (v : Fin n → α) :
+    consVec a v ⟨0, Nat.zero_lt_succ n⟩ = a := rfl
+
+theorem consVec_succ {α : Type} {n : Nat} (a : α) (v : Fin n → α) (i : Fin n) :
+    consVec a v i.succ = v i := by
+  cases i; rfl
+
+/-- **Power-sum lemma, general form.** If no nonzero combination of at most `P` rows of `H`
+    vanishes, then for every weight table `w`, every constant `c0`, every `m` and every function
+    `g` of `p` distinct digits with `p + m ≤ P`, the sum over a line `t ↦ H t + c` of
+    `g(digits) * (c0 + Σ_ρ w ρ (digit ρ))^m` does not depend on the offset `c`.
+    Proof: induction on `m`; one factor of the power is expanded into its `B` digit terms, and
+    each term is absorbed into `g` (which then depends on at most one more digit). -/
+theorem power_sum_aux {B k P : Nat} (elems : List F)
+    (hfull : ∀ x : F, x ∈ elems) (hd : AllDistinct elems)
+    (H : Fin B → Fin k → F) (hdist : hasDualMinDist H (P + 1))
+    (w : Fin B → F → Nat) (c0 : Nat) :
+    ∀ (m p : Nat), p + m ≤ P → ∀ (idx : Fin p → Fin B), (∀ a b, idx a = idx b → a = b) →
+    ∀ (g : (Fin p → F) → Nat) (c1 c2 : Fin B → F),
+      sumListNat (allVecs elems k) (fun t =>
+        g (fun a => vecAdd (applyMat H t) c1 (idx a)) *
+          (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c1 ρ))) ^ m) =
+      sumListNat (allVecs elems k) (fun t =>
+        g (fun a => vecAdd (applyMat H t) c2 (idx a)) *
+          (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c2 ρ))) ^ m)
+  | 0, p, hp, idx, hinj, g, c1, c2 => by
+    simp only [Nat.pow_zero, Nat.mul_one]
+    exact multimagic_digit_tuple_invariant elems hfull hd H hdist (by omega) idx hinj c1 c2 g
+  | m + 1, p, hp, idx, hinj, g, c1, c2 => by
+    have e : ∀ (G S X : Nat) (ws : Fin B → Nat), S = natSumFin ws →
+        G * (X * (c0 + S)) = c0 * G * X + natSumFin (fun ρ => G * ws ρ * X) := by
+      intro G S X ws hS
+      have h1 : natSumFin (fun ρ => G * ws ρ * X) = G * S * X := by
+        rw [hS, natSumFin_mul_left, natSumFin_mul_right]
+      rw [h1, Nat.mul_add, Nat.mul_add]
+      have h2 : G * (X * c0) = c0 * G * X := by ac_rfl
+      have h3 : G * (X * S) = G * S * X := by ac_rfl
+      rw [h2, h3]
+    have key : ∀ c : Fin B → F,
+        sumListNat (allVecs elems k) (fun t =>
+          g (fun a => vecAdd (applyMat H t) c (idx a)) *
+            (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c ρ))) ^ (m + 1)) =
+        sumListNat (allVecs elems k) (fun t =>
+          (c0 * g (fun a => vecAdd (applyMat H t) c (idx a))) *
+            (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c ρ))) ^ m) +
+        natSumFin (fun ρ => sumListNat (allVecs elems k) (fun t =>
+          (g (fun a => vecAdd (applyMat H t) c (idx a)) * w ρ (vecAdd (applyMat H t) c ρ)) *
+            (c0 + natSumFin (fun ρ' => w ρ' (vecAdd (applyMat H t) c ρ'))) ^ m)) := by
+      intro c
+      refine Eq.trans (sumListNat_congr (g := fun t =>
+          (c0 * g (fun a => vecAdd (applyMat H t) c (idx a))) *
+            (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c ρ))) ^ m +
+          natSumFin (fun ρ =>
+            (g (fun a => vecAdd (applyMat H t) c (idx a)) * w ρ (vecAdd (applyMat H t) c ρ)) *
+              (c0 + natSumFin (fun ρ' => w ρ' (vecAdd (applyMat H t) c ρ'))) ^ m))
+        (fun t _ => ?_)) ?_
+      · rw [Nat.pow_succ]
+        exact e _ _ _ (fun ρ => w ρ (vecAdd (applyMat H t) c ρ)) rfl
+      · rw [sumListNat_add, sumListNat_natSumFin]
+    rw [key c1, key c2]
+    have hX := power_sum_aux elems hfull hd H hdist w c0 m p (by omega) idx hinj
+      (fun y => c0 * g y) c1 c2
+    have hN : ∀ ρ : Fin B,
+        sumListNat (allVecs elems k) (fun t =>
+          (g (fun a => vecAdd (applyMat H t) c1 (idx a)) * w ρ (vecAdd (applyMat H t) c1 ρ)) *
+            (c0 + natSumFin (fun ρ' => w ρ' (vecAdd (applyMat H t) c1 ρ'))) ^ m) =
+        sumListNat (allVecs elems k) (fun t =>
+          (g (fun a => vecAdd (applyMat H t) c2 (idx a)) * w ρ (vecAdd (applyMat H t) c2 ρ)) *
+            (c0 + natSumFin (fun ρ' => w ρ' (vecAdd (applyMat H t) c2 ρ'))) ^ m) := by
+      intro ρ
+      by_cases hex : ∃ a0, idx a0 = ρ
+      · obtain ⟨a0, rfl⟩ := hex
+        exact power_sum_aux elems hfull hd H hdist w c0 m p (by omega) idx hinj
+          (fun y => g y * w (idx a0) (y a0)) c1 c2
+      · have hne : ∀ a, idx a ≠ ρ := fun a h => hex ⟨a, h⟩
+        have hinj' : ∀ a b : Fin (p + 1), consVec ρ idx a = consVec ρ idx b → a = b := by
+          intro a b
+          rcases a with ⟨_ | a, ha⟩ <;> rcases b with ⟨_ | b, hb⟩
+          · intro _; rfl
+          · intro h
+            exact absurd (show idx ⟨b, Nat.lt_of_succ_lt_succ hb⟩ = ρ from h.symm) (hne _)
+          · intro h
+            exact absurd (show idx ⟨a, Nat.lt_of_succ_lt_succ ha⟩ = ρ from h) (hne _)
+          · intro h
+            have hab := hinj ⟨a, Nat.lt_of_succ_lt_succ ha⟩ ⟨b, Nat.lt_of_succ_lt_succ hb⟩ h
+            have hv : a = b := congrArg Fin.val hab
+            subst hv; rfl
+        have ih := power_sum_aux elems hfull hd H hdist w c0 m (p + 1) (by omega)
+          (consVec ρ idx) hinj'
+          (fun y => g (fun a => y a.succ) * w ρ (y ⟨0, Nat.zero_lt_succ p⟩)) c1 c2
+        simp only [consVec_succ, consVec_zero] at ih
+        exact ih
+    rw [hX]
+    exact congrArg (fun z => _ + z) (natSumFin_congr hN)
+
+/-- **Power-sum invariance.** Strength `P` (dual minimum distance `≥ P + 1`) of `H` gives: for
+    every `k' ≤ P` the sum over a line of `(c0 + Σ_ρ w ρ (digit ρ))^k'` is the same for all offsets. -/
+theorem power_sum_invariant {B k P : Nat} (elems : List F)
+    (hfull : ∀ x : F, x ∈ elems) (hd : AllDistinct elems)
+    (H : Fin B → Fin k → F) (hdist : hasDualMinDist H (P + 1))
+    (w : Fin B → F → Nat) (c0 : Nat) (k' : Nat) (hk : k' ≤ P) (c1 c2 : Fin B → F) :
+    sumListNat (allVecs elems k) (fun t =>
+      (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c1 ρ))) ^ k') =
+    sumListNat (allVecs elems k) (fun t =>
+      (c0 + natSumFin (fun ρ => w ρ (vecAdd (applyMat H t) c2 ρ))) ^ k') := by
+  have h := power_sum_aux elems hfull hd H hdist w c0 k' 0 (by omega)
+    (fun a => Fin.elim0 a) (fun a => Fin.elim0 a) (fun _ => 1) c1 c2
+  simp only [Nat.one_mul] at h
+  exact h
+
+end FField
+
+-- ---- Ranges of natural numbers, base-9 digits, labels ----
+
+/-- `sumRange N f = f 0 + f 1 + ... + f (N-1)`. -/
+def sumRange : Nat → (Nat → Nat) → Nat
+  | 0, _ => 0
+  | n + 1, f => sumRange n f + f n
+
+theorem sumRange_congr {f g : Nat → Nat} : ∀ {N : Nat}, (∀ i, i < N → f i = g i) →
+    sumRange N f = sumRange N g
+  | 0, _ => rfl
+  | N + 1, h => by
+    simp only [sumRange]
+    rw [sumRange_congr (fun i hi => h i (Nat.lt_succ_of_lt hi)), h N (Nat.lt_succ_self N)]
+
+theorem sumRange_const_one : ∀ N : Nat, sumRange N (fun _ => 1) = N
+  | 0 => rfl
+  | N + 1 => by simp only [sumRange, sumRange_const_one N]
+
+theorem sumListNat_finList9 (h : Fin 9 → Nat) :
+    FField.sumListNat (finList 9) h =
+      h ⟨0, by decide⟩ + (h ⟨1, by decide⟩ + (h ⟨2, by decide⟩ + (h ⟨3, by decide⟩ +
+      (h ⟨4, by decide⟩ + (h ⟨5, by decide⟩ + (h ⟨6, by decide⟩ + (h ⟨7, by decide⟩ +
+      (h ⟨8, by decide⟩ + 0)))))))) := rfl
+
+/-- Splitting a range of length `9 N` by the lowest base-9 digit. -/
+theorem sumRange_nine (f : Nat → Nat) : ∀ N : Nat,
+    sumRange (9 * N) f =
+      FField.sumListNat (finList 9) (fun a => sumRange N (fun L => f (a.val + 9 * L)))
+  | 0 => by
+    rw [sumListNat_finList9]; rfl
+  | N + 1 => by
+    have h9 : 9 * (N + 1) = 9 * N + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := by omega
+    rw [h9]
+    simp only [sumRange]
+    rw [sumRange_nine f N, sumListNat_finList9, sumListNat_finList9]
+    simp only [Nat.zero_add]
+    have e1 : 9 * N + 1 = 1 + 9 * N := by omega
+    have e2 : 9 * N + 1 + 1 = 2 + 9 * N := by omega
+    have e3 : 9 * N + 1 + 1 + 1 = 3 + 9 * N := by omega
+    have e4 : 9 * N + 1 + 1 + 1 + 1 = 4 + 9 * N := by omega
+    have e5 : 9 * N + 1 + 1 + 1 + 1 + 1 = 5 + 9 * N := by omega
+    have e6 : 9 * N + 1 + 1 + 1 + 1 + 1 + 1 = 6 + 9 * N := by omega
+    have e7 : 9 * N + 1 + 1 + 1 + 1 + 1 + 1 + 1 = 7 + 9 * N := by omega
+    have e8 : 9 * N + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = 8 + 9 * N := by omega
+    rw [e8, e7, e6, e5, e4, e3, e2, e1]
+    omega
+
+/-- The number with base-9 digits `d` (digit `ρ` has weight `9^ρ`; a digit of GF(9) is read as
+    its code `0..8`). -/
+def valueOf {n : Nat} (d : Fin n → F9) : Nat :=
+  FField.natSumFin (fun ρ => 9 ^ ρ.val * (d ρ).val)
+
+/-- The label of a cell whose label digits are `d`: `1 + Σ_ρ 9^ρ · d_ρ`. -/
+def labelOf {n : Nat} (d : Fin n → F9) : Nat := 1 + valueOf d
+
+theorem valueOf_cons {n : Nat} (a : F9) (v : Fin n → F9) :
+    valueOf (FField.consVec a v) = a.val + 9 * valueOf v := by
+  simp only [valueOf, FField.natSumFin, FField.consVec_zero, FField.consVec_succ, Fin.val_succ,
+    Nat.pow_zero, Nat.one_mul]
+  rw [FField.natSumFin_mul_left]
+  congr 1
+  apply FField.natSumFin_congr
+  intro i
+  rw [Nat.pow_succ]; ac_rfl
+
+/-- The values of all digit vectors of length `n` are exactly `0 .. 9^n - 1`, each once:
+    summing `f (valueOf v)` over all vectors is summing `f` over that range. -/
+theorem sum_allVecs_valueOf : ∀ (n : Nat) (f : Nat → Nat),
+    FField.sumListNat (FField.allVecs (finList 9) n) (fun v => f (valueOf v)) = sumRange (9 ^ n) f
+  | 0, f => by
+    simp [FField.allVecs, FField.sumListNat, valueOf, FField.natSumFin, sumRange]
+  | n + 1, f => by
+    simp only [FField.allVecs]
+    rw [FField.sumListNat_lflatMap]
+    have hin : ∀ a : F9, FField.sumListNat ((FField.allVecs (finList 9) n).map (FField.consVec a))
+          (fun v => f (valueOf v)) = sumRange (9 ^ n) (fun L => f (a.val + 9 * L)) := by
+      intro a
+      rw [FField.sumListNat_map]
+      simp only [valueOf_cons]
+      exact sum_allVecs_valueOf n (fun L => f (a.val + 9 * L))
+    rw [FField.sumListNat_congr (fun a _ => hin a), Nat.pow_succ, Nat.mul_comm, sumRange_nine]
+
+theorem count_allVecs (n : Nat) :
+    FField.sumListNat (FField.allVecs (finList 9) n) (fun _ => 1) = 9 ^ n := by
+  have h := sum_allVecs_valueOf n (fun _ => 1)
+  rw [sumRange_const_one] at h
+  exact h
+
+/-- The base-9 digits of `s`, lowest first (`n` of them). -/
+def digitsOf : (n : Nat) → Nat → (Fin n → F9)
+  | 0, _ => fun i => Fin.elim0 i
+  | n + 1, s => FField.consVec ⟨s % 9, Nat.mod_lt s (by decide)⟩ (digitsOf n (s / 9))
+
+/-- Digit `j` of `s` is `(s / 9^j) % 9`. -/
+theorem digitsOf_val : ∀ (n : Nat) (s : Nat) (j : Fin n), (digitsOf n s j).val = s / 9 ^ j.val % 9
+  | 0, _, j => Fin.elim0 j
+  | n + 1, s, ⟨0, _⟩ => by
+    simp only [digitsOf, FField.consVec_zero, Nat.pow_zero, Nat.div_one]
+  | n + 1, s, ⟨j + 1, hj⟩ => by
+    have h := digitsOf_val n (s / 9) ⟨j, Nat.lt_of_succ_lt_succ hj⟩
+    have hc : digitsOf (n + 1) s ⟨j + 1, hj⟩ = digitsOf n (s / 9) ⟨j, Nat.lt_of_succ_lt_succ hj⟩ := rfl
+    rw [hc, h, Nat.div_div_eq_div_mul, Nat.pow_succ, Nat.mul_comm]
+
+/-- Summing over all digit vectors of length `n` is summing over `s = 0 .. 9^n - 1` (ordinary
+    integers), with `s` replaced by its base-9 digits. -/
+theorem sum_allVecs_digits : ∀ (n : Nat) (G : (Fin n → F9) → Nat),
+    FField.sumListNat (FField.allVecs (finList 9) n) G = sumRange (9 ^ n) (fun s => G (digitsOf n s))
+  | 0, G => by
+    simp [FField.allVecs, FField.sumListNat, sumRange, digitsOf]
+  | n + 1, G => by
+    simp only [FField.allVecs]
+    rw [FField.sumListNat_lflatMap]
+    have hin : ∀ a : F9, FField.sumListNat ((FField.allVecs (finList 9) n).map (FField.consVec a)) G =
+        sumRange (9 ^ n) (fun L => G (digitsOf (n + 1) (a.val + 9 * L))) := by
+      intro a
+      rw [FField.sumListNat_map, sum_allVecs_digits n (fun v => G (FField.consVec a v))]
+      apply sumRange_congr
+      intro L _
+      have h1 : (a.val + 9 * L) % 9 = a.val := by have := a.isLt; omega
+      have h2 : (a.val + 9 * L) / 9 = L := by have := a.isLt; omega
+      have h3 : digitsOf (n + 1) (a.val + 9 * L) = FField.consVec a (digitsOf n L) := by
+        simp only [digitsOf, h1, h2]
+      rw [h3]
+    rw [FField.sumListNat_congr (fun a _ => hin a), Nat.pow_succ, Nat.mul_comm,
+      sumRange_nine (fun s => G (digitsOf (n + 1) s))]
+
+-- ---- The generic line theorem ----
+
+/-- Sum of `label^k` over the line through the cell with digits `x`: the cells `x + E s`,
+    `s` running over all of GF(9)^kk. -/
+def lineSum {B kk : Nat} (A : Fin B → Fin B → F9) (E : (Fin kk → F9) → (Fin B → F9))
+    (x : Fin B → F9) (k : Nat) : Nat :=
+  FField.sumListNat (FField.allVecs (finList 9) kk)
+    (fun s => labelOf (FField.applyMat A (FField.vecAdd x (E s))) ^ k)
+
+theorem lineSum_invariant {B kk : Nat} (A : Fin B → Fin B → F9) (H : Fin B → Fin kk → F9)
+    (hH : FField.hasDualMinDist H 5) (E : (Fin kk → F9) → (Fin B → F9))
+    (hE : ∀ x s, FField.applyMat A (FField.vecAdd x (E s)) =
+      FField.vecAdd (FField.applyMat H s) (FField.applyMat A x))
+    (k : Nat) (hk : k ≤ 4) (x1 x2 : Fin B → F9) :
+    lineSum A E x1 k = lineSum A E x2 k := by
+  simp only [lineSum, hE]
+  exact FField.power_sum_invariant (finList 9) (fun x => mem_finList x) (allDistinct_finList 9)
+    H hH (fun ρ y => 9 ^ ρ.val * y.val) 1 k hk (FField.applyMat A x1) (FField.applyMat A x2)
+
+/-- For an invertible `A`, the sum of any function of the label digits over all cells shifted by
+    any fixed cell is the sum of that function over all digit vectors. -/
+theorem sum_all_cells {B : Nat} (A : Fin B → Fin B → F9) (hA : FField.rowIndep A)
+    (g : (Fin B → F9) → Nat) (c : Fin B → F9) :
+    FField.sumListNat (FField.allVecs (finList 9) B)
+      (fun y => g (FField.vecAdd (FField.applyMat A y) c)) =
+    FField.sumListNat (FField.allVecs (finList 9) B) g := by
+  have hk1 := FField.affine_sum_eq_ker_mul (finList 9) (fun x => mem_finList x)
+    (allDistinct_finList 9) A hA c (fun _ => 1)
+  rw [count_allVecs] at hk1
+  have hpos : 0 < 9 ^ B := Nat.pow_pos (by decide)
+  have hker : ((FField.allVecs (finList 9) B).filter
+      (fun t => decide (FField.applyMat A t = FField.vecZero))).length = 1 := by
+    have h2 : 1 * 9 ^ B = ((FField.allVecs (finList 9) B).filter
+      (fun t => decide (FField.applyMat A t = FField.vecZero))).length * 9 ^ B := by
+      rw [Nat.one_mul]; exact hk1
+    exact (Nat.eq_of_mul_eq_mul_right hpos h2).symm
+  rw [FField.affine_sum_eq_ker_mul (finList 9) (fun x => mem_finList x)
+    (allDistinct_finList 9) A hA c g, hker, Nat.one_mul]
+
+/-- **Every line sum against the total.** With an invertible labelling matrix `A` and strength 4
+    along the line direction: `9^B` times the sum of `label^k` over one line equals `9^kk` times
+    the sum of `L^k` over all labels `L = 1 .. 9^B` (for `k ≤ 4`). -/
+theorem lineSum_total {B kk : Nat} (A : Fin B → Fin B → F9) (hA : FField.rowIndep A)
+    (H : Fin B → Fin kk → F9) (hH : FField.hasDualMinDist H 5)
+    (E : (Fin kk → F9) → (Fin B → F9))
+    (hE : ∀ x s, FField.applyMat A (FField.vecAdd x (E s)) =
+      FField.vecAdd (FField.applyMat H s) (FField.applyMat A x))
+    (k : Nat) (hk : k ≤ 4) (x : Fin B → F9) :
+    9 ^ B * lineSum A E x k = 9 ^ kk * sumRange (9 ^ B) (fun L => (1 + L) ^ k) := by
+  -- the sum over all cells y of the line sum through y, computed in two ways
+  have hconst : FField.sumListNat (FField.allVecs (finList 9) B) (fun y => lineSum A E y k) =
+      9 ^ B * lineSum A E x k := by
+    rw [FField.sumListNat_congr (fun y _ => lineSum_invariant A H hH E hE k hk y x),
+      FField.sumListNat_const, count_allVecs]
+  have hinner : ∀ s : Fin kk → F9,
+      FField.sumListNat (FField.allVecs (finList 9) B)
+        (fun y => labelOf (FField.applyMat A (FField.vecAdd y (E s))) ^ k) =
+      sumRange (9 ^ B) (fun L => (1 + L) ^ k) := by
+    intro s
+    have h1 : (fun y : Fin B → F9 => labelOf (FField.applyMat A (FField.vecAdd y (E s))) ^ k) =
+        (fun y => (fun d => labelOf d ^ k)
+          (FField.vecAdd (FField.applyMat A y) (FField.applyMat A (E s)))) := by
+      funext y; rw [FField.applyMat_add]
+    rw [h1, sum_all_cells A hA (fun d => labelOf d ^ k)]
+    exact sum_allVecs_valueOf B (fun L => (1 + L) ^ k)
+  have hswap : FField.sumListNat (FField.allVecs (finList 9) B) (fun y => lineSum A E y k) =
+      9 ^ kk * sumRange (9 ^ B) (fun L => (1 + L) ^ k) := by
+    simp only [lineSum]
+    rw [FField.sumListNat_swap]
+    rw [FField.sumListNat_congr (fun s _ => hinner s), FField.sumListNat_const, count_allVecs]
+  rw [← hconst, hswap]
+
+-- ---- Sums of powers of 1..N in closed form (Faulhaber), by induction ----
+
+theorem faulhaber1 : ∀ N : Nat, 2 * sumRange N (fun L => (1 + L) ^ 1) = N * (N + 1)
+  | 0 => rfl
+  | N + 1 => by
+    have ih := faulhaber1 N
+    simp only [sumRange] at ih ⊢
+    grind
+
+theorem faulhaber2 : ∀ N : Nat, 6 * sumRange N (fun L => (1 + L) ^ 2) = N * (N + 1) * (2 * N + 1)
+  | 0 => rfl
+  | N + 1 => by
+    have ih := faulhaber2 N
+    simp only [sumRange] at ih ⊢
+    grind
+
+theorem faulhaber3 : ∀ N : Nat, 4 * sumRange N (fun L => (1 + L) ^ 3) = N * N * ((N + 1) * (N + 1))
+  | 0 => rfl
+  | N + 1 => by
+    have ih := faulhaber3 N
+    simp only [sumRange] at ih ⊢
+    grind
+
+theorem faulhaber4 : ∀ N : Nat,
+    30 * sumRange N (fun L => (1 + L) ^ 4) + N * (N + 1) * (2 * N + 1) =
+      N * (N + 1) * (2 * N + 1) * (3 * N * N + 3 * N)
+  | 0 => rfl
+  | N + 1 => by
+    have ih := faulhaber4 N
+    simp only [sumRange] at ih ⊢
+    grind
+
+/-- Arithmetic that turns "line sum against the total" plus a closed form into the constant. -/
+theorem magic_of_total (a b c R LS Mg X Y : Nat) (ha : 0 < a) (hc : 0 < c)
+    (h1 : a * LS = b * R) (h2 : c * R + X = Y) (h3 : b * Y = c * (a * Mg) + b * X) : LS = Mg := by
+  have e1 : c * (a * LS) = b * (c * R) := by rw [h1]; ac_rfl
+  have e2 : b * (c * R) + b * X = b * Y := by rw [← Nat.mul_add, h2]
+  have e3 : c * (a * LS) = c * (a * Mg) := by omega
+  exact Nat.eq_of_mul_eq_mul_left ha (Nat.eq_of_mul_eq_mul_left hc e3)
+
+theorem magic_of_total0 (a b c R LS Mg Y : Nat) (ha : 0 < a) (hc : 0 < c)
+    (h1 : a * LS = b * R) (h2 : c * R = Y) (h3 : b * Y = c * (a * Mg)) : LS = Mg :=
+  magic_of_total a b c R LS Mg 0 Y ha hc h1 (by rw [Nat.add_zero]; exact h2)
+    (by rw [Nat.mul_zero, Nat.add_zero]; exact h3)
+
+-- ---- Columns of the lifted generator by axis; the line of a direction ----
+
+/-- The column that carries digit `j` of axis `i`: column `i·(r·m) + j`. -/
+def colIdx {d r m : Nat} (i : Fin d) (j : Fin (r * m)) : Fin (d * r * m) :=
+  ⟨i.val * (r * m) + j.val, by
+    have h1 : (i.val + 1) * (r * m) ≤ d * (r * m) := Nat.mul_le_mul_right _ i.isLt
+    rw [Nat.add_mul, Nat.one_mul] at h1
+    have h2 := j.isLt
+    rw [Nat.mul_assoc]; omega⟩
+
+/-- The axis of a column: `col / (r·m)`. -/
+def axisOf {d r m : Nat} (col : Fin (d * r * m)) : Fin d :=
+  ⟨col.val / (r * m), Nat.div_lt_of_lt_mul (by
+    have h : col.val < d * r * m := col.isLt
+    rw [Nat.mul_comm (r * m) d, ← Nat.mul_assoc]; exact h)⟩
+
+/-- The digit position of a column inside its axis: `col % (r·m)`. -/
+def digOf {d r m : Nat} (hrm : 0 < r * m) (col : Fin (d * r * m)) : Fin (r * m) :=
+  ⟨col.val % (r * m), Nat.mod_lt _ hrm⟩
+
+theorem axisOf_colIdx {d r m : Nat} (i : Fin d) (j : Fin (r * m)) :
+    axisOf (colIdx i j) = i := by
+  apply Fin.ext
+  simp only [axisOf, colIdx]
+  have hpos : 0 < r * m := Nat.lt_of_le_of_lt (Nat.zero_le _) j.isLt
+  rw [Nat.mul_comm i.val (r * m), Nat.mul_add_div hpos, Nat.div_eq_of_lt j.isLt, Nat.add_zero]
+
+theorem digOf_colIdx {d r m : Nat} (hrm : 0 < r * m) (i : Fin d) (j : Fin (r * m)) :
+    digOf hrm (colIdx i j) = j := by
+  apply Fin.ext
+  simp only [digOf, colIdx]
+  rw [Nat.mul_comm i.val (r * m), Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
+
+theorem colIdx_eq_pack {d r m : Nat} (hm : 0 < m) (i : Fin d) (j : Fin (r * m)) :
+    colIdx i j = packIdx (packIdx i (idxFst hm j)) (idxSnd hm j) := by
+  apply Fin.ext
+  simp only [colIdx, packIdx, idxFst, idxSnd]
+  rw [Nat.add_mul, Nat.mul_assoc, Nat.add_assoc, Nat.mul_comm (j.val / m) m, Nat.div_add_mod]
+
+theorem sumFin_axis_split {F : Type} [FField F] {d r m : Nat} (hr : 0 < r) (hm : 0 < m)
+    (f : Fin (d * r * m) → F) :
+    FField.sumFin f =
+      FField.sumFin (fun i : Fin d => FField.sumFin (fun j : Fin (r * m) => f (colIdx i j))) := by
+  rw [FField.sumFin_mul_split hm f,
+    FField.sumFin_mul_split hr (fun u : Fin (d * r) => FField.sumFin (fun a : Fin m => f (packIdx u a)))]
+  refine congrArg FField.sumFin (funext fun i => ?_)
+  rw [FField.sumFin_mul_split hm (fun j : Fin (r * m) => f (colIdx i j))]
+  refine congrArg FField.sumFin (funext fun c => ?_)
+  refine congrArg FField.sumFin (funext fun b => ?_)
+  rw [colIdx_eq_pack hm, idxFst_packIdx, idxSnd_packIdx]
+
+theorem flatLift_vdmFull_col {F K : Type} [FField F] [FField K] {d r m : Nat}
+    (B : ExtBasis F K m) (pts : Fin (d * r) → K) (betas : Fin d → K)
+    (row : Fin (d * r * m)) (i : Fin d) (j : Fin (r * m)) :
+    flatLift B (vdmFull pts betas) row (colIdx i j) = flatLift B (vdmBlock pts betas i) row j := by
+  rw [colIdx_eq_pack B.hm]
+  simp only [flatLift, vdmFull, idxFst_packIdx, idxSnd_packIdx]
+
+/-- The step of a line of direction `v`: digit `j` of axis `i` moves by `v_i · s_j`. -/
+def lineShift {F : Type} [FField F] {d r m : Nat} (hrm : 0 < r * m) (v : Fin d → F)
+    (s : Fin (r * m) → F) : Fin (d * r * m) → F :=
+  fun col => FField.mul (v (axisOf col)) (s (digOf hrm col))
+
+/-- **Line lemma.** Moving a cell by the line step of direction `v` moves its label digits by the
+    direction matrix `Σ_i v_i · (lifted axis block i)`. -/
+theorem flatLift_line {F K : Type} [FField F] [FField K] {d r m : Nat}
+    (B : ExtBasis F K m) (hr : 0 < r) (hrm : 0 < r * m)
+    (pts : Fin (d * r) → K) (betas : Fin d → K) (v : Fin d → F)
+    (x : Fin (d * r * m) → F) (s : Fin (r * m) → F) :
+    FField.applyMat (flatLift B (vdmFull pts betas)) (FField.vecAdd x (lineShift hrm v s)) =
+    FField.vecAdd
+      (FField.applyMat (fun row col => FField.sumFin (fun i : Fin d =>
+        FField.mul (v i) (flatLift B (vdmBlock pts betas i) row col))) s)
+      (FField.applyMat (flatLift B (vdmFull pts betas)) x) := by
+  rw [FField.applyMat_add]
+  funext ρ
+  simp only [FField.vecAdd]
+  rw [FField.add_comm]
+  congr 1
+  simp only [FField.applyMat]
+  rw [sumFin_axis_split hr B.hm]
+  simp only [lineShift, axisOf_colIdx, digOf_colIdx, flatLift_vdmFull_col]
+  rw [FField.sumFin_swap]
+  refine congrArg FField.sumFin (funext fun j => ?_)
+  rw [← FField.sumFin_mul_right]
+  refine congrArg FField.sumFin (funext fun i => ?_)
+  ac_rfl
+
+-- ============================================================================
+-- SECTION 10: The power sums of the hypertime-crystal (side 9^8, GF(81) witness)
+-- ============================================================================
+
+/-- The step of the line of direction `v` with parameter `s ∈ GF(9)^8`: digit `j` of coordinate
+    `i` (entry `8 i + j` of the cell's 40 digits) moves by `v_i · s_j`. -/
+def lineShiftTC (v : Fin 5 → F9) (s : Fin (4 * 2) → F9) : Fin (5 * 4 * 2) → F9 :=
+  lineShift (d := 5) (r := 4) (m := 2) (by decide) v s
+
+theorem lineShiftTC_apply (v : Fin 5 → F9) (s : Fin (4 * 2) → F9) (col : Fin (5 * 4 * 2)) :
+    lineShiftTC v s col =
+      FField.mul (v ⟨col.val / 8, by omega⟩) (s ⟨col.val % 8, by omega⟩) := rfl
+
+/-- The label of the cell with digits `x`: `1 + Σ_ρ 9^ρ · (A_tc x)_ρ`. -/
+def labelTC (x : Fin (5 * 4 * 2) → F9) : Nat := labelOf (FField.applyMat A_tc x)
+
+/-- The sum of `label^k` over the complete line of direction `v` through the cell `x`
+    (all `9^8` cells `x + lineShiftTC v s`, `s ∈ GF(9)^8`). -/
+def lineSumTC (v : Fin 5 → F9) (x : Fin (5 * 4 * 2) → F9) (k : Nat) : Nat :=
+  lineSum A_tc (lineShiftTC v) x k
+
+theorem lineSumTC_eq (v : Fin 5 → F9) (x : Fin (5 * 4 * 2) → F9) (k : Nat) :
+    lineSumTC v x k =
+      FField.sumListNat (FField.allVecs (finList 9) (4 * 2))
+        (fun s => labelTC (FField.vecAdd x (lineShiftTC v s)) ^ k) := rfl
+
+theorem labelTC_eq (x : Fin (5 * 4 * 2) → F9) :
+    labelTC x = 1 + FField.natSumFin (fun ρ : Fin (5 * 4 * 2) => 9 ^ ρ.val * (FField.applyMat A_tc x ρ).val) := rfl
+
+/-- Along a line of direction `v` the label digits move by `H_tc v`. -/
+theorem tc_line (v : Fin 5 → F9) (x : Fin (5 * 4 * 2) → F9) (s : Fin (4 * 2) → F9) :
+    FField.applyMat A_tc (FField.vecAdd x (lineShiftTC v s)) =
+      FField.vecAdd (FField.applyMat (H_tc v) s) (FField.applyMat A_tc x) :=
+  flatLift_line redK (by decide) (by decide) ptsTC betasTC v x s
+
+/-- Equal sums of powers `k ≤ 4` on all parallel lines of a passing direction. -/
+theorem tc_power_sums_invariant (v : Fin 5 → F9) (hv : passesTC v = true) (k : Nat) (hk : k ≤ 4)
+    (x1 x2 : Fin (5 * 4 * 2) → F9) : lineSumTC v x1 k = lineSumTC v x2 k :=
+  lineSum_invariant A_tc (H_tc v) (tc_strength4 v hv) (lineShiftTC v) (tc_line v) k hk x1 x2
+
+theorem tc_total (v : Fin 5 → F9) (hv : passesTC v = true) (k : Nat) (hk : k ≤ 4)
+    (x : Fin (5 * 4 * 2) → F9) :
+    9 ^ (5 * 4 * 2) * lineSumTC v x k =
+      9 ^ (4 * 2) * sumRange (9 ^ (5 * 4 * 2)) (fun L => (1 + L) ^ k) :=
+  lineSum_total A_tc tc_bijective (H_tc v) (tc_strength4 v hv) (lineShiftTC v) (tc_line v) k hk x
+
+/-- Direction `v` is tetramagic: on EVERY line of direction `v` (through every cell `x`) the sums
+    of the labels and of their 2nd, 3rd and 4th powers are the four magic constants. -/
+def tetramagicTC (v : Fin 5 → F9) : Prop :=
+  ∀ x : Fin (5 * 4 * 2) → F9,
+    lineSumTC v x 1 = 3181342720567971179237414381269267115466631521 ∧
+    lineSumTC v x 2 = 313487028995334947898311636710352105972007685940301291031095709628006457827522397921 ∧
+    lineSumTC v x 3 = 34752113094286183191234946697415325779024943245625286919748673562574546316396439171440326253894808530513656804763052585921 ∧
+    lineSumTC v x 4 = 4109335324913122972490299683231177016000144550597792838014324093388105461329676390343698290450344745664579286903981785167730520251140522327801719461816809095201
+
+theorem tc_tetramagic (v : Fin 5 → F9) (hv : passesTC v = true) : tetramagicTC v := by
+  intro x
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact magic_of_total0 (9 ^ (5 * 4 * 2)) (9 ^ (4 * 2)) 2 _ _ _ _ (Nat.pow_pos (by decide)) (by decide)
+      (tc_total v hv 1 (by decide) x) (faulhaber1 (9 ^ (5 * 4 * 2))) (by decide +kernel)
+  · exact magic_of_total0 (9 ^ (5 * 4 * 2)) (9 ^ (4 * 2)) 6 _ _ _ _ (Nat.pow_pos (by decide)) (by decide)
+      (tc_total v hv 2 (by decide) x) (faulhaber2 (9 ^ (5 * 4 * 2))) (by decide +kernel)
+  · exact magic_of_total0 (9 ^ (5 * 4 * 2)) (9 ^ (4 * 2)) 4 _ _ _ _ (Nat.pow_pos (by decide)) (by decide)
+      (tc_total v hv 3 (by decide) x) (faulhaber3 (9 ^ (5 * 4 * 2))) (by decide +kernel)
+  · exact magic_of_total (9 ^ (5 * 4 * 2)) (9 ^ (4 * 2)) 30 _ _ _ _ _ (Nat.pow_pos (by decide)) (by decide)
+      (tc_total v hv 4 (by decide) x)
+      (faulhaber4 (9 ^ (5 * 4 * 2))) (by decide +kernel)
+
+/-- **Power-sum theorem of the perfect tetramagic nonary hypertime-crystal.**
+    (1) For every direction `v ∈ GF(9)^5` that passes the 20 scale tests, every `k ≤ 4` and any two
+        cells `x1`, `x2`: the sums of `label^k` over the lines of direction `v` through `x1` and
+        through `x2` are equal.
+    (2) For every such `v`, every line of direction `v` has the four magic sums (powers 1 to 4).
+    (3) This holds for the 31 nonzero 0/1 directions and for the three knot directions. -/
+theorem hypertime_crystal_f9_power_sum_theorem :
+    (∀ v : Fin 5 → F9, passesTC v = true →
+      ∀ (k : Nat), k ≤ 4 → ∀ x1 x2 : Fin (5 * 4 * 2) → F9, lineSumTC v x1 k = lineSumTC v x2 k) ∧
+    (∀ v : Fin 5 → F9, passesTC v = true → tetramagicTC v) ∧
+    (∀ m : Fin 31, tetramagicTC (dir01 m)) ∧
+    tetramagicTC knotMod3 ∧ tetramagicTC knotZ ∧ tetramagicTC knotZMirror :=
+  ⟨tc_power_sums_invariant, tc_tetramagic,
+   fun m => tc_tetramagic (dir01 m) (dir01_passes m),
+   tc_tetramagic knotMod3 knotMod3_passes,
+   tc_tetramagic knotZ knotZ_passes,
+   tc_tetramagic knotZMirror knotZMirror_passes⟩
+
 end HypertimeCrystalF9
 
 -- Kernel axiom audit (allowed: a subset of propext, Classical.choice, Quot.sound)
 #print axioms HypertimeCrystalF9.hypertime_crystal_f9_master_theorem
 #print axioms HypertimeCrystalF9.hypertime_crystal_f9_key_numbers
 #print axioms HypertimeCrystalF9.hypertime_crystal_f9_magic_sums_exact
+#print axioms HypertimeCrystalF9.hypertime_crystal_f9_power_sum_theorem

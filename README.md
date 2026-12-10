@@ -22,13 +22,14 @@
 | ultra/Ultra/T64.lean | `PerfectTrimagicCube64.perfect_trimagic_cube_64` | a perfect trimagic cube of order 64 (12,676 lines: rows, columns, pillars, planar diagonals, space diagonals; powers 1-3; normal) |
 | ultra/UltraFunnyUnifiedMultiMagic.lean | `UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic` | every result in one theorem, including perfect trimagic cubes of order 2^d for d = 0 and every d >= 6 (see ultra/README.md) |
 | ultra/UltraFunnyUnifiedMultiMagic_single.lean | `UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic` | the same master theorem in ONE file (about 264 KB; needs only Lean + Mathlib): `lake env lean ultra/UltraFunnyUnifiedMultiMagic_single.lean` |
-| HypertimeCrystalF9.lean | `HypertimeCrystalF9.hypertime_crystal_f9_master_theorem` | perfect tetramagic nonary hypertime-crystal: 5D, side 9^8, F9-linear; certificate of the 40 x 40 matrix and strength 4 in 34 directions (no Mathlib; `lean HypertimeCrystalF9.lean`). Key numbers: KRTAYLOR_PERFECT_TETRAMAGIC_NONARY_HYPERTIME_CRYSTAL.txt |
+| HypertimeCrystalAll.lean | `HypertimeCrystalAll.hypertime_crystal_all_master_theorem` | perfect tetramagic nonary hypertime-crystal, 5D, side 9^20, F9-linear: the four magic sums of powers 1-4 on every line of EVERY direction of GF(9)^5 and on every ordinary unbroken diagonal (no Mathlib; `lean HypertimeCrystalAll.lean`). Announcement: KRTAYLOR_HYPERTIME_CRYSTAL_EVERY_DIRECTION.txt |
+| HypertimeCrystalF9.lean | `HypertimeCrystalF9.hypertime_crystal_f9_power_sum_theorem` | the smaller crystal, side 9^8: the four magic sums on every line of 34 directions (no Mathlib). 40 key numbers: KRTAYLOR_PERFECT_TETRAMAGIC_NONARY_HYPERTIME_CRYSTAL.txt |
 | UnifiedMultimagic.lean | `UnifiedMultimagic.unified_multimagic_master_theorem` | dual-distance multimagic invariants: pentamagic 3D cube, tetramagic tesseract, Sierpinski S_8 and T_12, harmonic design on S^11 (zero dependencies) |
 
 The order-128 perfect trimagic cube: https://github.com/k-rahim-taylor/perfect-trimagic-cube-128-lean
 
 ## Check it without installing anything
-- **[ultra_proof_page.html](https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/ultra_proof_page.html)**: one 26 KB page, no network, no outside code. It rebuilds every cube from its witness integers in your browser and adds up the lines in front of you.
+- **[ultra_proof_page.html](https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/ultra_proof_page.html)**: one 28 KB page, no network, no outside code. It rebuilds every cube from its witness integers in your browser and adds up the lines in front of you.
 - `cubes/`: the perfect trimagic cubes of orders 64 and 128 as plain numbers, with a 36-line checker (`python3 check_cube_txt.py FILE`).
 - `paper/PAPER.md`: the paper (results, method, how to check); `paper/THE_CONTRARY_WHO_MADE_THE_CUBE_LAUGH.md`: the note on humour as method; `good_wins/GoodWins.lean`: the repeated-game theorems (needs Mathlib).
 
