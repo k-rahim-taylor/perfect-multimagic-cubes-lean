@@ -7,10 +7,12 @@ It holds, using one shared definition of a perfect trimagic cube: every row, col
 of every axial plane and the 4 space diagonals, with equal sums of powers 1, 2 and 3 (Boyer's sense):
 
 - the perfect trimagic cube of order 128 (K. Rahim Taylor), and those of orders 256, 512, 1,024, 2,048 and 8,192;
+- **the perfect trimagic cube of order 64** (`Ultra/T64.lean`, `perfect_trimagic_cube_64`, 2026-12-09): six of the
+  seven line directions hold by strength 3, and the four space diagonals by exact computation in the kernel;
 - the perfect tetramagic cubes (powers 1 to 4) of orders 2,048 and 4,096;
 - the product theorem: the product of two perfect trimagic cubes is perfect trimagic;
 - **the gapless spectrum** `perfect_trimagic_pow_spectrum`: a perfect trimagic cube of order 2^d exists for d = 0
-  and for every d >= 7;
+  and for every d >= 6;
 - the Funny Magic Hexagonal Prism of side 64 (`laugh_then_change_the_word`);
 - the UnifiedMultimagic certificates.
 

@@ -21,6 +21,9 @@ missing), a left inverse on the back, and the stamp: seven integer checks, one p
 no one, two or three rows XOR to zero. The stamp was licked by arithmetic, so no tongue was needed
 and no word was taken on trust. And with 13 sealed in, the Knight's spectrum sealed itself: every
 2^d with d = 0 or d of 7 or more, with no gap left to post anything through.
+Very late witness, carried in on a flamingo: the Queen's own croquet lawn, 64 hoops a side, smaller
+than the Turtle. Six directions strict; the seventh, four lines long, with its books balanced to
+the last hoop. The spectrum's door moved down one step: every 2^d with d = 0 or d of 6 or more.
 Fifth witness, the Cube that laughed and changed its word: the hexagonal prism of side 64, whose
 four directions have strength three.
 Sixth witness, Alice, back from the Looking-Glass with the certificates of a pentamagic cube,
@@ -33,7 +36,7 @@ no new axiom and no native_decide had been brought into court.
 
 PUNCH LINE: ultra_funny_unified_multimagic. The verdict: every one of them is exactly what it says,
 and not one word more.
-(The joke claims only the conjuncts of the theorem below; 2^1 .. 2^6, orders that are not powers
+(The joke claims only the conjuncts of the theorem below; 2^1 .. 2^5, orders that are not powers
 of two, and the full objects behind the Looking-Glass certificates are not claimed.)
 -/
 
@@ -68,6 +71,8 @@ theorem ultra_funny_unified_multimagic :
     -- (3b) The F2-linear perfect trimagic cubes of orders 2048 and 8192 (Ultra.PowCube engine)
     PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube2048.C2048 ∧
     PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube8192.C8192 ∧
+    -- (3c) The perfect trimagic cube of order 64 (Ultra.T64: six directions + four space diagonals)
+    PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube64.C64 ∧
     -- (4) The product theorem, and its unconditional corollaries
     (∀ {m n : ℕ} (hm : 0 < m) (_hn : 0 < n) {A : PerfectTrimagicCube128.Cube m}
       {B : PerfectTrimagicCube128.Cube n},
@@ -78,7 +83,7 @@ theorem ultra_funny_unified_multimagic :
       PerfectTrimagicCube128.IsPerfectTrimagicCube C) ∧
     (∀ d : ℕ, 42 ≤ d → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),
       PerfectTrimagicCube128.IsPerfectTrimagicCube C) ∧
-    (∀ d : ℕ, (d = 0 ∨ 7 ≤ d) → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),
+    (∀ d : ℕ, (d = 0 ∨ 6 ≤ d) → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),
       PerfectTrimagicCube128.IsPerfectTrimagicCube C) ∧
     -- (5) The Funny Magic Hexagonal Prism (laugh_then_change_the_word)
     (∃ M Minv : List Nat, M.length = 18 ∧
@@ -120,6 +125,7 @@ theorem ultra_funny_unified_multimagic :
    PerfectTetramagicCube4096.C4096_isPerfectTetramagicCube,
    PerfectTrimagicCube2048.C2048_isPerfectTrimagicCube,
    PerfectTrimagicCube8192.C8192_isPerfectTrimagicCube,
+   PerfectTrimagicCube64.C64_isPerfectTrimagicCube,
    PerfectTrimagicCube128.prodCube_isPerfectTrimagicCube,
    UltraOrders.perfect_trimagic_pow_seven_eight,
    UltraOrders.perfect_trimagic_pow_ge_42,
@@ -147,6 +153,8 @@ end UltraFunnyUnifiedMultiMagic
 #print axioms PerfectTrimagicCube2048.C2048_isPerfectTrimagicCube
 #print axioms PerfectTrimagicCube8192.C8192_isPerfectTrimagicCube
 #print axioms PerfectTrimagicCube8192.perfect_trimagic_cube_8192
+#print axioms PerfectTrimagicCube64.C64_isPerfectTrimagicCube
+#print axioms PerfectTrimagicCube64.perfect_trimagic_cube_64
 #print axioms PerfectTrimagicCube128.prodCube_isPerfectTrimagicCube
 #print axioms PerfectTrimagicCube128.perfect_pow_seven_eight
 #print axioms PerfectTrimagicCube128.perfect_pow_of_ge_42

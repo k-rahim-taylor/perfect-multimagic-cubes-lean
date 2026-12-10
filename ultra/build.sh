@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.." || exit 1
 O=ultra/.olean; L=ultra/logs; mkdir -p "$O" "$L"
 MODS="Ultra.Defs Ultra.Core Ultra.T128 Ultra.T256 Ultra.T512 Ultra.T1024 Ultra.Product Ultra.TetraDefs
 Ultra.TetraBase Ultra.TetraWitness2048 Ultra.TetraWitness4096 Ultra.Tetra2048 Ultra.Tetra4096
-Ultra.PowEngine Ultra.PowCube Ultra.T2048 Ultra.T8192 Ultra.Hexprism Ultra.Unified Ultra.Orders UltraFunnyUnifiedMultiMagic"
+Ultra.PowEngine Ultra.PowCube Ultra.T2048 Ultra.T8192 Ultra.T64 Ultra.Hexprism Ultra.Unified Ultra.Orders UltraFunnyUnifiedMultiMagic"
 for M in $MODS; do
   F=ultra/${M//.//}.lean; B=$O/${M//.//}; mkdir -p "$(dirname "$B")"
   echo "== $M"

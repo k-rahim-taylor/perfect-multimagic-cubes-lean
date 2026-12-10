@@ -19,6 +19,8 @@
 |---|---|---|
 | PerfectTetramagicCube4096.lean | `PerfectTetramagicCube4096.perfect_tetramagic_cube_lt_8192` | a perfect tetramagic cube (powers 1-4 magic on every row, column, pillar, planar diagonal and space diagonal; normal) of order 4,096 |
 | PerfectTetramagicCube2048.lean | `PerfectTetramagicCube2048.perfect_tetramagic_cube_lt_4096` | the same for order 2,048 |
+| ultra/Ultra/T64.lean | `PerfectTrimagicCube64.perfect_trimagic_cube_64` | a perfect trimagic cube of order 64 (12,676 lines: rows, columns, pillars, planar diagonals, space diagonals; powers 1-3; normal) |
+| ultra/UltraFunnyUnifiedMultiMagic.lean | `UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic` | every result in one theorem, including perfect trimagic cubes of order 2^d for d = 0 and every d >= 6 (see ultra/README.md) |
 | UnifiedMultimagic.lean | `UnifiedMultimagic.unified_multimagic_master_theorem` | dual-distance multimagic invariants: pentamagic 3D cube, tetramagic tesseract, Sierpinski S_8 and T_12, harmonic design on S^11 (zero dependencies) |
 
 The order-128 perfect trimagic cube: https://github.com/k-rahim-taylor/perfect-trimagic-cube-128-lean

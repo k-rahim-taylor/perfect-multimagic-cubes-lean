@@ -33,6 +33,7 @@ const CUBE3_DIRS = [
 const bits4 = m => [0, 1, 2, 3].map(i => (m >> i) & 1), W4 = v => v.reduce((s, x) => s + x, 0);
 const MASK4 = Array.from({ length: 15 }, (_, i) => bits4(i + 1));
 const GEM_LEAN = {
+ "tri64": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube64.C64",
  "tri128": "(∃ n : ℕ, 1 < n ∧ n < 256 ∧ ∃ C : PerfectTrimagicCube128.Cube n,\n  PerfectTrimagicCube128.IsPerfectTrimagicCube C) ∧\nPerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube128.C128",
  "tri256": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube256.C256",
  "tri512": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube512.C512",
@@ -41,7 +42,7 @@ const GEM_LEAN = {
  "tri8192": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube8192.C8192",
  "tetra2048": "PerfectTetramagic.IsPerfectTetramagicCube PerfectTetramagicCube2048.C2048 ∧\n(∃ n : ℕ, 1 < n ∧ n < 4096 ∧ ∃ C : PerfectTrimagicCube128.Cube n,\n  PerfectTetramagic.IsPerfectTetramagicCube C)",
  "tetra4096": "PerfectTetramagic.IsPerfectTetramagicCube PerfectTetramagicCube4096.C4096",
- "spectrum": "(∀ d : ℕ, (d = 0 ∨ 7 ≤ d) → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),\n  PerfectTrimagicCube128.IsPerfectTrimagicCube C)",
+ "spectrum": "(∀ d : ℕ, (d = 0 ∨ 6 ≤ d) → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),\n  PerfectTrimagicCube128.IsPerfectTrimagicCube C)",
  "hexprism": "(∃ M Minv : List Nat, M.length = 18 ∧\n  (List.range 18).all (fun j =>\n    LaughThenChangeTheWord.apply M (LaughThenChangeTheWord.apply Minv (2 ^ j)) == 2 ^ j) = true ∧\n  [1, 2, 4, 6].all (fun d =>\n    LaughThenChangeTheWord.strength3 (M.map (LaughThenChangeTheWord.dirRow d))) = true)",
  "p5c3": "FField.rowIndep A_p5c3 ∧\n(∀ m : Fin 7, FField.hasDualMinDist (H_p5c3 (mask3 m)) 6)",
  "t4d": "FField.rowIndep A_t4d ∧\n(∀ m : Fin 15, FField.hasDualMinDist (H_t4d (mask4 m)) 5)",
@@ -52,7 +53,7 @@ const GEM_LEAN = {
 };
 const MASTER = "ultra/UltraFunnyUnifiedMultiMagic.lean · ultra_funny_unified_multimagic", OK = "Checked by Lean: a conjunct of ultra_funny_unified_multimagic (build of 2026-12-09 03:58: rc 0, errors 0; axioms propext, Classical.choice, Quot.sound; no sorry, no native_decide).", CERT = " What it certifies is the algebra (row independence and dual distance); the file says this does not by itself state that the full object is built.";
 const pow2 = d => (1n << BigInt(d)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const SPECTRUM_D = [0, ...Array.from({ length: 58 }, (_, i) => i + 7)];
+const SPECTRUM_D = [0, ...Array.from({ length: 59 }, (_, i) => i + 6)];
 export const GEM_SHAPES = [
   { id: "hypertrefoil", name: "Hypertrefoil", sub: "4D trimagic hypertrefoil over GF(13), side 2,197", solid: "knot", dim: 4, field: "GF(13)", order: 2197, power: 3,
     dirs: [{ label: "Knot fibres (2,3,1,1)", vecs: [[2, 3, 1, 1]] }, { label: "Mirror fibres (2,−3,1,1)", vecs: [[2, -3, 1, 1]] },
@@ -73,14 +74,14 @@ export const GEM_SHAPES = [
   { id: "trimagic3", name: "Perfect trimagic cube", sub: "Perfect trimagic cube of order {order}, the published Challenge.lean definition", solid: "cube", dim: 3, field: "F2-linear", power: 3,
     dirs: CUBE3_DIRS, orders: [
       { label: "128", lean: GEM_LEAN.tri128 }, { label: "256", lean: GEM_LEAN.tri256 }, { label: "512", lean: GEM_LEAN.tri512 },
-      { label: "1024", lean: GEM_LEAN.tri1024 }, { label: "2048", lean: GEM_LEAN.tri2048 }, { label: "8192", lean: GEM_LEAN.tri8192 }],
+      { label: "1024", lean: GEM_LEAN.tri1024 }, { label: "2048", lean: GEM_LEAN.tri2048 }, { label: "8192", lean: GEM_LEAN.tri8192 }, { label: "64 (new)", lean: GEM_LEAN.tri64 }],
     lean: { file: MASTER, text: GEM_LEAN.tri128, status: OK } },
   { id: "tetramagic3", name: "Perfect tetramagic cube", sub: "Perfect tetramagic cube of order {order}: powers 1 to 4 on every line of the definition", solid: "cube", dim: 3, field: "F2-linear", power: 4,
     dirs: CUBE3_DIRS, orders: [{ label: "2048", lean: GEM_LEAN.tetra2048 }, { label: "4096", lean: GEM_LEAN.tetra4096 }],
     lean: { file: MASTER, text: GEM_LEAN.tetra2048, status: OK } },
-  { id: "spectrum", name: "Every 2^d", sub: "Perfect trimagic cubes of order 2^d for d = 0 and every d ≥ 7; shown: {order}", solid: "cube", dim: 3, field: "F2-linear", power: 3,
+  { id: "spectrum", name: "Every 2^d", sub: "Perfect trimagic cubes of order 2^d for d = 0 and every d ≥ 6; shown: {order}", solid: "cube", dim: 3, field: "F2-linear", power: 3,
     dirs: CUBE3_DIRS, orders: SPECTRUM_D.map(d => ({ label: String(d), sub: `d = ${d}, order 2^${d} = ${pow2(d)}`, lean: GEM_LEAN.spectrum })),
-    lean: { file: MASTER, text: GEM_LEAN.spectrum, status: OK + " The picker shows d = 0 and 7 to 64; the theorem covers every d ≥ 7." } },
+    lean: { file: MASTER, text: GEM_LEAN.spectrum, status: OK + " The picker shows d = 0 and 6 to 64; the theorem covers every d ≥ 6." } },
   { id: "hexprism64", name: "Hexagonal prism", sub: "The Funny Magic Hexagonal Prism, side 64: perfect trimagic in its 4 directions (masks 1, 2, 4, 6)", solid: "prism6", dim: 3, field: "F2", order: 64, power: 3,
     dirs: [{ label: "Mask 1 (x): along the prism", vecs: [[1, 0, 0]] }, { label: "Masks 2, 4 (y, z): across", vecs: [[0, 1, 0], [0, 0, 1]] },
       { label: "Mask 6 (y + z): across", vecs: [[0, 1, 1]] }],
