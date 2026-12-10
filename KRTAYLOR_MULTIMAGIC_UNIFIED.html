@@ -3856,7 +3856,7 @@ function goldReserve() { return S.skin && !goldNarrow() ? GOLD.dockW + 28 : 0; }
 function goldLoad() {
   if (!GOLD.loading) { const tag = $("gem-module");
     GOLD.loading = (tag ? import(URL.createObjectURL(new Blob([tag.textContent], { type: "text/javascript" }))) : import("./assets/js/goldoval_gem.js"))
-      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); } })
+      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); goldStudioLoad(); } })
       .catch(e => { console.warn("GOLDOVAL: the emerald stage did not load", e); }); }
   return GOLD.loading;
 }
@@ -3904,6 +3904,7 @@ function goldBuildShapes() { const box = $("g-shapes"); box.innerHTML = "";
 function goldEntry(i) { const s = GOLD.GS[i], o = s.orders ? s.orders[GOLD.ORD[i] || 0] : null;
   return { sub: s.sub.replace("{order}", o ? (o.sub || o.label) : String(s.order ?? "")), lean: o ? o.lean : s.lean.text }; }
 function goldShapeUI() {
+  if (GOLD.ST) GOLD.ST.sync();
   if (!GOLD.W || !GOLD.GS) return; const i = GOLD.W.P.shape, s = GOLD.GS[i], t = goldEntry(i), st = s.lean.status;
   setText("g-shape-name", s.name); setText("g-shape-sub", t.sub); setText("g-obs-name", s.name); setText("g-obs-sub", t.sub);
   s.fam.forEach((t, f) => setText("g-fam-" + f, t)); [0, 1, 2].forEach(f => { $("g-chk-" + f).closest("label").hidden = f >= s.fam.length; });
@@ -3977,9 +3978,10 @@ function goldResize(hero) {
 // per frame (from frame()): the stage first, then the story's own 3D on top of it, with only the depth cleared between
 function goldRender(dt) {
   const r = R.renderer;
-  if (!S.skin || !GOLD.W) { r.render(R.scene, R.camera); return; }
+  if (!S.skin || !GOLD.W) { if (GOLD.ST) GOLD.ST.setVisible(false); r.render(R.scene, R.camera); return; }
   if (S.playing) GOLD.obs = false;
   const W = GOLD.W, hero = goldHero();
+  if (GOLD.ST) GOLD.ST.setVisible(hero);
   W.P.showShape = hero; goldResize(hero);
   const ex = r.toneMappingExposure; W.update(Math.max(0, dt)); r.toneMappingExposure = ex;
   W.render();
@@ -4000,6 +4002,16 @@ async function goldInitFromHash() {
   await goldSkin(true);
   if (Q.has("obs")) goldPick(clamp(parseInt(Q.get("obs")) || 0, 0, goldMax()));
   goldSnap();
+}
+
+/* Studio view beside the live view: Blender Cycles turntables of the same shapes (assets/js/goldoval_studio.js, assets/studio/). */
+function goldStudioLoad() {
+  if (GOLD.ST || GOLD.stLoading) return; GOLD.stLoading = true;
+  import("./assets/js/goldoval_studio.js").then(m => {
+    GOLD.ST = m.createStudio({ canvas: $("gl"), shapeId: () => (GOLD.GS && GOLD.W ? GOLD.GS[GOLD.W.P.shape].id : ""),
+      clear: () => { const d = $("g-dock"); return { right: d && !goldNarrow() ? d.getBoundingClientRect().width + 18 : 0 }; } });
+    GOLD.ST.setVisible(!!S.skin && goldHero());
+  }).catch(() => {});
 }
 /* /GOLDOVAL:js */
 setStyle(S.mode); APP.classList.toggle("m1", S.mode === "m1"); APP.classList.toggle("m2", S.mode === "m2");

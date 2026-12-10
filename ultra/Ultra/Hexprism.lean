@@ -3,10 +3,9 @@
 
 What this file proves, exactly. Change the word "cube" (strength 3 required in all 7 Fano directions)
 to "hexagonal prism" (strength 3 required in 4 of them: masks 1, 2, 4, 6), and side 64 (m = 6, an
-18 x 18 matrix over F2) becomes achievable. Side 64 is where the cube question is still open.
+18 x 18 matrix over F2) becomes achievable. At side 64 the cube itself needed a different idea (see Ultra.T64).
 
-The witness W (found by the shapes team with z3; every line brute-force checked by an independent
-verifier, shapes/verify/VERDICTS.md row 6) is invertible over F2, and its 4 hexagonal-prism direction
+The witness W is invertible over F2, and its 4 hexagonal-prism direction
 matrices each have strength 3: no zero row, no equal pair, no XOR-zero triple. By the published
 engine (perfect-trimagic-cube-128-lean, Solution.lean: fiber_invariant_of_minDistGe4 and
 power_sum_invariant_k1..k3, generic in m and N), strength 3 is what makes the sums of powers 1, 2, 3

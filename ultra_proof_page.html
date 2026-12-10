@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfect multimagic cubes (K. Rahim Taylor): rebuild and check them here</title>
+<style>
+body{background:#000;color:#fff;font:14px/1.45 monospace;margin:0;padding:10px;max-width:1100px}
+h1{font-size:17px;margin:0 0 4px}a{color:#6cf}
+button,input{background:#000;color:#fff;border:1px solid #fff;font:inherit;padding:3px 8px;margin:2px;cursor:pointer}
+button.on{background:#fff;color:#000}button:disabled{opacity:.4}
+#w{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}canvas{border:1px solid #444;max-width:100%}
+#s{flex:1;min-width:300px}pre{white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.g{color:#4f8}.r{color:#f55}.y{color:#fd4}small{color:#aaa}
+</style>
+<h1>Perfect multimagic cubes, verified in Lean 4 &middot; K. Rahim Taylor</h1>
+<small>This one file holds no cube. It holds a few integers per shape (the witness matrix) and rebuilds every number in your browser, then adds up the lines in front of you. No network, no storage, no outside code. Master theorem: <b>UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic</b>.</small>
+<div id="tabs"></div>
+<div id="w"><canvas id="cv" width="420" height="420"></canvas><div id="s"><pre id="info"></pre><div id="ctl"></div><pre id="out"></pre></div></div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),B=BigInt,REPO="https://github.com/k-rahim-taylor/perfect-multimagic-cubes-lean";
+// Witness rows, copied from the Lean files. Row r is an integer; bit j of it is entry (r, j) of the matrix W.
+const D=[
+{i:"t64",t:"Trimagic 64",m:6,P:3,c:49221,S:[1,2,3,4,5,6],f:"T64",th:"PerfectTrimagicCube64.perfect_trimagic_cube_64",
+ n:"Six directions are strict (strength 3). In the seventh only the 4 space diagonals are needed; they hold by exact cancellation and are added up below.",
+ w:[189415,142293,98131,216091,119597,253259,192697,59469,32655,14699,242241,99834,203507,69727,177390,199897,36551,115199]},
+{i:"t128",t:"Trimagic 128",m:7,P:3,f:"T128",th:"PerfectTrimagicCube128.perfect_trimagic_cube_lt_256",
+ w:[1724188,596796,1924003,1046603,930743,876208,52534,1441621,1483476,2056358,1651803,1244495,1175965,945192,153076,1161838,356521,406705,1955635,73793,1076961]},
+{i:"t256",t:"Trimagic 256",m:8,P:3,f:"T256",th:"PerfectTrimagicCube256.perfect_trimagic_cube_256",
+ w:[14730141,6917900,11348678,16452935,6483198,1343292,14571457,16423639,9248180,2922768,6791171,2229938,2033527,6995660,1301752,3408573,12959854,16164061,1699243,11455566,13813912,6747285,13995249,3800550]},
+{i:"t512",t:"Trimagic 512",m:9,P:3,f:"T512",th:"PerfectTrimagicCube512.perfect_trimagic_cube_512",
+ w:[13774392,57179874,7453458,87473710,111146357,24438613,107831965,100226105,77652729,4574996,120606041,130328952,34742367,94130599,98693145,41106132,4868766,85854657,4402052,46656783,15267740,130947551,67757958,132015168,25548437,48218537,23623475]},
+{i:"t1024",t:"Trimagic 1024",m:10,P:3,f:"T1024",th:"PerfectTrimagicCube1024.perfect_trimagic_cube_1024",
+ w:[45348550,882154346,211631872,174484558,75816662,318846100,296549219,522569225,351671558,415374474,225760951,853265327,386277516,825013470,780735761,487464013,471486503,641537367,789646070,194168267,403758495,74174102,976288367,250732492,820256037,459704443,703886579,618020125,357912680,949878425]},
+{i:"t2048",t:"Trimagic 2048",m:11,P:3,f:"T2048",th:"PerfectTrimagicCube2048.perfect_trimagic_cube_2048",
+ w:[5353109206,1032420179,7912637871,7365628705,1100637124,5551793937,8547682964,7608216901,8302112966,7831580462,716811610,3771354921,960184731,8011343773,4381397536,8065351343,1472923790,5267565975,3109493348,2998229719,7282231594,1906665967,5535224434,5836928605,2198610624,3138828696,2745362615,5809159506,5273862629,4949992705,8419928734,7357315158,149105022]},
+{i:"t8192",t:"Trimagic 8192",m:13,P:3,f:"T8192",th:"PerfectTrimagicCube8192.perfect_trimagic_cube_8192",
+ w:[514698612405,504887907830,439245260858,183978907064,183381237155,258552400118,211280126449,232958900327,512485424314,272102944742,61854597196,294670308868,26615081087,18693263017,504551767221,541501422649,435727323848,363434770047,1051097676,287486936679,412780272130,477720360116,434785959234,171418774136,463541492024,232577094906,138110095907,513544826037,70005931093,397343795129,451007373331,138058145137,366061891651,331618228582,189449908918,418726864253,201322398203,47314396039,488161338548]},
+{i:"q2048",t:"Tetramagic 2048",m:11,P:4,f:"Tetra2048",th:"PerfectTetramagicCube2048.perfect_tetramagic_cube_lt_4096",
+ w:[4884082689,1182425090,2360657924,4717123592,844314640,1688629280,3373066304,6746132608,4906524928,1223117312,2442042368,2813972572,5623752888,2657573232,5310954208,2036168128,4072334209,8140476162,7691017733,6792100875,4998459415,1406986286,5041723862,1497707436,2995414872,5990827697,3395913059,6787631815,4989523342,1389112093,2778224186,5556446325,2522958059]},
+{i:"q4096",t:"Tetramagic 4096",m:12,P:4,f:"Tetra4096",th:"PerfectTetramagicCube4096.C4096_isPerfectTetramagicCube",
+ w:[11429903247,17709200103,20910123736,66776244825,48044949110,9532104321,14624269268,15918446234,13548377097,60012367530,19066595993,31645244231,54324351251,13899515966,3491201879,41965219828,22984781062,35281036920,14148042381,43295458063,66957536791,19938784444,34951857260,17846326049,6206800379,16826202360,10856169354,55093893226,43602603758,53579300615,56286066496,60524154716,41333562999,57165890017,981158991,3130414961]},
+{i:"hex",t:"Hexagonal prism 64",m:6,P:3,S:[1,2,4,6],hex:1,f:"Hexprism",th:"LaughThenChangeTheWord.laugh_then_change_the_word",
+ n:"The Funny Magic Hexagonal Prism: 4 directions (x, y, z and y+z), each of strength 3. Lean certifies the matrix; the sums below are computed here.",
+ w:[102471,90634,229835,30031,219217,225497,17948,238813,140383,233831,179753,45994,68971,34287,149169,129529,44732,24063]},
+{i:"prod",t:"Every 2^d"},{i:"knot",t:"Hypertrefoil F13"},{i:"tc",t:"Hypertime-crystal"},{i:"cert",t:"Other shapes"},{i:"lean",t:"Verify with Lean"}];
+const NAME={1:"x",2:"y",3:"x+y",4:"z",5:"x+z",6:"y+z",7:"x+y+z"};
+let cur,C,seen=[],hot=null,busy=0,spin=1,ang=.6;
+
+// ---- the mathematics ----
+// value(x,y,z) = 1 + ((W v) XOR c), v = x + n*y + n*n*z. W v is linear, so W v = TX[x] ^ TY[y] ^ TZ[z].
+function mk(o){const m=o.m,n=1<<m,N=3*m,w=o.w.map(B),col=[];
+ for(let j=0;j<N;j++){let v=0n;w.forEach((r,i)=>{if(r>>B(j)&1n)v|=1n<<B(i)});col.push(v)}
+ const T=[0,1,2].map(a=>{const t=[0n];for(let x=1;x<n;x++)t.push(t[x&x-1]^col[a*m+31-Math.clz32(x&-x)]);return t}),c=B(o.c||0);
+ const q={n,P:o.P,hex:o.hex,cell:(x,y,z)=>1n+(T[0][x]^T[1][y]^T[2][z]^c)};
+ if(N<=27&&o.P==3)q.F=T.map(t=>Int32Array.from(t,Number)),q.c=o.c||0;return q}
+// product cube of Ultra/Product.lean: entry = m^3 * (B-entry - 1) + A-entry
+function prod(A,Q){const M=A.n,s=31-Math.clz32(M),k=B(M)**3n;
+ return{n:M*Q.n,P:3,cell:(x,y,z)=>k*(Q.cell(x>>s,y>>s,z>>s)-1n)+A.cell(x&M-1,y&M-1,z&M-1)}}
+// magic sums: (1^p + ... + N^p) / n^2 with N = n^3
+function magic(n,P){const N=B(n)**3n,a=N*(N+1n),q=B(n)**2n;
+ return[a/2n,a*(2n*N+1n)/6n,a*a/4n,a*(2n*N+1n)*(3n*N*N+3n*N-1n)/30n].slice(0,P).map(v=>v/q)}
+// lines: [x0,y0,z0,mask]; cell t of the line is (x0^t if mask&1, y0^t if mask&2, z0^t if mask&4). n-1-t = (n-1)^t, so
+// this covers rows, columns, pillars, both diagonals of every plane and the 4 space diagonals.
+function nl(n,hex){return hex?4*n*n:3*n*n+6*n+4}
+function ln(n,i,hex){const e=n-1;let f,q,a,b;
+ if(hex){f=i%4;q=(i-f)/4;a=q%n;b=(q-a)/n;return[[0,a,b,1],[a,0,b,2],[a,b,0,4],[a,0,b,6]][f]}
+ if(i<3*n*n){f=i%3;q=(i-f)/3;a=q%n;b=(q-a)/n;return[[0,a,b,1],[a,0,b,2],[a,b,0,4]][f]}
+ i-=3*n*n;if(i<6*n){f=i%6;a=(i-f)/6;const s=f&1?e:0;return[[0,s,a,3],[0,a,s,5],[a,0,s,6]][f>>1]}
+ i-=6*n;return[0,i&1?e:0,i&2?e:0,7]}
+function sums(Q,l){const P=Q.P,n=Q.n,k=l[3];
+ if(Q.F){const X=Q.F[0],Y=Q.F[1],Z=Q.F[2],c=Q.c,mx=k&1?-1:0,my=k&2?-1:0,mz=k&4?-1:0;let s=0,a2=0,ab=0,b2=0,a3=0,g=0,h=0,b3=0;
+  for(let t=0;t<n;t++){const v=1+(X[l[0]^t&mx]^Y[l[1]^t&my]^Z[l[2]^t&mz]^c),a=v>>>14,b=v&16383;s+=v;a2+=a*a;ab+=a*b;b2+=b*b;a3+=a*a*a;g+=a*a*b;h+=a*b*b;b3+=b*b*b}
+  return[B(s),(B(a2)<<28n)+(B(ab)<<15n)+B(b2),(B(a3)<<42n)+3n*(B(g)<<28n)+3n*(B(h)<<14n)+B(b3)]}
+ const s=Array(P).fill(0n);for(let t=0;t<n;t++){const v=Q.cell(l[0]^(k&1?t:0),l[1]^(k&2?t:0),l[2]^(k&4?t:0));let p=v;for(let j=0;j<P;j++){s[j]+=p;p*=v}}return s}
+// certificate: rank over F2, and strength t per direction (no 1..t rows of the direction matrix XOR to zero)
+function rank(w,N){const r=w.map(B);let k=0;for(let b=0n;b<B(N);b++){const i=r.findIndex((v,j)=>j>=k&&v>>b&1n);if(i<0)continue;[r[k],r[i]]=[r[i],r[k]];r.forEach((v,j)=>{if(j!=k&&v>>b&1n)r[j]^=r[k]});k++}return k}
+function strong(R,t){const S=new Set(R),Pr=new Set;if(S.has(0)||S.size<R.length)return 0;
+ for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const x=R[i]^R[j];if(S.has(x))return 0;if(t>3){if(Pr.has(x))return 0;Pr.add(x)}}return 1}
+function dirRows(o,d){const M=B((1<<o.m)-1),m=B(o.m);return o.w.map(r=>{r=B(r);return Number((d&1?r&M:0n)^(d&2?r>>m&M:0n)^(d&4?r>>2n*m&M:0n))})}
+
+// ---- output ----
+function say(t,c){const s=document.createElement("span");s.textContent=t+"\n";if(c)s.className=c;$("out").append(s);return s}
+function fmt(v){return v.toString().replace(/\B(?=(\d{3})+$)/g,",")}
+function btn(t,f,off){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(!busy)f()};b.disabled=!!off;$("ctl").append(b);return b}
+function pick(o){cur=o;C=null;seen=[];hot=null;$("out").textContent="";$("ctl").textContent="";
+ [...$("tabs").children].forEach(b=>b.className=b.textContent==o.t?"on":"");
+ if(o.w)showCube(o);else({prod:showProd,knot:showKnot,tc:showTC,cert:showCert,lean:showLean})[o.i]()}
+function head(Q,lines){const M=magic(Q.n,Q.P);return"order "+Q.n+"   cells "+fmt(B(Q.n)**3n)+"   lines "+fmt(lines)+"\n"+M.map((v,i)=>"magic sum, power "+(i+1)+": "+fmt(v)).join("\n")}
+function showCube(o){C=mk(o);const n=C.n,N=3*o.m;
+ $("info").textContent=o.t.toUpperCase()+(o.hex?"":" (perfect: rows, columns, pillars, plane diagonals, space diagonals)")+"\n"+head(C,nl(n,o.hex))+"\nLean: ultra/Ultra/"+o.f+".lean\ntheorem "+o.th+(o.n?"\n"+o.n:"");
+ const rk=rank(o.w,N);say("WITNESS: "+N+" integers = a "+N+" x "+N+" matrix W over F2"+(o.c?", XOR constant "+o.c:""));say(o.w.join(" "));
+ say("rank of W = "+rk+" of "+N+(rk==N?"  -> every number 1.."+fmt(B(n)**3n)+" appears exactly once":"  FAIL"),rk==N?"g":"r");
+ const need=o.S||[1,2,3,4,5,6,7];for(let d=1;d<8;d++){const ok=strong(dirRows(o,d),o.P),nd=need.includes(d);
+  if(nd||!o.hex)say("direction "+NAME[d]+": strength "+o.P+(ok?" holds":nd?" FAILS":" does not hold (not needed, see note)"),ok?"g":nd?"r":"y")}
+ say("(strength "+o.P+" = no "+(o.P==3?"1, 2 or 3":"1, 2, 3 or 4")+" rows of the direction matrix add to zero; Lean proves this makes every line of that direction magic for powers 1.."+o.P+")");
+ btn("Add up a sample of lines",()=>check(C,0,o.hex));btn("Add up EVERY line",()=>check(C,1,o.hex),!C.F);
+ btn("Show numbers",()=>{let s="plane x = 0, corner 6 x 6 (rows y, columns z):\n";for(let y=0;y<6;y++){for(let z=0;z<6;z++)s+=String(C.cell(0,y,z)).padStart(9);s+="\n"}say(s)});
+ btn("Save cube as .txt",()=>txt(C,o,1),n>128||o.hex);btn("Spin on/off",()=>spin=!spin);
+ if(n>512)say("At this size a browser cannot add up all "+fmt(nl(n))+" lines; the sample button adds up random lines of every kind plus the 4 space diagonals. The certificate above is the full proof data, and Lean checks the rest.","y")}
+async function check(Q,full,hex){busy=1;const n=Q.n,T=nl(n,hex),M=magic(n,Q.P),K=full?T:Math.min(T,Math.max(8,Math.min(120,2**22/n|0)));let bad=0,t0=performance.now(),tick=t0;
+ const st=say("adding ...");seen=[];
+ for(let j=0;j<K;j++){const i=full?j:j<4&&!hex?T-1-j:Math.floor(Math.random()*T),l=ln(n,i,hex),s=sums(Q,l),ok=s.every((v,p)=>v==M[p]);
+  if(!ok)bad++;if(!full||j%Math.ceil(K/300)==0||!ok){seen.push([l,ok]);hot=l}
+  if(performance.now()-tick>60){st.textContent="adding ... line "+fmt(j+1)+" of "+fmt(K)+"\n";await new Promise(r=>setTimeout(r));tick=performance.now()}}
+ st.textContent=(full?"EVERY line":"sample")+": "+fmt(K)+" lines x powers 1.."+Q.P+" added up; wrong sums: "+bad+"   ("+((performance.now()-t0)/1e3).toFixed(1)+" s)\n";st.className=bad?"r":"g";
+ if(hot){const l=hot,s=sums(Q,l);say("last line: start ("+l.slice(0,3)+"), direction "+NAME[l[3]]+"\n sums: "+s.map(fmt).join(" | "))}busy=0;return bad}
+async function txt(Q,o,save){busy=1;const n=Q.n,P=[];for(let x=0;x<n;x++){let s="";for(let y=0;y<n;y++){const r=[];if(Q.F)for(let z=0;z<n;z++)r.push(1+(Q.F[0][x]^Q.F[1][y]^Q.F[2][z]^Q.c));else for(let z=0;z<n;z++)r.push(Q.cell(x,y,z));s+=r.join(" ")+"\n"}P.push(s);if(x%8==0)await new Promise(r=>setTimeout(r))}
+ const bl=new Blob(P,{type:"text/plain"});let h="";try{h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",await bl.arrayBuffer()))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){}
+ say(n*n+" lines of "+n+" integers; cell (x,y,z) is number z+1 on line "+n+"*x+y+1."+(h?"\nSHA-256 "+h:""));
+ if(save){const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="perfect_trimagic_cube_"+n+".txt";a.click()}busy=0}
+
+// ---- every 2^d: the product theorem ----
+function base(d){return mk(D.find(o=>o.m==d&&(d==11||d==12?o.P==4:o.P==3)))}
+function showProd(){$("info").textContent="EVERY 2^d  (d = 0 or d >= 6)\ntheorem UltraOrders.perfect_trimagic_pow_spectrum\ntheorem PerfectTrimagicCube128.prodCube_isPerfectTrimagicCube\nLean: ultra/Ultra/Orders.lean, Product.lean\nProduct of cubes A (order m) and B (order n): entry = m^3 * (B-entry - 1) + A-entry,\nat A-cell (x mod m, ...) and B-cell (x div m, ...). Orders 2^6 .. 2^13 are proved directly;\nany larger d is (d - 7) + 7: multiply by the order-128 cube.";
+ const inp=document.createElement("input");inp.type="number";inp.min=6;inp.max=20;inp.value=14;inp.style.width="5em";$("ctl").append("d = ",inp);
+ btn("Build 2^d and add up lines",()=>{let d=+inp.value|0;$("out").textContent="";if(d<6||d>20){say("Choose d from 6 to 20 here. (Lean proves every d >= 6; lines longer than 2^20 take too long in a browser.)","y");return}
+  let k=0,b=d;while(b>13)b-=7,k++;say("2^"+d+" = 2^"+b+(k?" x 128"+(k>1?"^"+k:""):"")+"   ("+(k?"product theorem, "+k+" time"+(k>1?"s":""):"proved directly")+")");
+  let Q=base(b);Q.P=3;delete Q.F;const P7=mk(D[1]);for(;k--;)Q=prod(Q,P7);C=Q;say(head(Q,nl(Q.n)));check(Q,0)})}
+
+// ---- 4D trimagic hypertrefoil over GF(13): A[u][j] = (u+1)^j, 12 x 12 ----
+function showKnot(){const p=13,A=[...Array(12)].map((_,u)=>{const r=[1];for(let j=1;j<12;j++)r.push(r[j-1]*(u+1)%p);return r});
+ const dirs=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[2,3,1,1],[2,10,1,1]],nm=["axis 1","axis 2","axis 3","axis 4","trefoil (2,3,1,1)","mirror trefoil (2,10,1,1)"];
+ $("info").textContent="4D TRIMAGIC HYPERTREFOIL over GF(13), side 13^3 = 2,197, cells 13^12\ntheorem HypertrefoilF13.hypertrefoil_f13_master_theorem   (HypertrefoilF13.lean; not yet part of the master theorem)\nLines: the 4 axes, the (2,3,1,1) torus-knot fibre and its mirror.\nW is the 12 x 12 matrix A[u][j] = (u+1)^j mod 13. Lean certifies the matrix; the sums below are computed here.";
+ const inv=a=>{let r=1;for(let i=0;i<11;i++)r=r*a%p;return r};let M=A.map(r=>[...r]),rk=0;
+ for(let c=0;c<12;c++){const i=M.findIndex((r,j)=>j>=rk&&r[c]);if(i<0)continue;[M[rk],M[i]]=[M[i],M[rk]];const q=inv(M[rk][c]);M.forEach((r,j)=>{if(j!=rk&&r[c]){const f=r[c]*q%p;for(let k=0;k<12;k++)r[k]=((r[k]-f*M[rk][k])%p+p)%p}});rk++}
+ say("rank of W mod 13 = "+rk+" of 12",rk==12?"g":"r");
+ const H=dirs.map(v=>A.map(r=>[0,1,2].map(k=>v.reduce((s,vi,i)=>s+vi*r[3*i+k],0)%p)));
+ H.forEach((h,q)=>{let ok=1;for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)for(let c=b+1;c<12;c++){const x=h[a],y=h[b],z=h[c],d=x[0]*(y[1]*z[2]-y[2]*z[1])-x[1]*(y[0]*z[2]-y[2]*z[0])+x[2]*(y[0]*z[1]-y[1]*z[0]);if(d%p==0)ok=0}
+  say(nm[q]+": every 3 rows of the direction matrix independent (strength 3) "+(ok?"holds":"FAILS"),ok?"g":"r")});
+ btn("Add up sample lines",async()=>{busy=1;const N=13n**12n,a=N*(N+1n),T=[a/2n,a*(2n*N+1n)/6n,a*a/4n].map(v=>v/13n**9n);let bad=0,cnt=0;
+  for(let q=0;q<6;q++)for(let rep=0;rep<3;rep++){const s0=[...Array(12)].map(()=>Math.random()*p|0),s=[0n,0n,0n];
+   for(let t=0;t<2197;t++){const tt=[t%13,(t/13|0)%13,t/169|0];let v=1n;for(let u=11;u>=0;u--){let o=0;for(let j=0;j<12;j++)o+=A[u][j]*(s0[j]+dirs[q][j/3|0]*tt[j%3]);v=v*13n+B(o%p)}v-=13n**12n-1n;let w=v;for(let k=0;k<3;k++){s[k]+=w;w*=v}}
+   cnt++;if(!s.every((v,k)=>v==T[k]))bad++;await new Promise(r=>setTimeout(r))}
+  say(cnt+" random lines (3 per direction) x powers 1..3 added up; wrong sums: "+bad+"\nmagic sums: "+T.map(fmt).join(" | "),bad?"r":"g");busy=0});btn("Spin on/off",()=>spin=!spin)}
+// ---- perfect tetramagic nonary hypertime-crystal: GF(81) Vandermonde lifted to a 40 x 40 matrix over GF(9) ----
+function showTC(){cur.shape="tess";
+ const A9=(x,y)=>(x%3+y%3)%3+3*(((x/3|0)+(y/3|0))%3),M9=(x,y)=>{const a=x%3,b=x/3|0,c=y%3,d=y/3|0;return((a*c-b*d)%3+3)%3+3*((a*d+b*c)%3)};
+ const AD=[...Array(9)].map((_,x)=>[...Array(9)].map((_,y)=>A9(x,y))),MU=[...Array(9)].map((_,x)=>[...Array(9)].map((_,y)=>M9(x,y)));
+ const NG=AD.map(r=>r.indexOf(0)),IV=MU.map(r=>r.indexOf(1));
+ const m81=(x,y)=>{const a=x%9,b=x/9|0,c=y%9,d=y/9|0;return AD[MU[a][c]][MU[4][MU[b][d]]]+9*AD[MU[a][d]][MU[b][c]]},pw=(x,k)=>{let r=1;while(k--)r=m81(r,x);return r};
+ const w=pw(12,4),pts=[...Array(20)].map((_,u)=>pw(w,u)),M=[...Array(40)].map(()=>Array(40).fill(0));
+ for(let u=0;u<20;u++)for(let k=0;k<20;k++){const a=m81(pw(9,k/4|0),pw(pts[u],k));[a,m81(9,a)].forEach((v,j)=>{M[2*u+j][2*k]=v%9;M[2*u+j][2*k+1]=v/9|0})}
+ const rank=R=>{R=R.map(r=>[...r]);let k=0;for(let c=0;c<R[0].length&&k<R.length;c++){let p=-1;for(let i=k;i<R.length;i++)if(R[i][c]){p=i;break}if(p<0)continue;[R[k],R[p]]=[R[p],R[k]];const iv=IV[R[k][c]];R[k]=R[k].map(x=>MU[iv][x]);
+   for(let i=0;i<R.length;i++)if(i!=k&&R[i][c]){const f=NG[R[i][c]];R[i]=R[i].map((x,j)=>AD[x][MU[f][R[k][j]]])}k++}return k};
+ $("info").textContent="PERFECT TETRAMAGIC NONARY HYPERTIME-CRYSTAL\n5 dimensions (4 of space, 1 of time), side 9^8 = 43,046,721, cells 9^40.\ntheorem HypertimeCrystalF9.hypertime_crystal_f9_master_theorem   (HypertimeCrystalF9.lean, no Mathlib)\nGF(9) = {a + b z}, z^2 = -1.  GF(81) = {x + y t}, t^2 = 1 + z.  w = (z + t)^4.  Points p_u = w^u, u = 0..19.\nA[u][4i+c] = t^i * p_u^(4i+c); each entry, and t times it, written as two GF(9) digits: a 40 x 40 matrix M.\nnumber(cell) = 1 + sum 9^r * (M x)_r, x = the 40 base-9 digits of the 5 coordinates.\nLean certifies M and strength 4 in 34 directions; it does not yet contain the last step to the power sums.\nLines are digit-wise lines over GF(9). The drawing is one instant: a 4D slice.";
+ say("the 40 key numbers (row r of M as an integer, sum of M[r][c] * 9^c), rebuilt here from the formula:");say(M.map(r=>r.reduce((s,v,c)=>s+B(v)*9n**B(c),0n)).join(" "));
+ const rk=rank(M);say("rank of M over GF(9) = "+rk+" of 40"+(rk==40?"  -> every number 1..9^40 appears exactly once":"  FAIL"),rk==40?"g":"r");
+ const dirs=[];for(let m=1;m<32;m++)dirs.push([0,1,2,3,4].map(i=>m>>i&1));dirs.push([2,0,1,1,1],[2,3,1,1,1],[2,6,1,1,1]);
+ btn("Check strength 4 in the 34 directions",async()=>{busy=1;const st=say("checking ...");let bad=0,t0=performance.now();
+  for(let q=0;q<dirs.length;q++){const v=dirs[q],H=M.map(r=>[...Array(8)].map((_,j)=>{let s=0;for(let i=0;i<5;i++)s=AD[s][MU[v[i]][r[8*i+j]]];return s}));let ok=1;
+   for(let a=0;a<40&&ok;a++)for(let b=a+1;b<40&&ok;b++)for(let c=b+1;c<40&&ok;c++)for(let d=c+1;d<40;d++)if(rank([H[a],H[b],H[c],H[d]])<4){ok=0;break}
+   if(!ok)bad++;st.textContent="direction "+(q+1)+" of 34 ...\n";await new Promise(r=>setTimeout(r))}
+  st.textContent="34 directions (all 31 zero-one directions and 3 knot readings): every 4 of the 40 rows independent, 91,390 sets each; failures: "+bad+"   ("+((performance.now()-t0)/1e3).toFixed(1)+" s)\n";st.className=bad?"r":"g";busy=0});
+ btn("Spin on/off",()=>spin=!spin)}
+function showCert(){$("info").textContent="OTHER SHAPES in the master theorem (UnifiedMultimagic.unified_multimagic_master_theorem, ultra/Ultra/Unified.lean)";
+ say("These are certified in Lean as matrices with the needed independence and dual distance. This page lists them; it does not recompute them.\n\n"+
+ "- Pentamagic 3D cube, side 2^20: 60 x 60 matrix over F2 built over GF(16); all 7 directions, dual distance 6.\n"+
+ "- Tetramagic 4D tesseract, side 2^20: 80 x 80 matrix over F2 built over GF(32); all 15 directions, dual distance 5.\n"+
+ "- Trimagic Sierpinski gasket S_8: 8 x 8 matrix over F3 built over GF(9); and the proof that odd-radix gaskets with edge 2^k cannot work.\n"+
+ "- Trimagic Sierpinski tetrahedron T_12: 24 x 24 matrix over F2 built over GF(16); 3 edge families, dual distance 4.\n"+
+ "- Harmonic design on the sphere S^11: 6 x 6 Cauchy matrix over GF(13), 13^6 points.\n\n"+
+ "The theorem states the certificates (row independence, dual distances, the obstruction, the character sum). It does not by itself state that the full objects are built.\nUse the buttons to see each shape.");
+ ["tess","gasket","sphere"].forEach(s=>btn(s=="tess"?"Tesseract":s=="gasket"?"Sierpinski":"Sphere",()=>cur.shape=s));cur.shape="tess"}
+function showLean(){$("info").textContent="VERIFY EVERYTHING WITH LEAN 4 ON YOUR OWN MACHINE";
+ say("1. git clone "+REPO+"\n2. cd perfect-multimagic-cubes-lean\n3. lake exe cache get        (fetches the pinned Mathlib build)\n4. bash ultra/build.sh       (compiles every module; prints the axioms each theorem depends on)\n\n"+
+ "Expect, for every theorem: depends on axioms: [propext, Classical.choice, Quot.sound]\n(the hexagonal prism line shows only propext, Classical.choice) and then: == all modules built\n\n"+
+ "What to read: ultra/Ultra/Defs.lean is the whole definition of a perfect trimagic cube (65 lines).\nultra/UltraFunnyUnifiedMultiMagic.lean is the one statement that contains every result.\nSearch the sources for sorry, admit, native_decide: there are none.\n\n"+
+ "Without Lean: every tab here rebuilds a cube from the integers shown, which are the same integers as in the Lean files, and adds up its lines with exact integer arithmetic. 'Save cube as .txt' writes orders 64 and 128 as plain numbers for any program to check.\n\n"+
+ "This page proves nothing by itself for the big orders: it shows the data and re-does the finite checks. The general statements (the engine, the product theorem, every 2^d) are proved in Lean.")}
+
+// ---- drawing: white wireframe on black ----
+const cv=$("cv"),g=cv.getContext("2d");
+function pr(p){const c=Math.cos(ang),s=Math.sin(ang);let x=p[0],y=p[1],z=p[2];
+ if(p.length>3){const w=p[3],c2=Math.cos(ang*.7),s2=Math.sin(ang*.7),X=x*c2-w*s2,W=x*s2+w*c2,k=1.3/(2.6-W);x=X*k;y*=k;z*=k}
+ const X=x*c-z*s,Z=x*s+z*c,Y=y*.92-Z*.38,k=118/(1+(y*.38+Z*.92)*.15);return[210+X*k,210-Y*k]}
+function seg(a,b,col,lw){g.strokeStyle=col;g.lineWidth=lw||1;g.beginPath();g.moveTo(...pr(a));g.lineTo(...pr(b));g.stroke()}
+function box(dim){const V=[...Array(1<<dim)].map((_,i)=>[...Array(dim)].map((_,k)=>i>>k&1?1:-1));V.forEach((a,i)=>{for(let k=0;k<dim;k++)if(!(i>>k&1))seg(a,V[i|1<<k],"#fff")})}
+function poly(f,N,col){let a=f(0);for(let i=1;i<=N;i++){const b=f(i/N*2*Math.PI);seg(a,b,col,1.5);a=b}}
+function tet(a,b,c,d,k){if(!k){[[a,b],[a,c],[a,d],[b,c],[b,d],[c,d]].forEach(e=>seg(e[0],e[1],"#fff"));return}const m=(p,q)=>p.map((v,i)=>(v+q[i])/2);
+ tet(a,m(a,b),m(a,c),m(a,d),k-1);tet(m(a,b),b,m(b,c),m(b,d),k-1);tet(m(a,c),m(b,c),c,m(c,d),k-1);tet(m(a,d),m(b,d),m(c,d),d,k-1)}
+function draw(){g.fillStyle="#000";g.fillRect(0,0,420,420);if(spin)ang+=.006;const s=cur.hex?"hex":cur.i=="knot"?"knot":cur.shape||"cube";
+ if(s=="cube"){box(3);if(C){const e=C.n-1,P=(l,t)=>[0,1,2].map(k=>((l[k]^(l[3]>>k&1?t:0))/e)*2-1);
+   seen.forEach(q=>seg(P(q[0],0),P(q[0],e),q[1]?"rgba(70,255,140,.45)":"#f55"));if(hot)seg(P(hot,0),P(hot,e),"#fd4",3)}}
+ else if(s=="hex"){const h=k=>[Math.cos(k*Math.PI/3),0,Math.sin(k*Math.PI/3)];for(let k=0;k<6;k++){const a=h(k),b=h(k+1);[-.8,.8].forEach(y=>seg([a[0],y,a[2]],[b[0],y,b[2]],"#fff"));seg([a[0],-.8,a[2]],[a[0],.8,a[2]],"#fff")}
+   seg([0,-.8,0],[0,.8,0],"#fd4",2);[0,1,2].forEach(k=>seg([0,0,0],h(k),["#4f8","#6cf","#f8c"][k],2))}
+ else if(s=="knot"||s=="tess"){box(4);if(s=="knot")[1,-1].forEach(q=>poly(u=>{const R=.62+.28*Math.cos(3*u);return[R*Math.cos(2*u),.28*q*Math.sin(3*u),R*Math.sin(2*u)]},160,q>0?"#fd4":"#6cf"))}
+ else if(s=="gasket")tet([1,-.8,-.6],[-1,-.8,-.6],[0,-.8,1.1],[0,.9,0],3);
+ else{for(let k=1;k<6;k++){const y=Math.cos(k*Math.PI/6),r=Math.sin(k*Math.PI/6);poly(u=>[r*Math.cos(u),y,r*Math.sin(u)],48,"#fff")}for(let k=0;k<6;k++)poly(u=>[Math.sin(u)*Math.cos(k*Math.PI/6),Math.cos(u),Math.sin(u)*Math.sin(k*Math.PI/6)],48,"#888")}
+ requestAnimationFrame(draw)}
+
+D.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.onclick=()=>{if(!busy)pick(o)};$("tabs").append(b)});
+// optional start: #t64 or #t64/full, #t64/sample, #t64/txt, #prod/14, #knot/sample
+const h=location.hash.slice(1).split("/"),o0=D.find(o=>o.i==h[0])||D[0];pick(o0);draw();
+if(h[1]){const b=[...$("ctl").querySelectorAll("button")];if(o0.w)({full:()=>check(C,1,o0.hex),sample:()=>check(C,0,o0.hex),txt:()=>txt(C,o0,0)})[h[1]]();
+ else if(o0.i=="prod"){$("ctl").querySelector("input").value=h[1];b[0].click()}else if(o0.i=="knot"||o0.i=="tc")b[0].click()}
+</script>

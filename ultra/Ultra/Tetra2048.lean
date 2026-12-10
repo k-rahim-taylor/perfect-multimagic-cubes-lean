@@ -287,7 +287,8 @@ theorem perfect_tetramagic_cube_lt_4096 :
     ∃ n : ℕ, 1 < n ∧ n < 4096 ∧ ∃ C : Cube n, IsPerfectTetramagicCube C :=
   ⟨2048, by decide, by decide, C2048, C2048_isPerfectTetramagicCube⟩
 
-/-- Corollary: beats Boyer's 2003 order-8192 record by 4× in side length (64× in volume). -/
+/-- Corollary: a perfect tetramagic cube of order below 8192. In the sources we could read, 8192 (Boyer, 2003)
+    was the smallest known; Boyer's own tables were not read, so this is "smallest known to us". -/
 theorem perfect_tetramagic_cube_lt_8192 :
     ∃ n : ℕ, 1 < n ∧ n < 8192 ∧ ∃ C : Cube n, IsPerfectTetramagicCube C :=
   ⟨2048, by decide, by decide, C2048, C2048_isPerfectTetramagicCube⟩

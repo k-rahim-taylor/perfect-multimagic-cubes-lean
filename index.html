@@ -81546,6 +81546,7 @@ const CUBE3_DIRS = [
 const bits4 = m => [0, 1, 2, 3].map(i => (m >> i) & 1), W4 = v => v.reduce((s, x) => s + x, 0);
 const MASK4 = Array.from({ length: 15 }, (_, i) => bits4(i + 1));
 const GEM_LEAN = {
+ "tri64": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube64.C64",
  "tri128": "(∃ n : ℕ, 1 < n ∧ n < 256 ∧ ∃ C : PerfectTrimagicCube128.Cube n,\n  PerfectTrimagicCube128.IsPerfectTrimagicCube C) ∧\nPerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube128.C128",
  "tri256": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube256.C256",
  "tri512": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube512.C512",
@@ -81554,18 +81555,19 @@ const GEM_LEAN = {
  "tri8192": "PerfectTrimagicCube128.IsPerfectTrimagicCube PerfectTrimagicCube8192.C8192",
  "tetra2048": "PerfectTetramagic.IsPerfectTetramagicCube PerfectTetramagicCube2048.C2048 ∧\n(∃ n : ℕ, 1 < n ∧ n < 4096 ∧ ∃ C : PerfectTrimagicCube128.Cube n,\n  PerfectTetramagic.IsPerfectTetramagicCube C)",
  "tetra4096": "PerfectTetramagic.IsPerfectTetramagicCube PerfectTetramagicCube4096.C4096",
- "spectrum": "(∀ d : ℕ, (d = 0 ∨ 7 ≤ d) → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),\n  PerfectTrimagicCube128.IsPerfectTrimagicCube C)",
+ "spectrum": "(∀ d : ℕ, (d = 0 ∨ 6 ≤ d) → ∃ C : PerfectTrimagicCube128.Cube (2 ^ d),\n  PerfectTrimagicCube128.IsPerfectTrimagicCube C)",
  "hexprism": "(∃ M Minv : List Nat, M.length = 18 ∧\n  (List.range 18).all (fun j =>\n    LaughThenChangeTheWord.apply M (LaughThenChangeTheWord.apply Minv (2 ^ j)) == 2 ^ j) = true ∧\n  [1, 2, 4, 6].all (fun d =>\n    LaughThenChangeTheWord.strength3 (M.map (LaughThenChangeTheWord.dirRow d))) = true)",
  "p5c3": "FField.rowIndep A_p5c3 ∧\n(∀ m : Fin 7, FField.hasDualMinDist (H_p5c3 (mask3 m)) 6)",
  "t4d": "FField.rowIndep A_t4d ∧\n(∀ m : Fin 15, FField.hasDualMinDist (H_t4d (mask4 m)) 5)",
  "s8": "FField.rowIndep A_s8 ∧\n(∀ {k : Nat} (cols : Fin k → Fin 4), (∀ a b, cols a = cols b → a = b) →\n  FField.hasDualMinDist (flatLift redF9 (fun u j => A_s8_tilde u (cols j))) (k + 1)) ∧\n(∀ L k : Nat, 1 ≤ L → ¬ (6 ∣ (2 ^ k) * (3 ^ L + 1) * (2 * 3 ^ L + 1)))",
  "tet12": "FField.rowIndep A_tet12 ∧\n(∀ m : Fin 3, FField.hasDualMinDist (H_tet12 (mask2 m)) 4)",
  "s11": "FField.rowIndep A_s11 ∧\n(∀ {k : Nat} (cols : Fin k → Fin 6), (∀ a b, cols a = cols b → a = b) →\n  FField.hasDualMinDist (fun u j => A_s11 u (cols j)) (k + 1)) ∧\n(∀ (c m : Fin 6 → F13),\n  FField.hammingWeight c ≤ 3 →\n  FField.hammingWeight m ≤ 3 →\n  (∃ i0 : Fin 6, m i0 ≠ FField.zero) →\n  ∀ (off : F13) (χ : F13 → Int),\n    sumListInt (finList 13) χ = 0 →\n    sumListInt (FField.allVecs (finList 13) 6) (fun k =>\n      χ (FField.add (FField.sumFin (fun j => FField.mul (s11CombinedFreq c m j) (k j))) off)) = 0) ∧\n(∀ (c : Fin 6 → Int) (ρ2 : Int),\n  sumListInt (finList 6) c = 0 → sumListInt (finList 6) (fun a => c a * ρ2) = 0)",
+ "timecrystal": "theorem hypertime_crystal_f9_master_theorem :\n    FField.rowIndep A_tc ∧\n    (∀ m : Fin 31, FField.hasDualMinDist (H_tc (dir01 m)) 5) ∧\n    FField.hasDualMinDist (H_tc knotMod3) 5 ∧\n    FField.hasDualMinDist (H_tc knotZ) 5 ∧\n    FField.hasDualMinDist (H_tc knotZMirror) 5 ∧\n    (∀ v : Fin 5 → F9, passesTC v = true → FField.hasDualMinDist (H_tc v) 5) ∧\n    -- every function of at most 4 label digits has the same sum on every line\n    -- of a passing direction; and the 34 named directions pass (full text in the file)\n    ...",
  "trefoil": "theorem hypertrefoil_f13_master_theorem :\n    FField.rowIndep A_trefoil ∧\n    (∀ j : Fin 4, FField.hasDualMinDist (H_trefoil (axisDir j)) 4) ∧\n    FField.hasDualMinDist (H_trefoil trefoilDir) 4 ∧\n    FField.hasDualMinDist (H_trefoil mirrorTrefoilDir) 4"
 };
 const MASTER = "ultra/UltraFunnyUnifiedMultiMagic.lean · ultra_funny_unified_multimagic", OK = "Checked by Lean: a conjunct of ultra_funny_unified_multimagic (build of 2026-12-09 03:58: rc 0, errors 0; axioms propext, Classical.choice, Quot.sound; no sorry, no native_decide).", CERT = " What it certifies is the algebra (row independence and dual distance); the file says this does not by itself state that the full object is built.";
 const pow2 = d => (1n << BigInt(d)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const SPECTRUM_D = [0, ...Array.from({ length: 58 }, (_, i) => i + 7)];
+const SPECTRUM_D = [0, ...Array.from({ length: 59 }, (_, i) => i + 6)];
 export const GEM_SHAPES = [
   { id: "hypertrefoil", name: "Hypertrefoil", sub: "4D trimagic hypertrefoil over GF(13), side 2,197", solid: "knot", dim: 4, field: "GF(13)", order: 2197, power: 3,
     dirs: [{ label: "Knot fibres (2,3,1,1)", vecs: [[2, 3, 1, 1]] }, { label: "Mirror fibres (2,−3,1,1)", vecs: [[2, -3, 1, 1]] },
@@ -81586,14 +81588,14 @@ export const GEM_SHAPES = [
   { id: "trimagic3", name: "Perfect trimagic cube", sub: "Perfect trimagic cube of order {order}, the published Challenge.lean definition", solid: "cube", dim: 3, field: "F2-linear", power: 3,
     dirs: CUBE3_DIRS, orders: [
       { label: "128", lean: GEM_LEAN.tri128 }, { label: "256", lean: GEM_LEAN.tri256 }, { label: "512", lean: GEM_LEAN.tri512 },
-      { label: "1024", lean: GEM_LEAN.tri1024 }, { label: "2048", lean: GEM_LEAN.tri2048 }, { label: "8192", lean: GEM_LEAN.tri8192 }],
+      { label: "1024", lean: GEM_LEAN.tri1024 }, { label: "2048", lean: GEM_LEAN.tri2048 }, { label: "8192", lean: GEM_LEAN.tri8192 }, { label: "64 (new)", lean: GEM_LEAN.tri64 }],
     lean: { file: MASTER, text: GEM_LEAN.tri128, status: OK } },
   { id: "tetramagic3", name: "Perfect tetramagic cube", sub: "Perfect tetramagic cube of order {order}: powers 1 to 4 on every line of the definition", solid: "cube", dim: 3, field: "F2-linear", power: 4,
     dirs: CUBE3_DIRS, orders: [{ label: "2048", lean: GEM_LEAN.tetra2048 }, { label: "4096", lean: GEM_LEAN.tetra4096 }],
     lean: { file: MASTER, text: GEM_LEAN.tetra2048, status: OK } },
-  { id: "spectrum", name: "Every 2^d", sub: "Perfect trimagic cubes of order 2^d for d = 0 and every d ≥ 7; shown: {order}", solid: "cube", dim: 3, field: "F2-linear", power: 3,
+  { id: "spectrum", name: "Every 2^d", sub: "Perfect trimagic cubes of order 2^d for d = 0 and every d ≥ 6; shown: {order}", solid: "cube", dim: 3, field: "F2-linear", power: 3,
     dirs: CUBE3_DIRS, orders: SPECTRUM_D.map(d => ({ label: String(d), sub: `d = ${d}, order 2^${d} = ${pow2(d)}`, lean: GEM_LEAN.spectrum })),
-    lean: { file: MASTER, text: GEM_LEAN.spectrum, status: OK + " The picker shows d = 0 and 7 to 64; the theorem covers every d ≥ 7." } },
+    lean: { file: MASTER, text: GEM_LEAN.spectrum, status: OK + " The picker shows d = 0 and 6 to 64; the theorem covers every d ≥ 6." } },
   { id: "hexprism64", name: "Hexagonal prism", sub: "The Funny Magic Hexagonal Prism, side 64: perfect trimagic in its 4 directions (masks 1, 2, 4, 6)", solid: "prism6", dim: 3, field: "F2", order: 64, power: 3,
     dirs: [{ label: "Mask 1 (x): along the prism", vecs: [[1, 0, 0]] }, { label: "Masks 2, 4 (y, z): across", vecs: [[0, 1, 0], [0, 0, 1]] },
       { label: "Mask 6 (y + z): across", vecs: [[0, 1, 1]] }],
@@ -81604,6 +81606,11 @@ export const GEM_SHAPES = [
   { id: "gasket8", name: "Sierpiński gasket", sub: "Trimagic Sierpiński gasket S₈ over GF(9): 6,561 cells; certificate GF(9) → GL(8, GF(3))", solid: "gasket", dim: 2, field: "GF(9)", order: 6561, power: 3,
     dirs: [{ label: "729-cell sub-gaskets: powers 1–3", sub: 2 }, { label: "81-cell sub-gaskets: powers 1–2", sub: 4 }, { label: "9-cell sub-gaskets: power 1", sub: 6 }],
     lean: { file: MASTER, text: GEM_LEAN.s8, status: OK + CERT + " The last line is the odd-radix edge obstruction." } },
+  { id: "timecrystal9", name: "Hypertime-crystal", sub: "Perfect tetramagic nonary hypertime-crystal: 5D (4 of space, 1 of time), side 9⁸ = 43,046,721, F9-linear. Shown: one instant, a 4D slice; 15 of its 34 certified directions lie in it", solid: "cube", dim: 4, field: "GF(9), built over GF(81)", order: 43046721, power: 4, ndirs: 34,
+    dirs: [{ label: "Space axes (4; the 5th axis is time)", vecs: MASK4.filter(v => W4(v) === 1) }, { label: "Plane diagonals (6)", vecs: MASK4.filter(v => W4(v) === 2) },
+      { label: "Space and 4D diagonals (5)", vecs: MASK4.filter(v => W4(v) >= 3) }],
+    lean: { file: "HypertimeCrystalF9.lean", text: GEM_LEAN.timecrystal,
+      status: "Checked by Lean on 2026-12-10: exit 0, no warnings; axioms propext, Classical.choice, Quot.sound. Lean certifies the 40 × 40 matrix and strength 4 in 34 directions (all 31 zero-one directions and 3 knot directions). The sums of powers 1 to 4 were added up by a script on 43 complete lines; that last step is not in Lean." } },
   { id: "sphere11", name: "Hypersphere", sub: "Harmonic multimagic hypersphere on S¹¹ ⊂ ℝ¹² over GF(13): 13⁶ = 4,826,809 points of the Clifford torus T⁶", solid: "sphere", dim: 12, field: "GF(13)", order: 4826809, power: 3,
     dirs: [{ label: "Torus circles 1 and 2 (picture only)", circle: [0, 1] }, { label: "Torus circles 3 and 4 (picture only)", circle: [2, 3] },
       { label: "Torus circles 5 and 6 (picture only)", circle: [4, 5] }],
@@ -85264,7 +85271,7 @@ function goldReserve() { return S.skin && !goldNarrow() ? GOLD.dockW + 28 : 0; }
 function goldLoad() {
   if (!GOLD.loading) { const tag = $("gem-module");
     GOLD.loading = (tag ? import(URL.createObjectURL(new Blob([tag.textContent], { type: "text/javascript" }))) : import("./assets/js/goldoval_gem.js"))
-      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); } })
+      .then(mod => { GOLD.GS = mod.GEM_SHAPES; if (R && THREE) { GOLD.W = mod.createGemWorld(THREE, R.renderer); goldInitWorld(); goldStudioLoad(); } })
       .catch(e => { console.warn("GOLDOVAL: the emerald stage did not load", e); }); }
   return GOLD.loading;
 }
@@ -85312,6 +85319,7 @@ function goldBuildShapes() { const box = $("g-shapes"); box.innerHTML = "";
 function goldEntry(i) { const s = GOLD.GS[i], o = s.orders ? s.orders[GOLD.ORD[i] || 0] : null;
   return { sub: s.sub.replace("{order}", o ? (o.sub || o.label) : String(s.order ?? "")), lean: o ? o.lean : s.lean.text }; }
 function goldShapeUI() {
+  if (GOLD.ST) GOLD.ST.sync();
   if (!GOLD.W || !GOLD.GS) return; const i = GOLD.W.P.shape, s = GOLD.GS[i], t = goldEntry(i), st = s.lean.status;
   setText("g-shape-name", s.name); setText("g-shape-sub", t.sub); setText("g-obs-name", s.name); setText("g-obs-sub", t.sub);
   s.fam.forEach((t, f) => setText("g-fam-" + f, t)); [0, 1, 2].forEach(f => { $("g-chk-" + f).closest("label").hidden = f >= s.fam.length; });
@@ -85385,9 +85393,10 @@ function goldResize(hero) {
 // per frame (from frame()): the stage first, then the story's own 3D on top of it, with only the depth cleared between
 function goldRender(dt) {
   const r = R.renderer;
-  if (!S.skin || !GOLD.W) { r.render(R.scene, R.camera); return; }
+  if (!S.skin || !GOLD.W) { if (GOLD.ST) GOLD.ST.setVisible(false); r.render(R.scene, R.camera); return; }
   if (S.playing) GOLD.obs = false;
   const W = GOLD.W, hero = goldHero();
+  if (GOLD.ST) GOLD.ST.setVisible(hero);
   W.P.showShape = hero; goldResize(hero);
   const ex = r.toneMappingExposure; W.update(Math.max(0, dt)); r.toneMappingExposure = ex;
   W.render();
@@ -85408,6 +85417,16 @@ async function goldInitFromHash() {
   await goldSkin(true);
   if (Q.has("obs")) goldPick(clamp(parseInt(Q.get("obs")) || 0, 0, goldMax()));
   goldSnap();
+}
+
+/* Studio view beside the live view: Blender Cycles turntables of the same shapes (assets/js/goldoval_studio.js, assets/studio/). */
+function goldStudioLoad() {
+  if (GOLD.ST || GOLD.stLoading) return; GOLD.stLoading = true;
+  import("./assets/js/goldoval_studio.js").then(m => {
+    GOLD.ST = m.createStudio({ canvas: $("gl"), shapeId: () => (GOLD.GS && GOLD.W ? GOLD.GS[GOLD.W.P.shape].id : ""),
+      clear: () => { const d = $("g-dock"); return { right: d && !goldNarrow() ? d.getBoundingClientRect().width + 18 : 0 }; } });
+    GOLD.ST.setVisible(!!S.skin && goldHero());
+  }).catch(() => {});
 }
 /* /GOLDOVAL:js */
 setStyle(S.mode); APP.classList.toggle("m1", S.mode === "m1"); APP.classList.toggle("m2", S.mode === "m2");

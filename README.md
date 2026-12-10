@@ -21,10 +21,16 @@
 | PerfectTetramagicCube2048.lean | `PerfectTetramagicCube2048.perfect_tetramagic_cube_lt_4096` | the same for order 2,048 |
 | ultra/Ultra/T64.lean | `PerfectTrimagicCube64.perfect_trimagic_cube_64` | a perfect trimagic cube of order 64 (12,676 lines: rows, columns, pillars, planar diagonals, space diagonals; powers 1-3; normal) |
 | ultra/UltraFunnyUnifiedMultiMagic.lean | `UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic` | every result in one theorem, including perfect trimagic cubes of order 2^d for d = 0 and every d >= 6 (see ultra/README.md) |
+| ultra/UltraFunnyUnifiedMultiMagic_single.lean | `UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic` | the same master theorem in ONE file (about 264 KB; needs only Lean + Mathlib): `lake env lean ultra/UltraFunnyUnifiedMultiMagic_single.lean` |
 | HypertimeCrystalF9.lean | `HypertimeCrystalF9.hypertime_crystal_f9_master_theorem` | perfect tetramagic nonary hypertime-crystal: 5D, side 9^8, F9-linear; certificate of the 40 x 40 matrix and strength 4 in 34 directions (no Mathlib; `lean HypertimeCrystalF9.lean`). Key numbers: KRTAYLOR_PERFECT_TETRAMAGIC_NONARY_HYPERTIME_CRYSTAL.txt |
 | UnifiedMultimagic.lean | `UnifiedMultimagic.unified_multimagic_master_theorem` | dual-distance multimagic invariants: pentamagic 3D cube, tetramagic tesseract, Sierpinski S_8 and T_12, harmonic design on S^11 (zero dependencies) |
 
 The order-128 perfect trimagic cube: https://github.com/k-rahim-taylor/perfect-trimagic-cube-128-lean
+
+## Check it without installing anything
+- **[ultra_proof_page.html](https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/ultra_proof_page.html)**: one 26 KB page, no network, no outside code. It rebuilds every cube from its witness integers in your browser and adds up the lines in front of you.
+- `cubes/`: the perfect trimagic cubes of orders 64 and 128 as plain numbers, with a 36-line checker (`python3 check_cube_txt.py FILE`).
+- `paper/PAPER.md`: the paper (results, method, how to check); `paper/THE_CONTRARY_WHO_MADE_THE_CUBE_LAUGH.md`: the note on humour as method; `good_wins/GoodWins.lean`: the repeated-game theorems (needs Mathlib).
 
 ## Build
 - `lake build` (Lean leanprover/lean4:v4.37.0-rc2, Mathlib per lake-manifest.json): builds the tetramagic files (6,660 jobs).

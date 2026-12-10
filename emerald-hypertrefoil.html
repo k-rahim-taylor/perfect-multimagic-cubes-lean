@@ -461,6 +461,7 @@
   <script type="module">
     import * as THREE from "./assets/js/three.module.js";
     import { createGemWorld, GEM_SHAPES } from "./assets/js/goldoval_gem.js";
+    import { createStudio } from "./assets/js/goldoval_studio.js";
     const $ = id => document.getElementById(id);
     window.addEventListener("error", e => { window.__err = String(e.message) + " @" + e.lineno; });
     { const ce = console.error.bind(console); console.error = (...a) => { if (!window.__err) window.__err = a.map(String).join(" ").slice(0, 400); ce(...a); }; } // shader errors too, for #dbg=1
@@ -522,7 +523,7 @@
       const head = st.startsWith("Checked by Lean") ? "Checked by Lean" : st.startsWith("Checked by a script only") ? "Checked by a script only" : "";
       el.textContent = ""; if (head) { const b = document.createElement("b"); b.textContent = head; if (!st.startsWith("Checked by Lean")) b.className = "pending"; el.appendChild(b); }
       el.appendChild(document.createTextNode(st.slice(head.length))); }
-    function setShape(i) { i = ((i % NS) + NS) % NS; P.shape = i; const s = GEM_SHAPES[i], t = entryText(i);
+    function setShape(i) { i = ((i % NS) + NS) % NS; P.shape = i; if (typeof STUDIO !== "undefined") STUDIO.sync(); const s = GEM_SHAPES[i], t = entryText(i);
       $("morph-readout").textContent = s.name; $("shape-sub").textContent = t.sub;
       document.querySelectorAll(".shape-btn").forEach(b => { const on = +b.dataset.shape === i; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); if (on) b.scrollIntoView({ block: "nearest" }); });
       s.fam.forEach((t, f) => $("fam-" + f).textContent = t); [0, 1, 2].forEach(f => $("chk-" + f).closest("label").hidden = f >= s.fam.length);
@@ -539,6 +540,7 @@
     $("btn-save").onclick = () => { W.render(); const a = document.createElement("a"); a.download = "emerald-" + GEM_SHAPES[P.shape].name.toLowerCase() + ".png"; a.href = canvas.toDataURL("image/png"); a.click(); };
     $("btn-obj").onclick = () => { const a = document.createElement("a"); a.download = "emerald-" + GEM_SHAPES[P.shape].name.toLowerCase() + ".obj"; a.href = URL.createObjectURL(new Blob([W.toOBJ()], { type: "text/plain" })); a.click(); };
     if (Q.has("order")) ORD[Math.min(NS - 1, P.shape)] = +Q.get("order") || 0;
+    var STUDIO = createStudio({ canvas, shapeId: () => GEM_SHAPES[P.shape].id, clear: () => ({ right: window.innerWidth > 760 ? $("controls").getBoundingClientRect().width + 18 : 0 }) });
     setShape(P.shape); W.snap();
 
     function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); W.resize(w, h, w > 760 ? Math.min(dockW, w * .5) / 2 : 0); }
