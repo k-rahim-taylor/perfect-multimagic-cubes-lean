@@ -84716,6 +84716,281 @@ async function goldInitFromHash() {
   goldSnap();
 }
 /* /GOLDOVAL:js */
+/* GLASS3B1B:js */
+/* ===================== 3B1B GLASS (12-09; extend_3b1b_glass_2612.py) =====================
+   The 3B1B look (S.mode "m1", no gold skin) drawn as clear glass. Only the drawing changes: every object, colour, position,
+   camera move and timing still comes from the story code above, unchanged. Each frame, while R.scene is drawn for 3B1B, the
+   meshes the story made are drawn with glass materials (swapped in for that one draw and put back at once), and a few extras are
+   shown: a thin glass shell with a bevel round each number cube, its faint reflection and contact shadow on an unseen floor, and a
+   soft vignette. ThingyExplainr and the gold skin never reach this path, so they draw exactly as before. Nothing here reads a clock or
+   keeps state from one frame to the next, so a frame stepped by __renderStep is the same as a live one. #glass=0 turns it off.
+     number faces and slices: the page's own shader plus up to 16 samples per pixel where cells are smaller than about two
+       pixels (no moire when the cube turns; at several cells per pixel part of the speckle is kept); palette colours untouched;
+     cells, marker, beads, tiles, prisms: polished glass blocks (palette colour, studio reflection, highlight, lit edges);
+     rods, beams and rings: thin glowing filaments, never thinner than about one pixel, with a soft halo. */
+const GLASS = (() => {
+  if (!THREE || !R) return null;
+  const r = R.renderer, render0 = r.render.bind(r), OFF = Q.get("glass") === "0";
+  const on = () => !OFF && S.mode === "m1" && !S.skin;
+  const VIEWH = { value: 900 }, _v2 = new THREE.Vector2(), _M = new THREE.Matrix4(), _M2 = new THREE.Matrix4(), _V = new THREE.Vector3(), _FLIP = new THREE.Matrix4().makeScale(1, -1, 1);
+  // shared GLSL: sRGB <-> linear, a highlight shoulder (identity below .8), and the studio around the viewer (view space: y up, z to the viewer)
+  const COMMON = `
+    vec3 g3s2l(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
+    vec3 g3l2s(vec3 c){ c = max(c, 0.); return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+    vec3 g3shoulder(vec3 c){ vec3 x = max(c - .8, 0.); return min(c, .8) + .2 * (1. - exp(-x / .2)); }
+    vec3 g3studio(vec3 d){
+      vec3 c = mix(vec3(.010, .015, .034), vec3(.045, .07, .125), smoothstep(-.4, .7, d.y));
+      vec3 o = normalize(vec3(0., .72, -.69)), ou = normalize(cross(o, vec3(1., 0., 0.))), ov = cross(ou, o);
+      float k = dot(d, o);                                   // a wide soft box above and behind the subject
+      if (k > 0.) { vec2 p = vec2(dot(d, vec3(1., 0., 0.)), dot(d, ou)) / k;
+        c += vec3(2.1, 2.2, 2.45) * (1. - smoothstep(.55, .85, abs(p.x))) * (1. - smoothstep(.22, .42, abs(p.y))); }
+      float band = smoothstep(-.75, -.45, d.y) * (1. - smoothstep(.45, .75, d.y));
+      c += vec3(1.25, 1.3, 1.42) * band * (1. - smoothstep(.07, .15, abs(d.x + .93 * sqrt(max(0., 1. - d.y * d.y)))));   // strip light left
+      c += vec3(.6, .85, 1.25) * band * (1. - smoothstep(.05, .12, abs(d.x - .93 * sqrt(max(0., 1. - d.y * d.y)))));    // cool strip right
+      return c;
+    }`;
+  const PREMUL = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
+
+  /* ---- 1. the number faces: the page's shader, with supersampling (a copy of its first lines computes one cell's colour) ---- */
+  const SL = {
+    slice: { col: "vec3 col = cmap(float(v)/uMaxV);", out: "fragOut = vec4(col, a);",
+      cell: `vec3 g3cell(vec2 g){ vec2 cf = clamp(floor(g), vec2(0.), uSpan-1.); vec3 p = uO + cf.x*uU + cf.y*uV; ivec3 q = ivec3(floor(p+0.5));
+        uint v = texelFetch(uTab, ivec2(q.x,0),0).r ^ texelFetch(uTab, ivec2(q.y,1),0).r ^ texelFetch(uTab, ivec2(q.z,2),0).r; return cmap(float(v)/uMaxV); }` },
+    bits: { col: "vec3 col = cmap(float(v) / 16777215.0);", out: "fragOut = vec4(col, uOpacity);",
+      cell: `vec3 g3cell(vec2 g){ vec2 cf = clamp(floor(g), vec2(0.), vec2(uSpan - 1.)); vec3 p = uO + cf.x * uU + cf.y * uV; uvec3 q = uvec3(floor(p + 0.5)); uint v = 0u;
+        for (int b = 0; b < 20; b++) { if (((q.x >> b) & 1u) != 0u) v ^= uColA[b]; if (((q.y >> b) & 1u) != 0u) v ^= uColB[b];
+          if (((q.z >> b) & 1u) != 0u) v ^= uColD[b]; if (((uWCoord >> b) & 1u) != 0u) v ^= uColW[b]; } return cmap(float(v) / 16777215.0); }` } };
+  // K x K samples over the pixel's footprint once a cell is smaller than about two pixels (K = 2, or 4 when several cells share a pixel)
+  const SS = `
+      { vec2 g3dx = dFdx(g), g3dy = dFdy(g); float g3fp = max(length(g3dx), length(g3dy));
+        if (g3fp > .3) { vec3 g3acc = vec3(0.); int g3K = g3fp > 1.2 ? 4 : 2;
+          for (int i = 0; i < 4; i++) { if (i >= g3K) break; for (int j = 0; j < 4; j++) { if (j >= g3K) break;
+            vec2 o = (vec2(float(i), float(j)) + .5) / float(g3K) - .5; g3acc += g3cell(g + o.x * g3dx + o.y * g3dy); } }
+          vec3 g3avg = g3acc / float(g3K * g3K);
+          // many cells per pixel: the box average alone is a flat pale mix; keep part of one cell's colour so the speckle of all
+          // the palette colours stays (it is noise at that size, not a pattern, so it cannot form moire)
+          col = mix(col, mix(g3avg, col, .7 * smoothstep(1.5, 4., g3fp)), smoothstep(.4, .9, g3fp)); } }`;
+  const VS_REFL = `varying vec2 vUv; varying float vWY; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vWY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  function faceVariant(orig, kind, refl) {
+    const s = SL[kind], fs = orig.fragmentShader;
+    if (!fs.includes(s.col) || !fs.includes(s.out) || fs.split("void main(){").length !== 2) return null;  // not the shader we know: leave it
+    let f = fs.replace("void main(){", s.cell + "\n" + (refl ? "uniform float uFloorY; uniform float uReflAmt; uniform float uReflLen; varying float vWY;\n" : "") + "void main(){")
+      .replace(s.col, s.col + SS);
+    if (refl) f = f.replace(s.out, s.out + " fragOut.rgb *= .8; fragOut.a *= uReflAmt * (1. - smoothstep(0., uReflLen, uFloorY - vWY));");
+    const u = Object.assign({}, orig.uniforms, refl ? { uFloorY: { value: 0 }, uReflAmt: { value: 0 }, uReflLen: { value: 1 } } : {});
+    return new THREE.ShaderMaterial({ glslVersion: orig.glslVersion, vertexShader: refl ? VS_REFL : orig.vertexShader, fragmentShader: f, uniforms: u,
+      side: orig.side, transparent: true, depthWrite: !refl && orig.depthWrite });
+  }
+
+  /* ---- 2. glass blocks (cells, marker, tiles, tetrahedra, beads, prisms) ---- */
+  const GEM_VS = `varying vec3 vPv; varying vec3 vNv; varying vec3 vCol; varying vec3 vLoc; uniform vec3 uColor;
+    void main(){ mat4 im = mat4(1.0);
+      #ifdef USE_INSTANCING
+      im = instanceMatrix;
+      #endif
+      vec4 mv = modelViewMatrix * im * vec4(position, 1.0); vPv = mv.xyz; vNv = normalize(normalMatrix * mat3(im) * normal); vLoc = position; vCol = uColor;
+      #ifdef USE_INSTANCING_COLOR
+      vCol *= instanceColor;
+      #endif
+      gl_Position = projectionMatrix * mv; }`;
+  const GEM_FS = COMMON + `
+    varying vec3 vPv; varying vec3 vNv; varying vec3 vCol; varying vec3 vLoc; uniform float uOpacity; uniform float uFlat; uniform float uEdge;
+    void main(){
+      vec3 V = normalize(-vPv);
+      vec3 N = uFlat > .5 ? normalize(cross(dFdx(vPv), dFdy(vPv))) : normalize(vNv);
+      if (dot(N, V) < 0.) N = -N;
+      float nv = clamp(dot(N, V), 0., 1.);
+      vec3 L = normalize(vec3(-.35, .8, .55)), base = vCol;
+      vec3 col = base * (.7 + .3 * max(dot(N, L), 0.) - .08 * (1. - nv));    // the palette colour on faces turned to the light
+      col += base * .35 * pow(1. - nv, 2.);                                     // light carried through the tinted glass to the rim
+      float F = .045 + .955 * pow(1. - nv, 5.);
+      col += g3studio(reflect(-V, N)) * F * .45;                                   // studio reflection
+      col += vec3(1.) * pow(max(dot(N, normalize(L + V)), 0.), 80.) * .35;      // the key light's highlight
+      if (uEdge > .5) {                                                        // polished bevel along each edge of a box
+        vec3 a = abs(vLoc) * 2.; float mid = a.x + a.y + a.z - max(a.x, max(a.y, a.z)) - min(a.x, min(a.y, a.z));
+        float w = .07 + 1.2 * fwidth(mid);
+        col = mix(col, col * .55 + .55 * (base + .35), smoothstep(1. - w, 1., mid)); }
+      gl_FragColor = vec4(g3l2s(g3shoulder(col)), uOpacity);
+    }`;
+  function gemMat(flat, edge) {
+    return new THREE.ShaderMaterial({ vertexShader: GEM_VS, fragmentShader: GEM_FS,
+      uniforms: { uColor: { value: new THREE.Color() }, uOpacity: { value: 1 }, uFlat: { value: flat ? 1 : 0 }, uEdge: { value: edge ? 1 : 0 } } });
+  }
+
+  /* ---- 3. filaments: rods and beams (cylinders, exact distance to the axis) and rings (tori); core >= 1.2 px, soft halo ---- */
+  const FIL_VS = `uniform float uViewH; uniform float uGeomR; uniform float uHaloK; uniform float uHaloPx; uniform vec3 uColor;
+    varying vec3 vP; varying vec3 vA; varying vec3 vD; varying float vCR; varying float vHR; varying float vFade; varying vec3 vCol;
+    void main(){ mat4 im = mat4(1.0);
+      #ifdef USE_INSTANCING
+      im = instanceMatrix;
+      #endif
+      mat4 M = modelMatrix * im; vec3 p = position;
+      #ifdef TORUS
+      vec3 cl = p - normal * uGeomR, A = (M * vec4(cl, 1.0)).xyz;          // the point of the ring's centre line next to this vertex
+      vD = normalize(mat3(M) * vec3(-cl.y, cl.x, 0.0)); vA = A;          // and the ring's direction there (TorusGeometry lies in the xy plane)
+      #else
+      vec3 A = (M * vec4(0.0, p.y, 0.0, 1.0)).xyz;
+      vA = (M * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vD = normalize((M * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+      #endif
+      float R0 = length((M * vec4(1.0, 0.0, 0.0, 0.0)).xyz) * uGeomR;
+      float wpp = 2.0 * max(-(viewMatrix * vec4(A, 1.0)).z, 1e-3) / (projectionMatrix[1][1] * uViewH);   // world units per pixel at this depth
+      float CR = max(R0, .6 * wpp), HR = CR * uHaloK + uHaloPx * wpp;
+      vFade = R0 / CR; vCR = CR; vHR = HR;
+      #ifdef TORUS
+      p += normal * uGeomR * (HR / max(R0, 1e-9) - 1.0);
+      #else
+      p.xz *= HR / max(R0, 1e-9);
+      #endif
+      vP = (M * vec4(p, 1.0)).xyz;
+      vec4 mv = viewMatrix * vec4(vP, 1.0);
+      vCol = uColor;
+      #ifdef USE_INSTANCING_COLOR
+      vCol *= instanceColor;
+      #endif
+      gl_Position = projectionMatrix * mv; }`;
+  const FIL_FS = COMMON + `
+    uniform float uOpacity; uniform float uHalo; uniform float uHot;
+    varying vec3 vP; varying vec3 vA; varying vec3 vD; varying float vCR; varying float vHR; varying float vFade; varying vec3 vCol;
+    void main(){
+      vec3 u = normalize(vP - cameraPosition), w = vA - cameraPosition, n = cross(u, vD); float nl = length(n);
+      float s = (nl > 1e-4 ? abs(dot(w, n)) / nl : length(w - dot(w, vD) * vD)) / vHR;     // distance of this pixel's ray from the axis
+      float cr = vCR / vHR, aa = max(fwidth(s), 1e-4) * .6;
+      float core = 1. - smoothstep(cr - aa, cr + aa, s), x = clamp(s / cr, 0., 1.);
+      vec3 c = vCol, hot = mix(c, vec3(1.), uHot * (1. - x * x));
+      float a = core * uOpacity * vFade;
+      float h = uHalo * uOpacity * vFade * (1. - core) * exp(-5. * s * s) * (1. - smoothstep(.75, 1., s));
+      gl_FragColor = vec4(g3l2s(hot) * a + g3l2s(c) * h, a);
+    }`;
+  function filMat(torus, geomR, halo, haloK, haloPx, hot) {
+    return new THREE.ShaderMaterial(Object.assign({ vertexShader: FIL_VS, fragmentShader: FIL_FS, defines: torus ? { TORUS: 1 } : {},
+      uniforms: { uViewH: VIEWH, uGeomR: { value: geomR }, uHaloK: { value: haloK }, uHaloPx: { value: haloPx }, uColor: { value: new THREE.Color() },
+        uOpacity: { value: 1 }, uHalo: { value: halo }, uHot: { value: hot } }, transparent: true, depthWrite: false }, PREMUL));
+  }
+  // the marker's halo: a soft glowing sphere in place of the box
+  const GLOW_FS = COMMON + `varying vec3 vPv; varying vec3 vNv; varying vec3 vCol; varying vec3 vLoc; uniform float uOpacity;
+    void main(){ float nv = abs(dot(normalize(vNv), normalize(-vPv))); float g = pow(nv, 1.6) * uOpacity * 1.8; gl_FragColor = vec4(g3l2s(vCol) * g, 0.); }`;
+  const glowGeo = new THREE.SphereGeometry(.5, 40, 20);
+
+  /* ---- the swap table: which story mesh gets which glass material ---- */
+  const CACHE = new WeakMap();
+  function kindOf(o) {
+    if (o === R.rods) return "rod";
+    if (o === R.markerHalo) return "glow";
+    if (o === R.marker || o === R.lineCells || o === R.lineCellsR) return "gemEdge";
+    const m = o.material; if (!m || Array.isArray(m)) return null;
+    const t = o.geometry && o.geometry.type;
+    if (m.isShaderMaterial) return m.uniforms.uTab && m.uniforms.uMaxV ? "slice" : m.uniforms.uColA ? "bits" : null;
+    if (m.isMeshLambertMaterial) return t === "SphereGeometry" ? "gemSmooth" : t === "BoxGeometry" ? "gemEdge" : "gem";
+    if (m.isMeshBasicMaterial && !m.wireframe) return t === "CylinderGeometry" ? "tube" : t === "TorusGeometry" ? "torus" : t === "SphereGeometry" ? "gemSmooth" : t === "BoxGeometry" ? "gemEdge" : null;
+    return null;
+  }
+  function entryFor(o) {
+    let e = CACHE.get(o);
+    if (e !== undefined) return e;
+    const k = kindOf(o), m = o.material, P = o.geometry && o.geometry.parameters || {};
+    e = null;
+    if (k === "slice" || k === "bits") { const v = faceVariant(m, k, false); if (v) e = { mat: v, sync: syncFace }; }
+    else if (k === "gem" || k === "gemSmooth" || k === "gemEdge") e = { mat: gemMat(k !== "gemSmooth", k === "gemEdge"), sync: syncColor };
+    else if (k === "glow") e = { mat: new THREE.ShaderMaterial(Object.assign({ vertexShader: GEM_VS, fragmentShader: GLOW_FS,
+      uniforms: { uColor: { value: new THREE.Color() }, uOpacity: { value: 1 } }, transparent: true, depthWrite: false }, PREMUL)), geo: glowGeo, sync: syncColor };
+    else if (k === "rod") e = { mat: filMat(false, 1, .1, 3, 2, .1), sync: syncColor };
+    else if (k === "tube") e = { mat: filMat(false, P.radiusTop || 1, .2, 2.6, 3, .18), sync: syncColor };
+    else if (k === "torus") e = { mat: filMat(true, P.tube || .02, .2, 2.6, 3, .18), sync: syncColor };
+    CACHE.set(o, e);
+    return e;
+  }
+  function syncFace(g, o) { const m = o.material; g.depthWrite = m.depthWrite; g.transparent = m.transparent; g.side = m.side; g.visible = m.visible; }
+  function syncColor(g, o) { const m = o.material, u = g.uniforms; if (m.color) u.uColor.value.copy(m.color); u.uOpacity.value = m.transparent ? m.opacity : 1;
+    if (!g.blending || g.blending !== THREE.CustomBlending) { g.transparent = m.transparent; g.depthWrite = m.depthWrite; } g.visible = m.visible; g.side = m.side; }
+
+  /* ---- 4. extras: glass shell, reflection and contact shadow per number cube; vignette ---- */
+  const EXTRA = new THREE.Group(); EXTRA.visible = false; R.scene.add(EXTRA);
+  const SHELL_VS = `varying vec3 vL; varying vec3 vNl; varying vec3 vPv; varying vec3 vX; varying vec3 vY; varying vec3 vZ;
+    void main(){ vL = position; vNl = normal; vX = normalMatrix[0]; vY = normalMatrix[1]; vZ = normalMatrix[2];
+      vec4 mv = modelViewMatrix * vec4(position, 1.0); vPv = mv.xyz; gl_Position = projectionMatrix * mv; }`;
+  const SHELL_FS = COMMON + `varying vec3 vL; varying vec3 vNl; varying vec3 vPv; varying vec3 vX; varying vec3 vY; varying vec3 vZ; uniform float uAmt;
+    void main(){
+      vec3 a = abs(vL) * 2., n = vNl, m = 1. - abs(n), fw = fwidth(a);
+      vec3 t = smoothstep(1. - max(vec3(.018), fw * 1.6), vec3(1.), a) * m;          // the bevel: the normal turns towards the next face
+      vec3 nl = n + t * sign(vL), N = normalize(nl.x * vX + nl.y * vY + nl.z * vZ), V = normalize(-vPv);
+      float nv = abs(dot(N, V)), F = .04 + .96 * pow(1. - nv, 5.);
+      float bev = max(t.x, max(t.y, t.z));
+      vec3 c = g3studio(reflect(-V, N)) * F * mix(.1, 1.4, bev);                     // faint on the faces, bright on the bevel
+      float rim = smoothstep(.9, 1., max(a.x * m.x, max(a.y * m.y, a.z * m.z)));      // light piped along the glass edges
+      c += vec3(.55, .75, 1.) * rim * .07;
+      c *= uAmt * (gl_FrontFacing ? 1. : .5);
+      gl_FragColor = vec4(min(c * 1.5, 1.), clamp(F * .3, 0., 1.) * uAmt);   // added light: about linear over the coloured faces
+    }`;
+  const SHADOW_FS = `varying vec2 vUv; uniform float uAmt; uniform float uIn;
+    void main(){ vec2 q = abs(vUv - .5) * 2.; vec2 d = max(q - uIn, 0.); float r = length(d) / (1. - uIn);
+      gl_FragColor = vec4(0., 0., 0., uAmt * exp(-4. * r * r) * (1. - smoothstep(.85, 1., r)) * (.55 + .45 * (1. - smoothstep(0., uIn, max(q.x, q.y))))); }`;
+  const shellGeo = new THREE.BoxGeometry(1, 1, 1), shadowGeo = new THREE.PlaneGeometry(1, 1);
+  const POOL = new Map(), SHELL = 1.045;   // the glass casing is a little larger than the number cube it holds
+  function cubeExtras(key, nFaces) {
+    let x = POOL.get(key);
+    if (!x) {
+      const shell = new THREE.Mesh(shellGeo, new THREE.ShaderMaterial(Object.assign({ vertexShader: SHELL_VS, fragmentShader: SHELL_FS, uniforms: { uAmt: { value: 0 } },
+        side: THREE.DoubleSide, transparent: true, depthWrite: false }, PREMUL)));
+      shell.matrixAutoUpdate = false; shell.renderOrder = 10; shell.frustumCulled = false;
+      const shadow = new THREE.Mesh(shadowGeo, new THREE.ShaderMaterial({ vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: SHADOW_FS, uniforms: { uAmt: { value: 0 }, uIn: { value: .62 } }, transparent: true, depthWrite: false }));
+      shadow.matrixAutoUpdate = false; shadow.renderOrder = -1; shadow.frustumCulled = false;
+      const refl = Array.from({ length: nFaces }, () => { const p = new THREE.Mesh(shadowGeo); p.matrixAutoUpdate = false; p.renderOrder = -2; p.frustumCulled = false; return p; });
+      EXTRA.add(shell, shadow, ...refl);
+      x = { shell, shadow, refl }; POOL.set(key, x);
+    }
+    return x;
+  }
+  const REFL = new WeakMap();
+  function reflMat(orig) { let m = REFL.get(orig); if (m === undefined) { m = faceVariant(orig, "slice", true); REFL.set(orig, m); } return m; }
+  const vig = new THREE.Mesh(shadowGeo, new THREE.ShaderMaterial({ vertexShader: `void main(){ gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`,
+    fragmentShader: `uniform vec2 uRes; void main(){ vec2 q = (gl_FragCoord.xy / uRes - .5) * vec2(uRes.x / uRes.y, 1.);
+      gl_FragColor = vec4(0., 0., 0., .26 * smoothstep(.42, 1.1, length(q))); }`,
+    uniforms: { uRes: { value: new THREE.Vector2(1, 1) } }, transparent: true, depthTest: false, depthWrite: false }));
+  vig.frustumCulled = false; vig.renderOrder = 1e6; EXTRA.add(vig);
+
+  function placeExtras(cam) {
+    for (const x of POOL.values()) { x.shell.visible = x.shadow.visible = false; x.refl.forEach(p => p.visible = false); }
+    const sets = R.groups.map(G => ({ key: G, faces: G.faces, size: SZ, base: true }));
+    if (typeof EXT_GL !== "undefined" && EXT_GL.ready) sets.push({ key: "p5", faces: EXT_GL.p5Faces, size: SZ }, { key: "t4", faces: EXT_GL.t4CoreFaces, size: 1.15 });
+    for (const s of sets) {
+      const F = s.faces; let vis = !!F && F.visible; for (let p = F && F.parent; vis && p; p = p.parent) vis = p.visible;
+      if (!vis) continue;
+      const f0 = F.children[0], fo = f0.material.uniforms.uOpacity.value; if (!(fo > .01)) continue;
+      const x = cubeExtras(s.key, F.children.length);
+      if (s.base) _M.copy(f0.matrix).multiply(_M2.copy(f0.userData.base).invert());      // the group's own scale and offset
+      else { F.updateWorldMatrix(true, false); _M.copy(F.matrixWorld); }
+      x.shell.matrix.copy(_M).multiply(_M2.makeScale(s.size * SHELL, s.size * SHELL, s.size * SHELL));
+      x.shell.material.uniforms.uAmt.value = Math.min(1, fo * 1.4); x.shell.visible = true;
+      if (!s.base) continue;
+      // the unseen floor just under this cube: a soft contact shadow and a faint mirror image of its faces
+      const sc = _V.setFromMatrixColumn(_M, 0).length(), cx = _M.elements[12], cy = _M.elements[13], cz = _M.elements[14];
+      const fy = cy - SZ / 2 * sc * SHELL - .004 * sc, above = cam.position.y - fy, dist = cam.position.distanceTo(_V.set(cx, fy, cz));
+      const k = fo * THREE.MathUtils.smoothstep(above / dist, .06, .3); if (!(k > .01)) continue;
+      x.shadow.matrix.makeRotationX(-Math.PI / 2).premultiply(_M2.makeTranslation(cx, fy, cz)).multiply(_M2.makeScale(SZ * sc * 1.75, SZ * sc * 1.75, 1));
+      x.shadow.material.uniforms.uAmt.value = .5 * k; x.shadow.visible = true;
+      _M2.makeTranslation(0, 2 * fy, 0).multiply(_FLIP);   // mirror in the plane y = fy
+      F.children.forEach((f, i) => { const m = reflMat(f.material), p = x.refl[i]; if (!m) return;
+        p.material = m; p.matrix.copy(_M2).multiply(f.matrix); p.visible = true;
+        m.uniforms.uFloorY.value = fy; m.uniforms.uReflAmt.value = .2 * k; m.uniforms.uReflLen.value = .6 * SZ * sc; });
+    }
+    r.getDrawingBufferSize(_v2); vig.material.uniforms.uRes.value.copy(_v2); VIEWH.value = _v2.y;
+    EXTRA.visible = true;
+  }
+
+  const swaps = [];
+  function draw(scene, cam) {
+    placeExtras(cam);   // first: it reads the story's own face materials
+    scene.traverseVisible(o => { if (!o.isMesh || o.parent === EXTRA) return; const e = entryFor(o); if (!e) return;
+      swaps.push(o, o.material, o.geometry); e.sync(e.mat, o); o.material = e.mat; if (e.geo) o.geometry = e.geo; });
+    try { render0(scene, cam); }
+    finally { for (let i = 0; i < swaps.length; i += 3) { swaps[i].material = swaps[i + 1]; swaps[i].geometry = swaps[i + 2]; } swaps.length = 0; EXTRA.visible = false; }
+  }
+  r.render = function (scene, camera) { if (scene === R.scene && camera === R.camera && on()) draw(scene, camera); else render0(scene, camera); };
+  return { on };
+})();
+/* /GLASS3B1B:js */
 setStyle(S.mode); APP.classList.toggle("m1", S.mode === "m1"); APP.classList.toggle("m2", S.mode === "m2");
 document.querySelectorAll("#tog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === S.mode)));
 buildSegs(); setTitleText(); buildOverlay();
