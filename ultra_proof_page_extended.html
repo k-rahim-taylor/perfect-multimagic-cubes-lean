@@ -1,0 +1,2379 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfect multimagic cubes (K. Rahim Taylor): rebuild and check them here</title>
+<style>
+body{background:#000;color:#fff;font:14px/1.45 monospace;margin:0;padding:10px;max-width:1100px}
+h1{font-size:17px;margin:0 0 4px}a{color:#6cf}
+button,input{background:#000;color:#fff;border:1px solid #fff;font:inherit;padding:3px 8px;margin:2px;cursor:pointer}
+button.on{background:#fff;color:#000}button:disabled{opacity:.4}
+#w{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}canvas{border:1px solid #444;max-width:100%}
+#s{flex:1;min-width:300px}pre{white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.g{color:#4f8}.r{color:#f55}.y{color:#fd4}small{color:#aaa}
+</style><style>#paper{max-width:1000px}#paper h1{font-size:21px;margin-top:20px}#paper h2{font-size:16px}#paper h3{font-size:14px}#paper section{border-top:1px solid #444;padding:8px 0;scroll-margin-top:105px}#paper table{border-collapse:collapse;width:100%;font-size:13px}#paper td,#paper th{border-bottom:1px solid #333;padding:5px;text-align:left}#paper pre{color:#6cf;overflow:auto}#paper blockquote{border-left:2px solid #fd4;margin-left:0;padding-left:12px}#wpbar{position:sticky;top:0;background:#000;border-bottom:1px solid #555;padding:5px;z-index:2}#wpbar select,#wpbar audio{max-width:100%;vertical-align:middle}select{background:#000;color:#fff;border:1px solid #777;font:inherit}#wpvis{width:100%;max-width:620px;height:auto;display:block;margin:8px 0}#paper section.active{border-top-color:#4f8}#paper .scroll{overflow:auto}#wpstatus{color:#fd4}</style>
+<h1>Perfect multimagic cubes, verified in Lean 4 &middot; K. Rahim Taylor</h1>
+<small>This one file holds no cube. It holds a few integers per shape (the witness matrix) and rebuilds every number in your browser, then adds up the lines in front of you. No network, no storage, no outside code. Master theorem: <b>UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic</b>.</small>
+<button id="wpopen">Contrary Rigor · V39 whitepaper</button><article id="paper" hidden><div id="wpbar"><button id="wpback">Back to cubes</button><select id="wpchapter" aria-label="Chapter"></select><select id="wpvoice" aria-label="Piper voice"><option value="ryan">Ryan high</option><option value="lessac">Lessac high</option></select><button id="wpplay">Play chapter</button><button id="wpnext">Next</button><audio id="wpaudio" controls preload="none"></audio><button id="wpanim">Animation on/off</button><div id="wpstatus">Piper narration ready. Press Play chapter.</div></div><canvas id="wpvis" width="620" height="260" aria-label="Animated mathematical research diagram"></canvas><div id="wpbody"><section id="wp0"><h1>Contrary Rigor: Certificate-First Research into Multimagic Structures and Diophantine Magic Squares</h1>
+<p><strong>Author:</strong> Kashta Rahim Taylor (K. Rahim Taylor)<br/>
+<strong>Research report:</strong> December 11, 2026<br/>
+<strong>Repository:</strong> <a href="https://github.com/k-rahim-taylor/perfect-multimagic-cubes-lean">perfect-multimagic-cubes-lean</a><br/>
+<strong>Methodology:</strong> Contrary Rigor — GOOD WINS<br/>
+<strong>Status:</strong> Interim research whitepaper, through Experiment V39</p>
+<hr/>
+</section><section id="wp1"><h2>Abstract</h2>
+<p>This paper presents a certificate-first computational and mathematical investigation into perfect multimagic cubes, Diophantine magic squares, and the construction of magic squares consisting of distinct positive integer cubes. The research employs a methodology termed <strong>Contrary Rigor</strong>, combining unconventional hypothesis generation, finite-field geometry, exact arithmetic, exhaustive computational enumeration, algebraic reduction, and formal verification using the Lean 4 theorem prover.</p>
+<p>The investigation builds upon previously reported Lean-verified constructions of perfect trimagic and tetramagic cubes and extends their underlying cancellation principles into unresolved Diophantine problems. Methods include taxicab identities, associative magic-square parameterizations, complementary cubic moments, Hilbert cube geometry, rational secant constructions, Walsh–Hadamard transforms, XOR convolution, modular arithmetic, and hypergraph-based constraint elimination.</p>
+<p>An unrestricted computational search for a fourth-order magic square of sixteen distinct positive cubes was completed through a maximum integer root of 350. At the largest bound, all 614,597,725 four-element subsets were enumerated and partitioned according to their exact cubic sums. Hypergraph core elimination reduced the surviving candidate structure to 1,849 lines across eligible cores. Three distinct semimagic entry sets were recovered, including a nonproduct configuration exhibiting simultaneous first- and third-moment row and column invariance without second-moment invariance.</p>
+<p>Subsequent Walsh–Hadamard analysis identified six independent cubic cancellation conditions in the nonproduct configuration. Exact algebraic deformation and rational secant experiments demonstrated the limitations of several restricted construction families. Although 509,600 distinct normalized projective configurations were generated in one experiment, no additional distinct positive semimagic entry set emerged.</p>
+<p>The latest investigation establishes an integral eight-parameter representation of fourth-order magic values and computationally enumerates admissible cubic-value configurations modulo 7, 9, 13, 19, and 27. The existence of numerous primitive modular configurations, including full-rank configurations at primes other than three, indicates that these individual moduli do not supply an immediate global impossibility obstruction.</p>
+<p>The research has produced formal algebraic lemmas, reproducible computational methods, bounded exclusion results, and new directions for constructive investigation. It has not yet established a fourth-order magic square of distinct positive cubes, a general impossibility theorem, or eligibility for an outstanding monetary prize.</p>
+<p><strong>Keywords:</strong> Contrary Rigor, multimagic cubes, Diophantine equations, Lean 4, magic squares of cubes, Walsh–Hadamard transform, finite fields, hypergraph cores, cubic residues, rational points, formal verification.</p>
+</section><section id="wp2"><h1>1. Executive summary</h1>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Result</th>
+<th>Context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Largest completed root bound</td>
+<td style="text-align:right">350</td>
+<td>Unrestricted positive cubic search</td>
+</tr>
+<tr>
+<td>Quadruples at largest bound</td>
+<td style="text-align:right">614,597,725</td>
+<td>Exact enumeration</td>
+</tr>
+<tr>
+<td>Formal bridge modules</td>
+<td style="text-align:right">10</td>
+<td>Reported Lean verification</td>
+</tr>
+<tr>
+<td>Semimagic entry sets</td>
+<td style="text-align:right">3</td>
+<td>One outside the product family</td>
+</tr>
+<tr>
+<td>Modular domains examined</td>
+<td style="text-align:right">5</td>
+<td>Through Experiment V39</td>
+</tr>
+<tr>
+<td>New cash-prize witnesses</td>
+<td style="text-align:right">0</td>
+<td>As of this report</td>
+</tr>
+</tbody>
+</table>
+<p>The principal achievement of this research session is not simply the number of candidates examined. It is the progressive transformation of an enormous numerical search into a collection of substantially smaller, mathematically structured problems.</p>
+<p>The investigation identified which construction families are insufficient, which algebraic constraints are necessary, which computational strategies eliminate redundant work, and which exceptional configurations deserve further attention.</p>
+</section><section id="wp3"><h1>2. Contrary Rigor: the research methodology</h1>
+<p>Contrary Rigor is a research methodology developed around the distinction between imaginative discovery and mathematical certification.</p>
+<p>Its guiding principle is:</p>
+<blockquote>
+<p>Be the fool who is never foolish about the truth.</p>
+</blockquote>
+<p>The methodology permits unconventional analogies, humorous hypotheses, unexpected changes of representation, and deliberate challenges to established assumptions. However, the resulting mathematical claims must survive exact verification.</p>
+<h2>2.1 The GOOD WINS protocol</h2>
+<p>The research protocol consists of seven principles.</p>
+<ol>
+<li><strong>Laugh first.</strong> Treat surprising contradictions and apparently absurd configurations as possible indicators of hidden structure.</li>
+<li><strong>Change the word.</strong> Identify assumptions introduced by the chosen representation rather than required by the problem.</li>
+<li><strong>Smell the theorem.</strong> Examine the actual hypotheses, dependencies, and evidence supporting a mathematical claim.</li>
+<li><strong>Blast the smallest case.</strong> Use exact, exhaustive small-domain experiments to identify counterexamples and necessary conditions.</li>
+<li><strong>Change the mathematical domain.</strong> Move between integer arithmetic, finite fields, binary vector spaces, geometric representations, and higher-dimensional structures when appropriate.</li>
+<li><strong>Preserve the discovery narrative.</strong> Document the reasoning that produced a theorem alongside its formal statement.</li>
+<li><strong>Never fake the punch line.</strong> Distinguish verified results, computational evidence, conjectures, failures, and unresolved questions.</li>
+</ol>
+<p>The methodology explicitly prohibits accepting numerical approximations as exact Diophantine solutions or presenting an unfinished computational search as an impossibility proof.</p>
+<p>For the formal certificates developed during this session, the stated verification policy excludes <code>sorry</code>, <code>native_decide</code>, and fabricated verification gates.</p>
+<h2>2.2 The research cycle</h2>
+<p>Anomaly → Reformulation → Exact experiment → Formal proof → Correction → Anomaly. GOOD WINS. Failure becomes evidence for the next iteration.</p>
+<p>Humour is treated as a discovery heuristic and mnemonic device. Its causal effectiveness is not established by the Lean proofs.</p>
+</section><section id="wp4"><h1>3. Foundational multimagic constructions</h1>
+<p>The existing multimagic repository provides the mathematical foundation from which this investigation developed.</p>
+<p>The central construction strategy treats numerical entries as combinations of finite-field coordinates whose distribution along designated lines produces exact moment invariance.</p>
+<p>The reported construction inventory includes the following.</p>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th style="text-align:right">Order or size</th>
+<th>Reported status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">64</td>
+<td>Lean theorem present; requires reconciliation with earlier near-miss</td>
+</tr>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">128</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">256</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">512</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">1,024</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">2,048</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect trimagic cube</td>
+<td style="text-align:right">8,192</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect tetramagic cube</td>
+<td style="text-align:right">2,048</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Perfect tetramagic cube</td>
+<td style="text-align:right">4,096</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Magic hexagonal prism</td>
+<td style="text-align:right">Side 64</td>
+<td>Reported verified</td>
+</tr>
+<tr>
+<td>Ternary prism</td>
+<td style="text-align:right">243</td>
+<td>Proof completion not established here</td>
+</tr>
+</tbody>
+</table>
+<h2>3.1 The unified theorem</h2>
+<p>The repository identifies the principal unified theorem as:</p>
+<p><code>UltraFunnyUnifiedMultiMagic.ultra_funny_unified_multimagic</code></p>
+<p>The associated construction inventory also includes:</p>
+<ul>
+<li><code>perfect_trimagic_cube_64</code></li>
+<li><code>perfect_trimagic_cube_lt_256</code></li>
+<li><code>perfect_trimagic_pow_spectrum</code></li>
+<li><code>perfect_tetramagic_cube_lt_4096</code></li>
+<li><code>perfect_tetramagic_cube_lt_8192</code></li>
+<li><code>laugh_then_change_the_word</code></li>
+</ul>
+<p>The latest repository inventory is particularly significant because it contains a theorem explicitly named <code>perfect_trimagic_cube_64</code>.</p>
+<p>Earlier research descriptions characterized order 64 as an almost-perfect construction with two defective space diagonals. The later theorem inventory may indicate a subsequent successful construction, but the theorem's exact definitions, witness, dependencies, and verification output must be examined before announcing that improvement as an independently established result.</p>
+<p>Similarly, historical world-record and novelty claims require comparison with the current mathematical literature and Boyer's precise definitions.</p>
+</section><section id="wp5"><h1>4. The principal Diophantine problem</h1>
+<p>The primary unresolved constructive problem investigated during this session is the existence of a fourth-order magic square whose sixteen entries are distinct positive integer cubes.</p>
+<p>Let</p>
+<pre><code>Cᵢⱼ = rᵢⱼ³,   rᵢⱼ ∈ ℤ₊.</code></pre>
+<p>The required conditions are:</p>
+<pre><code>Σⱼ₌₁⁴ Cᵢⱼ = S</code></pre>
+<p>for every row,</p>
+<pre><code>Σᵢ₌₁⁴ Cᵢⱼ = S</code></pre>
+<p>for every column, and</p>
+<pre><code>Σᵢ₌₁⁴ Cᵢᵢ = Σᵢ₌₁⁴ Cᵢ,₅₋ᵢ = S.</code></pre>
+<p>All sixteen roots must be distinct.</p>
+<p>Ten equal line sums.</p>
+<p>Although ten line sums are specified, equality of these sums imposes only eight independent linear constraints on the sixteen cubic values.</p>
+<p>The difficulty is therefore not the construction of ordinary magic values. It is the requirement that every coordinate of this linear space be a distinct positive perfect cube.</p>
+</section><section id="wp6"><h1>5. Formally verified mathematical results</h1>
+<p>The research session produced ten mathematical bridge modules whose successful Lean verification was reported in the preceding research record.</p>
+<p>These modules establish algebraic tools and necessary conditions. They do not collectively establish the existence of the desired cubic magic square.</p>
+<table>
+<thead>
+<tr>
+<th>Lean module</th>
+<th>Mathematical contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Planar2x2.lean</code></td>
+<td>Relations between planar block conditions and compact spatial blocks</td>
+</tr>
+<tr>
+<td><code>CubicMomentBridge.lean</code></td>
+<td>Complementary cubes, product identities, and taxicab ratio reductions</td>
+</tr>
+<tr>
+<td><code>AssociativeCubicBridge.lean</code></td>
+<td>Necessary and sufficient conditions for an associative fourth-order magic structure</td>
+</tr>
+<tr>
+<td><code>TaxicabDeviationBridge.lean</code></td>
+<td>Signed deviations and complementary cubic-pair identities</td>
+</tr>
+<tr>
+<td><code>AssociativePlanarBridge.lean</code></td>
+<td>Aligned planar cancellation consequences</td>
+</tr>
+<tr>
+<td><code>MadHatterBridge.lean</code></td>
+<td>Modular dimension restriction and associative parameterization</td>
+</tr>
+<tr>
+<td><code>CubicTranslationBridge.lean</code></td>
+<td>Translation laws for cubic moment defects</td>
+</tr>
+<tr>
+<td><code>CubicPairRigidity.lean</code></td>
+<td>Rigidity of pairs sharing first and third moments</td>
+</tr>
+<tr>
+<td><code>QueenOfHeartsBridge.lean</code></td>
+<td>Opposite diagonal defects and critical cancellation conditions</td>
+</tr>
+<tr>
+<td><code>MagicGenusBridge.lean</code></td>
+<td>Algebraic identities associated with the fixed-ratio cubic construction</td>
+</tr>
+</tbody>
+</table>
+<p>The recorded verification process used Lean 4 with ordinary kernel-checked proofs, including exact decision procedures and algebraic tactics.</p>
+<p>The historical verification reports indicated no dependency on <code>sorryAx</code> for these modules. A fresh independent build and complete axiom audit would be required for publication-grade certification.</p>
+<h2>5.1 Complementary cubic moments</h2>
+<p>One of the fundamental identities is</p>
+<pre><code>(m+x)³+(m−x)³ = 2m³+6mx².</code></pre>
+<p>This transforms a cubic expression into a quadratic condition on deviations when the pair center is fixed.</p>
+<p>It suggests that some cubic construction problems may be reduced to intersections of quadratic forms.</p>
+<p>Experiment V36 tested this possibility using weighted quadratic representations:</p>
+<pre><code>ma²+nb²=K.</code></pre>
+<p>The experiment examined 4,656 center pairs and identified 49,692 eligible distinct quadruples of weighted-norm representations. None produced the required semimagic configuration.</p>
+<p>The identity remains valid. The particular construction family proved unproductive within the tested bounds.</p>
+<h2>5.2 Associative magic-square parameterization</h2>
+<p>The associative branch was reduced to a center m and four deviation parameters p,q,r,t.</p>
+<p>The deviation matrix is</p>
+<pre><code>X = [ p           q           r          −p−q−r
+      t          −p−q−t      −p−r−t       2p+q+r+t
+     −2p−q−r−t    p+r+t       p+q+t      −t
+      p+q+r      −r          −q          −p ]</code></pre>
+<p>Adding m to every entry produces an associative magic-value structure.</p>
+<p>This provides a complete parameterization of the relevant associative family, reducing the number of independent variables before imposing the perfect-cube conditions.</p>
+<p>The limitation is that a general cubic magic square need not be associative.</p>
+<h2>5.3 Cubic translation theorem</h2>
+<p>For two equal-length lines, define their moment defects by</p>
+<pre><code>Δₖ = Σᵢ aᵢᵏ − Σᵢ bᵢᵏ.</code></pre>
+<p>Under translation by u, the cubic defect becomes</p>
+<pre><code>Δ₃(u) = Δ₃ + 3uΔ₂ + 3u²Δ₁</code></pre>
+<p>because the constant cubic terms cancel.</p>
+<p>When the first moments already agree,</p>
+<pre><code>Δ₁=0,</code></pre>
+<p>the translation equation becomes linear:</p>
+<pre><code>Δ₃(u)=Δ₃+3uΔ₂.</code></pre>
+<p>Consequently, a common translation can repair several defective lines only when their corresponding moment ratios agree, subject to the zero-defect cases.</p>
+<p>This theorem supplied the exact arithmetic foundation for the affine deformation experiments.</p>
+<h2>5.4 Cubic pair rigidity</h2>
+<p>Suppose</p>
+<pre><code>a+b=c+d=s</code></pre>
+<p>and</p>
+<pre><code>a³+b³=c³+d³,</code></pre>
+<p>where s≠0.</p>
+<p>Using</p>
+<pre><code>a³+b³=s³−3abs,</code></pre>
+<p>one obtains</p>
+<pre><code>ab=cd.</code></pre>
+<p>Therefore both pairs are roots of the same quadratic polynomial:</p>
+<pre><code>z²−sz+ab=0.</code></pre>
+<p>Hence</p>
+<pre><code>{a,b}={c,d}.</code></pre>
+<p>This explains why many apparently promising constructions based on simultaneously matching pair sums and pair cubic sums collapse into repeated entries.</p>
+<p>It is an example of Contrary Rigor eliminating an entire class of misleading possibilities through a small exact theorem.</p>
+</section><section id="wp7"><h1>6. Taxicab constructions and the twelve-line wall</h1>
+<p>The investigation initially pursued equal sums of two positive cubes:</p>
+<pre><code>a³+b³=c³+d³.</code></pre>
+<p>Two such identities can generate sixteen products arranged into a cubic semimagic structure.</p>
+<p>The research examined exact ratio conditions, complementary pairs, rational cubic surfaces, and alternative geometric arrangements.</p>
+<p>Experiment V29 tested 379,245 pairs of identities.</p>
+<table>
+<thead>
+<tr>
+<th>V29 result</th>
+<th style="text-align:right">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity pairs tested</td>
+<td style="text-align:right">379,245</td>
+</tr>
+<tr>
+<td>Repeated-product configurations</td>
+<td style="text-align:right">33</td>
+</tr>
+<tr>
+<td>Distinct-product configurations</td>
+<td style="text-align:right">379,212</td>
+</tr>
+<tr>
+<td>Configurations with exactly 12 magic subsets</td>
+<td style="text-align:right">379,212</td>
+</tr>
+<tr>
+<td>Line partitions examined</td>
+<td style="text-align:right">2,654,484</td>
+</tr>
+<tr>
+<td>Successful magic diagonal transversals</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>The remarkable uniformity of the twelve-line result motivated the term <strong>the twelve-line wall</strong>.</p>
+<p>The configurations possessed more than the eight subsets required for row and column magic, yet none of the tested arrangements supplied the necessary diagonal transversals.</p>
+<p>This established a strong empirical limitation of the sampled product family. It did not establish a universal impossibility theorem for all product constructions.</p>
+</section><section id="wp8"><h1>7. From numerical search to exact hypergraph geometry</h1>
+<p>The most substantial computational improvement arose from changing the unit of search.</p>
+<p>Rather than selecting sixteen individual roots, the research began selecting complete four-element subsets with equal cubic sums.</p>
+<p>For each integer bound N, define</p>
+<pre><code>ℒₛ = {{a,b,c,d} ⊆ {1,…,N}: a³+b³+c³+d³=S}.</code></pre>
+<p>Each ℒₛ defines a hypergraph whose vertices are roots and whose hyperedges are candidate magic lines.</p>
+<p>A genuine magic square requires four pairwise-disjoint row edges and four pairwise-disjoint column edges, with every row intersecting every column in exactly one vertex.</p>
+<h2>7.1 Hypergraph core elimination</h2>
+<p>Every entry of a semimagic square belongs to at least two distinct magic lines: one row and one column.</p>
+<p>Consequently, a candidate line containing a vertex of degree one cannot belong to the required row-column structure.</p>
+<p>Removing such a line may reduce the degrees of other vertices, permitting further elimination.</p>
+<p>Illustrative hypergraph pruning. The surviving core is necessary but not sufficient for a magic square.</p>
+<p>The preservation argument is inductive: if all genuine row and column edges are present before a pruning step, each genuine vertex retains at least those two incident edges. Thus the pruning step cannot remove a genuine row or column edge.</p>
+<p>This makes the method suitable for exhaustive bounded exclusion rather than heuristic sampling.</p>
+<h2>7.2 Computational performance</h2>
+<p>At root bound 125, Experiment V31 examined 39,205,424 disjoint row partitions in approximately 81.68 seconds without finding a semimagic arrangement.</p>
+<p>Experiment V32 introduced hypergraph core elimination and completed the substantially larger bound of 192 in approximately 12.58 seconds.</p>
+<p>Despite searching a larger numerical domain, V32 completed in approximately one-sixth of V31's reported execution time.</p>
+<p>These are reported local-machine timings, not standardized cross-platform benchmarks.</p>
+</section><section id="wp9"><h1>8. Residue-bucket enumeration and bounded exclusion</h1>
+<p>The next limitation was memory consumption.</p>
+<p>Experiment V33 resolved this by partitioning candidate lines according to</p>
+<pre><code>S mod K.</code></pre>
+<p>All lines belonging to a genuine magic square necessarily have the same exact sum and therefore enter the same residue bucket.</p>
+<p>This allows each bucket to be processed independently without losing candidate configurations.</p>
+<h2>8.1 Completed exhaustive bounds</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Maximum root</th>
+<th style="text-align:right">Four-element subsets</th>
+<th>Full witness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">91,390</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">80</td>
+<td style="text-align:right">1,581,580</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">100</td>
+<td style="text-align:right">3,921,225</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">125</td>
+<td style="text-align:right">9,691,375</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">192</td>
+<td style="text-align:right">54,870,480</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">250</td>
+<td style="text-align:right">158,882,750</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">300</td>
+<td style="text-align:right">330,791,175</td>
+<td>None</td>
+</tr>
+<tr>
+<td style="text-align:right">350</td>
+<td style="text-align:right">614,597,725</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p>The largest completed enumeration was independently checked for its expected subset count and completion of all 29 residue buckets.</p>
+<h2>8.2 Reduction of the search space at bound 350</h2>
+<table>
+<thead>
+<tr>
+<th>Exact enumeration and successive candidate reduction</th>
+<th style="text-align:right">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enumerated quadruples</td>
+<td style="text-align:right">614,597,725</td>
+</tr>
+<tr>
+<td>Exact sum groups</td>
+<td style="text-align:right">89,251,921</td>
+</tr>
+<tr>
+<td>Eligible sum groups</td>
+<td style="text-align:right">29,110,511</td>
+</tr>
+<tr>
+<td>Lines surviving eligible cores</td>
+<td style="text-align:right">1,849</td>
+</tr>
+<tr>
+<td>Viable row-pair events</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td>Full magic-square witnesses</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Bar widths use illustrative logarithmic compression. Counts refer to different computational objects and are not all directly comparable.</p>
+<p>The resulting computational exclusion is:</p>
+<p><strong>No fourth-order magic square of sixteen distinct positive cubes was found with every integer root at most 350, under the completed exhaustive enumeration algorithm.</strong></p>
+<p>This is a bounded computational result. It is not yet a Lean-certified exhaustive exclusion theorem.</p>
+</section><section id="wp10"><h1>9. The nonproduct anomaly</h1>
+<p>Three distinct semimagic entry sets were recovered from the exhaustive search.</p>
+<table>
+<thead>
+<tr>
+<th>Entry set</th>
+<th style="text-align:right">Maximum root</th>
+<th style="text-align:right">Cubic magic sum</th>
+<th>Product factorization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">7,095,816</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align:right">313</td>
+<td style="text-align:right">42,699,384</td>
+<td>No</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align:right">324</td>
+<td style="text-align:right">35,760,907</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Entry set B represents the most interesting structural anomaly discovered during the unrestricted search.</p>
+<p>Its roots can be arranged as follows:</p>
+<p>The nonproduct semimagic configuration</p>
+<pre><code>25 269 207 243
+239 73 135 297
+271 275 89 109
+209 127 313 95</code></pre>
+<p>Switch between moments to inspect the cancellation anomaly.</p>
+<p>All four rows and all four columns have root sum</p>
+<pre><code>S₁=744</code></pre>
+<p>and cubic sum</p>
+<pre><code>S₃=42,699,384.</code></pre>
+<p>However, the second moments do not agree.</p>
+<p>This structure is not an ordinary bimagic square, nor is it a conventional trimagic square. It exhibits simultaneous first- and third-moment semimagic invariance while failing second-moment invariance.</p>
+<p>The exact factorization experiment found no representation of this entry set as a Cartesian product of two four-element rational factor sets.</p>
+<p>Moreover, it contains only eight four-element subsets with the required cubic sum. Because a full magic square with distinct entries requires ten distinct magic-line subsets, this particular entry set cannot be rearranged into the desired full magic square.</p>
+<p>Its value is therefore as a structural seed rather than a completed solution.</p>
+</section><section id="wp11"><h1>10. Walsh–Hadamard analysis</h1>
+<p>Experiment V37 transferred the nonproduct anomaly into the binary vector space</p>
+<pre><code>𝔽₂⁴.</code></pre>
+<p>A function on this space admits the expansion</p>
+<pre><code>R(x) = Σₐ R̂(a)(−1)^(a·x).</code></pre>
+<p>Its normalized Walsh coefficients are</p>
+<pre><code>R̂(a) = (1/16) Σₓ R(x)(−1)^(a·x).</code></pre>
+<p>Pointwise multiplication becomes XOR convolution:</p>
+<pre><code>(R²)̂ = R̂ * R̂</code></pre>
+<p>and</p>
+<pre><code>(R³)̂ = R̂ * R̂ * R̂.</code></pre>
+<p>This representation directly connects the Diophantine investigation with the binary cancellation methods employed in the existing multimagic cube constructions.</p>
+<h2>10.1 Forbidden frequencies</h2>
+<p>Row and column invariance corresponds to the vanishing of six frequencies:</p>
+<pre><code>F={1,2,3,4,8,12}.</code></pre>
+<p>For the discovered anomaly,</p>
+<pre><code>R̂(f)=0</code></pre>
+<p>and</p>
+<pre><code>(R³)̂(f)=0</code></pre>
+<p>for every f∈F.</p>
+<p>But</p>
+<pre><code>(R²)̂(f)≠0</code></pre>
+<p>for all six forbidden frequencies.</p>
+<p>The anomaly does not arise from simply suppressing all lower-degree interactions. Instead, nonzero quadratic and cubic contributions cancel against each other.</p>
+<h2>10.2 Mean-mediated cancellation</h2>
+<p>Write</p>
+<pre><code>R=m+X</code></pre>
+<p>with X having zero row and column sums.</p>
+<p>Then</p>
+<pre><code>R³=m³+3m²X+3mX²+X³.</code></pre>
+<p>For the forbidden frequencies, this reduces to</p>
+<pre><code>3m(X²)̂(f)+(X³)̂(f)=0.</code></pre>
+<p>The discovered configuration has mean</p>
+<pre><code>m=186.</code></pre>
+<p>Thus its cancellation factor is</p>
+<pre><code>3m=558.</code></pre>
+<p>Experiment V38 recovered the following exact moment defects.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Quadratic defect</th>
+<th style="text-align:right">Cubic defect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">−6,000</td>
+<td style="text-align:right">3,348,000</td>
+</tr>
+<tr>
+<td style="text-align:right">−6,016</td>
+<td style="text-align:right">3,356,928</td>
+</tr>
+<tr>
+<td style="text-align:right">−8,080</td>
+<td style="text-align:right">4,508,640</td>
+</tr>
+<tr>
+<td style="text-align:right">−16</td>
+<td style="text-align:right">8,928</td>
+</tr>
+<tr>
+<td style="text-align:right">−5,440</td>
+<td style="text-align:right">3,035,520</td>
+</tr>
+<tr>
+<td style="text-align:right">−7,920</td>
+<td style="text-align:right">4,419,360</td>
+</tr>
+<tr>
+<td style="text-align:right">−6,720</td>
+<td style="text-align:right">3,749,760</td>
+</tr>
+</tbody>
+</table>
+<p>Every pair satisfies</p>
+<pre><code>558Δ₂+Δ₃=0.</code></pre>
+<p>The seven displayed differences include one dependent condition, leaving six independent row-column cancellation equations.</p>
+<p>This is a precise arithmetic mechanism for the observed first-and-third-moment invariance.</p>
+</section><section id="wp12"><h1>11. Algebraic deformation and the degeneracy problem</h1>
+<p>Several experiments attempted to turn the nonproduct anomaly into a full cubic magic square.</p>
+<p>These included exact rational translations, sign changes, affine binary index transformations, single-frequency Walsh deformations, and secant intersections.</p>
+<h2>11.1 Summary of deformation experiments</h2>
+<table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Search activity</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V35</td>
+<td>98,304 signed seeds</td>
+<td>No full witness</td>
+</tr>
+<tr>
+<td>V36</td>
+<td>49,692 weighted-norm quadruples</td>
+<td>No semimagic witness</td>
+</tr>
+<tr>
+<td>V37</td>
+<td>322,560 affine binary maps</td>
+<td>No full witness</td>
+</tr>
+<tr>
+<td>V37</td>
+<td>16 single-frequency polynomial deformations</td>
+<td>All constant polynomial obstructions</td>
+</tr>
+<tr>
+<td>V38</td>
+<td>509,600 normalized projective configurations</td>
+<td>No new positive distinct entry set</td>
+</tr>
+</tbody>
+</table>
+<p>The V38 secant experiment is especially informative.</p>
+<p>Projective configurations: 509,600. Distinct positive entry sets: 1. The original seed.</p>
+<p>The research successfully generated numerous exact algebraic points, but these points overwhelmingly failed the combined positivity and distinctness requirements.</p>
+<p>This exposed a methodological weakness: algebraic point generation alone is not a useful measure of progress toward a positive Diophantine construction.</p>
+<p>Future experiments should measure productive arithmetic diversity rather than raw point counts.</p>
+</section><section id="wp13"><h1>12. Experiment V39: exact local arithmetic geometry</h1>
+<p>The latest experiment returns to the unrestricted magic-square problem.</p>
+<p>Instead of requiring associative structure, a product factorization, a particular Fourier support, or first-moment invariance, it parameterizes the entire linear space of fourth-order magic values.</p>
+<h2>12.1 Integral eight-parameter representation</h2>
+<p>Let the sixteen magic values be indexed from C₀₀ through C₁₅.</p>
+<p>The free coordinates are</p>
+<pre><code>(C₀₇,C₀₉,C₁₀,C₁₁,C₁₂,C₁₃,C₁₄,C₁₅)=(t₀,…,t₇).</code></pre>
+<p>Exact rational row reduction produces the following representation.</p>
+<table>
+<thead>
+<tr>
+<th>Coordinate</th>
+<th>Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C₀₀</td>
+<td>t₀+t₃−t₄</td>
+</tr>
+<tr>
+<td>C₀₁</td>
+<td>t₀−t₁+t₂+t₃−t₄−t₅+t₇</td>
+</tr>
+<tr>
+<td>C₀₂</td>
+<td>−t₀+t₁−t₂−t₃+2t₄+t₅</td>
+</tr>
+<tr>
+<td>C₀₃</td>
+<td>−t₀−t₃+t₄+t₅+t₆</td>
+</tr>
+<tr>
+<td>C₀₄</td>
+<td>−t₀+t₁+t₂</td>
+</tr>
+<tr>
+<td>C₀₅</td>
+<td>−t₀−t₂−t₃+2t₄+t₅+t₆</td>
+</tr>
+<tr>
+<td>C₀₆</td>
+<td>t₀−t₁+t₃−t₄+t₇</td>
+</tr>
+<tr>
+<td>C₀₇</td>
+<td>t₀</td>
+</tr>
+<tr>
+<td>C₀₈</td>
+<td>−t₁−t₂−t₃+t₄+t₅+t₆+t₇</td>
+</tr>
+<tr>
+<td>C₀₉</td>
+<td>t₁</td>
+</tr>
+<tr>
+<td>C₁₀</td>
+<td>t₂</td>
+</tr>
+<tr>
+<td>C₁₁</td>
+<td>t₃</td>
+</tr>
+<tr>
+<td>C₁₂</td>
+<td>t₄</td>
+</tr>
+<tr>
+<td>C₁₃</td>
+<td>t₅</td>
+</tr>
+<tr>
+<td>C₁₄</td>
+<td>t₆</td>
+</tr>
+<tr>
+<td>C₁₅</td>
+<td>t₇</td>
+</tr>
+</tbody>
+</table>
+<p>The magic constant is simply</p>
+<pre><code>S=t₄+t₅+t₆+t₇.</code></pre>
+<p>The important computational observation is that every parameterization coefficient is an integer.</p>
+<p>No rational denominators need to be inverted when evaluating this representation modulo the tested integers.</p>
+<p>The resulting problem is to choose eight cubic values such that the remaining eight integral linear expressions are also distinct positive cubes.</p>
+<h2>12.2 Modular enumeration</h2>
+<p>For a modulus q, define the cubic residue set</p>
+<pre><code>𝒞q={x³ mod q : x∈ℤ/qℤ}.</code></pre>
+<p>The experiment enumerates</p>
+<pre><code>(t₀,…,t₇)∈𝒞q⁸</code></pre>
+<p>and retains those tuples for which all sixteen reconstructed coordinates belong to 𝒞q.</p>
+<p>This is an exact finite enumeration of cubic-value patterns within the parameterized magic space.</p>
+<p>The experiment completed five modular domains in approximately 24.46 seconds.</p>
+<h2>12.3 Complete modular results</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Modulus</th>
+<th style="text-align:right">Parameter tuples</th>
+<th style="text-align:right">Valid patterns</th>
+<th style="text-align:right">Primitive patterns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6,561</td>
+<td style="text-align:right">621</td>
+<td style="text-align:right">620</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">6,561</td>
+<td style="text-align:right">621</td>
+<td style="text-align:right">620</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">390,625</td>
+<td style="text-align:right">3,249</td>
+<td style="text-align:right">3,248</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">5,764,801</td>
+<td style="text-align:right">60,781</td>
+<td style="text-align:right">60,780</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">5,764,801</td>
+<td style="text-align:right">233,977</td>
+<td style="text-align:right">233,976</td>
+</tr>
+</tbody>
+</table>
+<p>A primitive pattern is defined here as one in which not all coordinates vanish modulo the underlying prime.</p>
+<p>The strongest proportional filter among the five tested domains was modulus 13, which retained approximately 0.832% of its candidate cubic-value parameter tuples.</p>
+<p>This is useful for designing future arithmetic sieves, although the percentages cannot simply be multiplied across arbitrary domains without examining their compatibility.</p>
+</section><section id="wp14"><h1>13. Jacobian rank and local solvability</h1>
+<p>Let L be the matrix of eight independent magic-value constraints.</p>
+<p>The cubic magic-square variety is defined by</p>
+<pre><code>F(r)=Lr^[3]=0,</code></pre>
+<p>where r^[3] denotes coordinatewise cubing.</p>
+<p>Its Jacobian is</p>
+<pre><code>J(r)=3L diag(r₁²,…,r₁₆²).</code></pre>
+<p>For primes other than three, nonzero root coordinates multiply the corresponding columns by invertible factors. Consequently, the Jacobian rank depends on which coordinates vanish modulo the prime.</p>
+<p>Experiment V39 used this property to classify local patterns.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Modulus</th>
+<th style="text-align:right">Full-rank patterns</th>
+<th style="text-align:right">Rank-deficient patterns</th>
+<th style="text-align:right">All-unit patterns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">250</td>
+<td style="text-align:right">370</td>
+<td style="text-align:right">34</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">620</td>
+<td style="text-align:right">34</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">2,212</td>
+<td style="text-align:right">1,036</td>
+<td style="text-align:right">1,156</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">51,486</td>
+<td style="text-align:right">9,294</td>
+<td style="text-align:right">4,566</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">233,976</td>
+<td style="text-align:right">223,074</td>
+</tr>
+</tbody>
+</table>
+<h2>13.1 What the full-rank results imply</h2>
+<p>For the primes 7, 13, and 19, the presence of full-rank configurations indicates that the corresponding cubic equations possess nonsingular local solutions.</p>
+<p>Under the standard multivariate Hensel lifting conditions, these solutions can be lifted to solutions over the corresponding p-adic integers.</p>
+<p>This substantially weakens the prospect of proving global impossibility using only elementary obstructions at these primes.</p>
+<p>However, local solvability does not establish a positive rational or integer solution.</p>
+<h2>13.2 The exceptional role of three</h2>
+<p>At the prime three,</p>
+<pre><code>3rᵢ²≡0 mod 3.</code></pre>
+<p>Therefore the ordinary Jacobian vanishes modulo three.</p>
+<p>The rank-zero results at moduli 9 and 27 are consequences of this characteristic-three degeneracy. They are not evidence that the characteristic-zero variety has dimension zero or that no integer solutions exist.</p>
+<p>A dedicated 3-adic lifting analysis is required.</p>
+</section><section id="wp15"><h1>14. The strongest new clue: modulus 7 versus modulus 9</h1>
+<p>Experiment V39 found identical aggregate counts for moduli 7 and 9:</p>
+<ul>
+<li>621 total admissible cubic-value patterns.</li>
+<li>620 primitive patterns.</li>
+<li>34 all-unit patterns.</li>
+<li>Identical zero-coordinate histograms.</li>
+<li>Identical distinct-residue-count histograms.</li>
+</ul>
+<p>Both cubic residue sets can be represented using the signed alphabet</p>
+<pre><code>{−1,0,1}.</code></pre>
+<p>A four-entry line drawn from this alphabet has an ordinary integer sum between −4 and 4.</p>
+<p>Consequently, equality of two such line sums modulo 9 implies equality as ordinary integers, since their difference lies between −8 and 8.</p>
+<p>Modulo 7, however, differences of 7 or −7 are possible in principle.</p>
+<p>The matching aggregate counts therefore suggest an additional combinatorial restriction in the fourth-order magic geometry.</p>
+<p><strong>This is a specific, testable research hypothesis, not yet a proved theorem:</strong> the signed ternary magic-value patterns modulo 7 may coincide exactly with the corresponding integer magic patterns, despite the possibility of modular wraparound.</p>
+<p>A direct comparison of the two pattern sets, rather than their aggregate counts alone, is required.</p>
+<p>This is a particularly suitable target for the next certificate-first experiment.</p>
+</section><section id="wp16"><h1>15. What has been learned</h1>
+<p>The investigation has produced several substantive lessons.</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Research implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product constructions repeatedly yield twelve magic subsets</td>
+<td>Additional magic subsets do not guarantee diagonal compatibility</td>
+</tr>
+<tr>
+<td>Pair rigidity forces repeated entries</td>
+<td>Simultaneous first- and third-moment pair matching is highly restrictive</td>
+</tr>
+<tr>
+<td>Hypergraph pruning dramatically improves search</td>
+<td>Incidence geometry is more useful than blind cell enumeration</td>
+</tr>
+<tr>
+<td>Residue buckets preserve exhaustive coverage</td>
+<td>Memory restrictions can be overcome without abandoning completeness</td>
+</tr>
+<tr>
+<td>Nonproduct semimagic structures exist</td>
+<td>Cartesian products are not the only constructive family</td>
+</tr>
+<tr>
+<td>First and third moments can agree without the second</td>
+<td>Cancellation between polynomial degrees deserves investigation</td>
+</tr>
+<tr>
+<td>Single-frequency deformations fail for the tested seed</td>
+<td>Coordinated coefficient changes are required</td>
+</tr>
+<tr>
+<td>Rational secants produce many degenerate points</td>
+<td>Algebraic abundance is not equivalent to arithmetic usefulness</td>
+</tr>
+<tr>
+<td>Numerous primitive modular patterns survive</td>
+<td>Simple local impossibility arguments are insufficient</td>
+</tr>
+<tr>
+<td>The magic-value space has an integral parameterization</td>
+<td>Future modular and integer searches can operate in eight coordinates</td>
+</tr>
+</tbody>
+</table>
+<p>The overall trajectory is a movement from numerical experimentation toward structural arithmetic geometry.</p>
+</section><section id="wp17"><h1>16. What is proven, computed, and conjectured</h1>
+<p>For publication, these categories must remain separate.</p>
+<p><strong>Formally verified in the reported Lean record</strong></p>
+<p>Algebraic bridge theorems involving cubic moments, associative parameterizations, complementary deviations, translation identities, pair rigidity, planar cancellation, and related polynomial identities.</p>
+<p><strong>Exact computational results</strong></p>
+<p>Exhaustive bounded enumeration through root 350, three semimagic entry sets, exact Walsh coefficients, deformation audits, and modular pattern counts through V39.</p>
+<p><strong>Research hypotheses</strong></p>
+<p>The possibility of stronger ternary modular rigidity, productive coordinated Walsh deformations, and constructive arithmetic families outside the known product structures.</p>
+<p><strong>Not established</strong></p>
+<p>A fourth-order magic square of sixteen distinct positive cubes, general impossibility, independently confirmed novelty, or a successful monetary prize claim.</p>
+</section><section id="wp18"><h1>17. Remaining research program</h1>
+<h2>Phase I — Formalize the computational foundations</h2>
+<p>The next formal verification targets should include the complete eight-parameter representation, its converse, and the hypergraph core preservation theorem.</p>
+<p>Suggested new Lean modules are:</p>
+<table>
+<thead>
+<tr>
+<th>Proposed module</th>
+<th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MagicValueParameterization.lean</code></td>
+<td>Prove the unrestricted eight-parameter representation</td>
+</tr>
+<tr>
+<td><code>HypergraphCoreBridge.lean</code></td>
+<td>Prove preservation of genuine row-column structures</td>
+</tr>
+<tr>
+<td><code>ResiduePartitionBridge.lean</code></td>
+<td>Prove exhaustive partitioning by magic-sum residues</td>
+</tr>
+<tr>
+<td><code>WalshCubicBridge.lean</code></td>
+<td>Formalize XOR convolution and cubic cancellation</td>
+</tr>
+<tr>
+<td><code>TernaryMagicRigidity.lean</code></td>
+<td>Investigate the modulus 7 and 9 correspondence</td>
+</tr>
+<tr>
+<td><code>LocalJacobianBridge.lean</code></td>
+<td>Establish the rank formula and its arithmetic consequences</td>
+</tr>
+</tbody>
+</table>
+<p>These are proposed modules, not existing verified results.</p>
+<h2>Phase II — Develop a modular lifting engine</h2>
+<p>The integral parameterization provides a basis for constructing a modular compatibility engine.</p>
+<p>Eight free cubic coordinates — Unrestricted magic-value parameterization → Mod 7, Mod 13, Mod 19 — Local sieve → Compatible residue classes — CRT and prime-power lifting → Exact integer reconstruction — Positivity, distinctness, perfect-cube tests → Lean witness certificate — Only after a genuine solution is found.</p>
+<p>Special attention should be given to prime-power lifting at three, where ordinary nonsingular lifting arguments do not directly apply.</p>
+<h2>Phase III — Investigate the nonproduct family</h2>
+<p>The nonproduct anomaly should be treated as evidence of a potentially broader arithmetic family.</p>
+<p>Its nine mixed Walsh coefficients and mean parameter define a concrete polynomial system.</p>
+<p>Rather than changing one coefficient at a time or repeatedly generating degenerate secant points, future research should seek coordinated parameterizations that preserve positivity and distinctness while imposing diagonal cancellation.</p>
+<h2>Phase IV — Establish prize eligibility</h2>
+<p>The ultimate practical objective includes winning an available mathematical cash prize to finance further research and computational access.</p>
+<p>However, the attempted retrieval of the current Multimagie.com prize rules failed.</p>
+<p>Before a financial outcome can be anticipated, the organizer's current conditions, historical solutions, submission requirements, and prize availability must be independently confirmed.</p>
+<p>A mathematical certificate alone does not establish prize eligibility.</p>
+</section><section id="wp19"><h1>18. Conclusion</h1>
+<p>Contrary Rigor has demonstrated its usefulness as an organizing methodology for exact computational mathematics by repeatedly converting failed construction attempts into stronger mathematical restrictions and more efficient experiments.</p>
+<p>The most important advances of this research session are:</p>
+<ul>
+<li>Ten reported formally verified mathematical bridge modules.</li>
+<li>An unrestricted exhaustive cubic magic-square search through root 350.</li>
+<li>A hypergraph-based search reduction that dramatically improves computational efficiency.</li>
+<li>The recovery of a nonproduct first-and-third-moment semimagic configuration.</li>
+<li>The identification of mean-mediated cancellation through Walsh–Hadamard analysis.</li>
+<li>An integral eight-parameter representation of unrestricted fourth-order magic values.</li>
+<li>A complete computational classification of admissible cubic-value patterns across five modular domains.</li>
+</ul>
+<p>The investigation has also established what should not be mistaken for progress: repeated degenerate algebraic points, numerical near-misses, incomplete solver runs, or construction families whose restrictive assumptions prevent productive solutions.</p>
+<p>The unresolved problem remains the construction of sixteen distinct positive integer cubes satisfying all ten fourth-order magic-line equations, or a rigorous proof that such a construction cannot exist.</p>
+<p>The next stage should focus on the arithmetic geometry revealed by Experiment V39, particularly the exact signed ternary pattern correspondence, prime-power lifting, and formal certification of the unrestricted parameterization.</p>
+<p>The research has not yet won the prize. It has, however, substantially improved the mathematical machinery with which the prize problem can be attacked.</p>
+</section><section id="wp20"><h1>Appendix A. Reproducibility record</h1>
+<p>The principal computational artifacts are organized under the repository's <code>research/</code> directory.</p>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>research/bimagic5/</code></td>
+<td>Fifth-order bimagic numerical investigation</td>
+</tr>
+<tr>
+<td><code>research/cubic/</code></td>
+<td>Initial exact cubic constraint searches</td>
+</tr>
+<tr>
+<td><code>research/contrary_rigor/</code></td>
+<td>Taxicab product and ratio experiments</td>
+</tr>
+<tr>
+<td><code>research/taxicab/</code></td>
+<td>Complementary deviation searches</td>
+</tr>
+<tr>
+<td><code>research/contrary_v4/</code></td>
+<td>Extended taxicab database audit</td>
+</tr>
+<tr>
+<td><code>research/madhatter/</code></td>
+<td>Hilbert cube restrictions and modular sieves</td>
+</tr>
+<tr>
+<td><code>research/queen_of_hearts/</code></td>
+<td>Diagonal-defect geometry</td>
+</tr>
+<tr>
+<td><code>research/arithmetic_resonance/</code></td>
+<td>Rational symmetry and elliptic lifting</td>
+</tr>
+<tr>
+<td><code>research/resonance_v28/</code></td>
+<td>Rational cubic-surface point generation</td>
+</tr>
+<tr>
+<td><code>research/resonance_v29/</code></td>
+<td>Product arrangement audit</td>
+</tr>
+<tr>
+<td><code>research/resonance_v30/</code></td>
+<td>Unrestricted CP-SAT search</td>
+</tr>
+<tr>
+<td><code>research/resonance_v31/</code></td>
+<td>Exact magic-line enumeration</td>
+</tr>
+<tr>
+<td><code>research/resonance_v32/</code></td>
+<td>Hypergraph core engine</td>
+</tr>
+<tr>
+<td><code>research/resonance_v33/</code></td>
+<td>Residue-bucket exhaustive search</td>
+</tr>
+<tr>
+<td><code>research/prize_strategy/</code></td>
+<td>Prize-source retrieval and audit</td>
+</tr>
+<tr>
+<td><code>research/resonance_v35/</code></td>
+<td>Nonproduct and affine deformation analysis</td>
+</tr>
+<tr>
+<td><code>research/resonance_v36/</code></td>
+<td>Weighted quadratic construction search</td>
+</tr>
+<tr>
+<td><code>research/resonance_v37/</code></td>
+<td>Walsh–Hadamard analysis</td>
+</tr>
+<tr>
+<td><code>research/resonance_v38/</code></td>
+<td>Exact rational secant investigation</td>
+</tr>
+<tr>
+<td><code>research/resonance_v39/</code></td>
+<td>Local arithmetic geometry</td>
+</tr>
+</tbody>
+</table>
+</section><section id="wp21"><h1>Appendix B. Verification and publication limitations</h1>
+<p>This interim whitepaper is based on the mathematical derivations, repository inventories, and terminal execution reports supplied during the research conversation.</p>
+<p>I have deliberately distinguished reported Lean verification from independently rerun verification. I have not independently rebuilt the complete repository, checked every theorem definition, established historical priority, or confirmed the current cash-prize conditions.</p>
+<p>In particular, the order-64 theorem inventory requires reconciliation with the earlier reported near-miss, and the bounded exclusion algorithm should itself be formally certified before its result is described as a Lean-proved impossibility through root 350.</p>
+<p>These limitations do not negate the recorded mathematical work. They define the remaining certification obligations.</p>
+<hr/>
+<p><strong>Contrary Rigor — GOOD WINS</strong></p>
+<p><em>Laugh at the assumption. Smell the theorem. Change the representation. Preserve the failure. Verify the harvest.</em></p>
+<p><strong>The fool may challenge everything except the truth.</strong></p>
+</section></div></article><div id="tabs"></div>
+<div id="w"><canvas id="cv" width="420" height="420"></canvas><div id="s"><pre id="info"></pre><div id="ctl"></div><pre id="out"></pre></div></div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),B=BigInt,REPO="https://github.com/k-rahim-taylor/perfect-multimagic-cubes-lean";
+// Witness rows, copied from the Lean files. Row r is an integer; bit j of it is entry (r, j) of the matrix W.
+const D=[
+{i:"t64",t:"Trimagic 64",m:6,P:3,c:49221,S:[1,2,3,4,5,6],f:"T64",th:"PerfectTrimagicCube64.perfect_trimagic_cube_64",
+ n:"Six directions are strict (strength 3). In the seventh only the 4 space diagonals are needed; they hold by exact cancellation and are added up below.",
+ w:[189415,142293,98131,216091,119597,253259,192697,59469,32655,14699,242241,99834,203507,69727,177390,199897,36551,115199]},
+{i:"t128",t:"Trimagic 128",m:7,P:3,f:"T128",th:"PerfectTrimagicCube128.perfect_trimagic_cube_lt_256",
+ w:[1724188,596796,1924003,1046603,930743,876208,52534,1441621,1483476,2056358,1651803,1244495,1175965,945192,153076,1161838,356521,406705,1955635,73793,1076961]},
+{i:"t256",t:"Trimagic 256",m:8,P:3,f:"T256",th:"PerfectTrimagicCube256.perfect_trimagic_cube_256",
+ w:[14730141,6917900,11348678,16452935,6483198,1343292,14571457,16423639,9248180,2922768,6791171,2229938,2033527,6995660,1301752,3408573,12959854,16164061,1699243,11455566,13813912,6747285,13995249,3800550]},
+{i:"t512",t:"Trimagic 512",m:9,P:3,f:"T512",th:"PerfectTrimagicCube512.perfect_trimagic_cube_512",
+ w:[13774392,57179874,7453458,87473710,111146357,24438613,107831965,100226105,77652729,4574996,120606041,130328952,34742367,94130599,98693145,41106132,4868766,85854657,4402052,46656783,15267740,130947551,67757958,132015168,25548437,48218537,23623475]},
+{i:"t1024",t:"Trimagic 1024",m:10,P:3,f:"T1024",th:"PerfectTrimagicCube1024.perfect_trimagic_cube_1024",
+ w:[45348550,882154346,211631872,174484558,75816662,318846100,296549219,522569225,351671558,415374474,225760951,853265327,386277516,825013470,780735761,487464013,471486503,641537367,789646070,194168267,403758495,74174102,976288367,250732492,820256037,459704443,703886579,618020125,357912680,949878425]},
+{i:"t2048",t:"Trimagic 2048",m:11,P:3,f:"T2048",th:"PerfectTrimagicCube2048.perfect_trimagic_cube_2048",
+ w:[5353109206,1032420179,7912637871,7365628705,1100637124,5551793937,8547682964,7608216901,8302112966,7831580462,716811610,3771354921,960184731,8011343773,4381397536,8065351343,1472923790,5267565975,3109493348,2998229719,7282231594,1906665967,5535224434,5836928605,2198610624,3138828696,2745362615,5809159506,5273862629,4949992705,8419928734,7357315158,149105022]},
+{i:"t8192",t:"Trimagic 8192",m:13,P:3,f:"T8192",th:"PerfectTrimagicCube8192.perfect_trimagic_cube_8192",
+ w:[514698612405,504887907830,439245260858,183978907064,183381237155,258552400118,211280126449,232958900327,512485424314,272102944742,61854597196,294670308868,26615081087,18693263017,504551767221,541501422649,435727323848,363434770047,1051097676,287486936679,412780272130,477720360116,434785959234,171418774136,463541492024,232577094906,138110095907,513544826037,70005931093,397343795129,451007373331,138058145137,366061891651,331618228582,189449908918,418726864253,201322398203,47314396039,488161338548]},
+{i:"q2048",t:"Tetramagic 2048",m:11,P:4,f:"Tetra2048",th:"PerfectTetramagicCube2048.perfect_tetramagic_cube_lt_4096",
+ w:[4884082689,1182425090,2360657924,4717123592,844314640,1688629280,3373066304,6746132608,4906524928,1223117312,2442042368,2813972572,5623752888,2657573232,5310954208,2036168128,4072334209,8140476162,7691017733,6792100875,4998459415,1406986286,5041723862,1497707436,2995414872,5990827697,3395913059,6787631815,4989523342,1389112093,2778224186,5556446325,2522958059]},
+{i:"q4096",t:"Tetramagic 4096",m:12,P:4,f:"Tetra4096",th:"PerfectTetramagicCube4096.C4096_isPerfectTetramagicCube",
+ w:[11429903247,17709200103,20910123736,66776244825,48044949110,9532104321,14624269268,15918446234,13548377097,60012367530,19066595993,31645244231,54324351251,13899515966,3491201879,41965219828,22984781062,35281036920,14148042381,43295458063,66957536791,19938784444,34951857260,17846326049,6206800379,16826202360,10856169354,55093893226,43602603758,53579300615,56286066496,60524154716,41333562999,57165890017,981158991,3130414961]},
+{i:"hex",t:"Hexagonal prism 64",m:6,P:3,S:[1,2,4,6],hex:1,f:"Hexprism",th:"LaughThenChangeTheWord.laugh_then_change_the_word",
+ n:"The Funny Magic Hexagonal Prism: 4 directions (x, y, z and y+z), each of strength 3. Lean certifies the matrix; the sums below are computed here.",
+ w:[102471,90634,229835,30031,219217,225497,17948,238813,140383,233831,179753,45994,68971,34287,149169,129529,44732,24063]},
+{i:"prod",t:"Every 2^d"},{i:"knot",t:"Hypertrefoil F13"},{i:"tc",t:"Hypertime-crystal"},{i:"cert",t:"Other shapes"},{i:"lean",t:"Verify with Lean"}];
+const NAME={1:"x",2:"y",3:"x+y",4:"z",5:"x+z",6:"y+z",7:"x+y+z"};
+let cur,C,seen=[],hot=null,busy=0,spin=1,ang=.6;
+
+// ---- the mathematics ----
+// value(x,y,z) = 1 + ((W v) XOR c), v = x + n*y + n*n*z. W v is linear, so W v = TX[x] ^ TY[y] ^ TZ[z].
+function mk(o){const m=o.m,n=1<<m,N=3*m,w=o.w.map(B),col=[];
+ for(let j=0;j<N;j++){let v=0n;w.forEach((r,i)=>{if(r>>B(j)&1n)v|=1n<<B(i)});col.push(v)}
+ const T=[0,1,2].map(a=>{const t=[0n];for(let x=1;x<n;x++)t.push(t[x&x-1]^col[a*m+31-Math.clz32(x&-x)]);return t}),c=B(o.c||0);
+ const q={n,P:o.P,hex:o.hex,cell:(x,y,z)=>1n+(T[0][x]^T[1][y]^T[2][z]^c)};
+ if(N<=27&&o.P==3)q.F=T.map(t=>Int32Array.from(t,Number)),q.c=o.c||0;return q}
+// product cube of Ultra/Product.lean: entry = m^3 * (B-entry - 1) + A-entry
+function prod(A,Q){const M=A.n,s=31-Math.clz32(M),k=B(M)**3n;
+ return{n:M*Q.n,P:3,cell:(x,y,z)=>k*(Q.cell(x>>s,y>>s,z>>s)-1n)+A.cell(x&M-1,y&M-1,z&M-1)}}
+// magic sums: (1^p + ... + N^p) / n^2 with N = n^3
+function magic(n,P){const N=B(n)**3n,a=N*(N+1n),q=B(n)**2n;
+ return[a/2n,a*(2n*N+1n)/6n,a*a/4n,a*(2n*N+1n)*(3n*N*N+3n*N-1n)/30n].slice(0,P).map(v=>v/q)}
+// lines: [x0,y0,z0,mask]; cell t of the line is (x0^t if mask&1, y0^t if mask&2, z0^t if mask&4). n-1-t = (n-1)^t, so
+// this covers rows, columns, pillars, both diagonals of every plane and the 4 space diagonals.
+function nl(n,hex){return hex?4*n*n:3*n*n+6*n+4}
+function ln(n,i,hex){const e=n-1;let f,q,a,b;
+ if(hex){f=i%4;q=(i-f)/4;a=q%n;b=(q-a)/n;return[[0,a,b,1],[a,0,b,2],[a,b,0,4],[a,0,b,6]][f]}
+ if(i<3*n*n){f=i%3;q=(i-f)/3;a=q%n;b=(q-a)/n;return[[0,a,b,1],[a,0,b,2],[a,b,0,4]][f]}
+ i-=3*n*n;if(i<6*n){f=i%6;a=(i-f)/6;const s=f&1?e:0;return[[0,s,a,3],[0,a,s,5],[a,0,s,6]][f>>1]}
+ i-=6*n;return[0,i&1?e:0,i&2?e:0,7]}
+function sums(Q,l){const P=Q.P,n=Q.n,k=l[3];
+ if(Q.F){const X=Q.F[0],Y=Q.F[1],Z=Q.F[2],c=Q.c,mx=k&1?-1:0,my=k&2?-1:0,mz=k&4?-1:0;let s=0,a2=0,ab=0,b2=0,a3=0,g=0,h=0,b3=0;
+  for(let t=0;t<n;t++){const v=1+(X[l[0]^t&mx]^Y[l[1]^t&my]^Z[l[2]^t&mz]^c),a=v>>>14,b=v&16383;s+=v;a2+=a*a;ab+=a*b;b2+=b*b;a3+=a*a*a;g+=a*a*b;h+=a*b*b;b3+=b*b*b}
+  return[B(s),(B(a2)<<28n)+(B(ab)<<15n)+B(b2),(B(a3)<<42n)+3n*(B(g)<<28n)+3n*(B(h)<<14n)+B(b3)]}
+ const s=Array(P).fill(0n);for(let t=0;t<n;t++){const v=Q.cell(l[0]^(k&1?t:0),l[1]^(k&2?t:0),l[2]^(k&4?t:0));let p=v;for(let j=0;j<P;j++){s[j]+=p;p*=v}}return s}
+// certificate: rank over F2, and strength t per direction (no 1..t rows of the direction matrix XOR to zero)
+function rank(w,N){const r=w.map(B);let k=0;for(let b=0n;b<B(N);b++){const i=r.findIndex((v,j)=>j>=k&&v>>b&1n);if(i<0)continue;[r[k],r[i]]=[r[i],r[k]];r.forEach((v,j)=>{if(j!=k&&v>>b&1n)r[j]^=r[k]});k++}return k}
+function strong(R,t){const S=new Set(R),Pr=new Set;if(S.has(0)||S.size<R.length)return 0;
+ for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const x=R[i]^R[j];if(S.has(x))return 0;if(t>3){if(Pr.has(x))return 0;Pr.add(x)}}return 1}
+function dirRows(o,d){const M=B((1<<o.m)-1),m=B(o.m);return o.w.map(r=>{r=B(r);return Number((d&1?r&M:0n)^(d&2?r>>m&M:0n)^(d&4?r>>2n*m&M:0n))})}
+
+// ---- output ----
+function say(t,c){const s=document.createElement("span");s.textContent=t+"\n";if(c)s.className=c;$("out").append(s);return s}
+function fmt(v){return v.toString().replace(/\B(?=(\d{3})+$)/g,",")}
+function btn(t,f,off){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(!busy)f()};b.disabled=!!off;$("ctl").append(b);return b}
+function pick(o){cur=o;C=null;seen=[];hot=null;$("out").textContent="";$("ctl").textContent="";
+ [...$("tabs").children].forEach(b=>b.className=b.textContent==o.t?"on":"");
+ if(o.w)showCube(o);else({prod:showProd,knot:showKnot,tc:showTC,cert:showCert,lean:showLean})[o.i]()}
+function head(Q,lines){const M=magic(Q.n,Q.P);return"order "+Q.n+"   cells "+fmt(B(Q.n)**3n)+"   lines "+fmt(lines)+"\n"+M.map((v,i)=>"magic sum, power "+(i+1)+": "+fmt(v)).join("\n")}
+function showCube(o){C=mk(o);const n=C.n,N=3*o.m;
+ $("info").textContent=o.t.toUpperCase()+(o.hex?"":" (perfect: rows, columns, pillars, plane diagonals, space diagonals)")+"\n"+head(C,nl(n,o.hex))+"\nLean: ultra/Ultra/"+o.f+".lean\ntheorem "+o.th+(o.n?"\n"+o.n:"");
+ const rk=rank(o.w,N);say("WITNESS: "+N+" integers = a "+N+" x "+N+" matrix W over F2"+(o.c?", XOR constant "+o.c:""));say(o.w.join(" "));
+ say("rank of W = "+rk+" of "+N+(rk==N?"  -> every number 1.."+fmt(B(n)**3n)+" appears exactly once":"  FAIL"),rk==N?"g":"r");
+ const need=o.S||[1,2,3,4,5,6,7];for(let d=1;d<8;d++){const ok=strong(dirRows(o,d),o.P),nd=need.includes(d);
+  if(nd||!o.hex)say("direction "+NAME[d]+": strength "+o.P+(ok?" holds":nd?" FAILS":" does not hold (not needed, see note)"),ok?"g":nd?"r":"y")}
+ say("(strength "+o.P+" = no "+(o.P==3?"1, 2 or 3":"1, 2, 3 or 4")+" rows of the direction matrix add to zero; Lean proves this makes every line of that direction magic for powers 1.."+o.P+")");
+ btn("Add up a sample of lines",()=>check(C,0,o.hex));btn("Add up EVERY line",()=>check(C,1,o.hex),!C.F);
+ btn("Show numbers",()=>{let s="plane x = 0, corner 6 x 6 (rows y, columns z):\n";for(let y=0;y<6;y++){for(let z=0;z<6;z++)s+=String(C.cell(0,y,z)).padStart(9);s+="\n"}say(s)});
+ btn("Save cube as .txt",()=>txt(C,o,1),n>128||o.hex);btn("Spin on/off",()=>spin=!spin);
+ if(n>512)say("At this size a browser cannot add up all "+fmt(nl(n))+" lines; the sample button adds up random lines of every kind plus the 4 space diagonals. The certificate above is the full proof data, and Lean checks the rest.","y")}
+async function check(Q,full,hex){busy=1;const n=Q.n,T=nl(n,hex),M=magic(n,Q.P),K=full?T:Math.min(T,Math.max(8,Math.min(120,2**22/n|0)));let bad=0,t0=performance.now(),tick=t0;
+ const st=say("adding ...");seen=[];
+ for(let j=0;j<K;j++){const i=full?j:j<4&&!hex?T-1-j:Math.floor(Math.random()*T),l=ln(n,i,hex),s=sums(Q,l),ok=s.every((v,p)=>v==M[p]);
+  if(!ok)bad++;if(!full||j%Math.ceil(K/300)==0||!ok){seen.push([l,ok]);hot=l}
+  if(performance.now()-tick>60){st.textContent="adding ... line "+fmt(j+1)+" of "+fmt(K)+"\n";await new Promise(r=>setTimeout(r));tick=performance.now()}}
+ st.textContent=(full?"EVERY line":"sample")+": "+fmt(K)+" lines x powers 1.."+Q.P+" added up; wrong sums: "+bad+"   ("+((performance.now()-t0)/1e3).toFixed(1)+" s)\n";st.className=bad?"r":"g";
+ if(hot){const l=hot,s=sums(Q,l);say("last line: start ("+l.slice(0,3)+"), direction "+NAME[l[3]]+"\n sums: "+s.map(fmt).join(" | "))}busy=0;return bad}
+async function txt(Q,o,save){busy=1;const n=Q.n,P=[];for(let x=0;x<n;x++){let s="";for(let y=0;y<n;y++){const r=[];if(Q.F)for(let z=0;z<n;z++)r.push(1+(Q.F[0][x]^Q.F[1][y]^Q.F[2][z]^Q.c));else for(let z=0;z<n;z++)r.push(Q.cell(x,y,z));s+=r.join(" ")+"\n"}P.push(s);if(x%8==0)await new Promise(r=>setTimeout(r))}
+ const bl=new Blob(P,{type:"text/plain"});let h="";try{h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",await bl.arrayBuffer()))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){}
+ say(n*n+" lines of "+n+" integers; cell (x,y,z) is number z+1 on line "+n+"*x+y+1."+(h?"\nSHA-256 "+h:""));
+ if(save){const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="perfect_trimagic_cube_"+n+".txt";a.click()}busy=0}
+
+// ---- every 2^d: the product theorem ----
+function base(d){return mk(D.find(o=>o.m==d&&(d==11||d==12?o.P==4:o.P==3)))}
+function showProd(){$("info").textContent="EVERY 2^d  (d = 0 or d >= 6)\ntheorem UltraOrders.perfect_trimagic_pow_spectrum\ntheorem PerfectTrimagicCube128.prodCube_isPerfectTrimagicCube\nLean: ultra/Ultra/Orders.lean, Product.lean\nProduct of cubes A (order m) and B (order n): entry = m^3 * (B-entry - 1) + A-entry,\nat A-cell (x mod m, ...) and B-cell (x div m, ...). Orders 2^6 .. 2^13 are proved directly;\nany larger d is (d - 7) + 7: multiply by the order-128 cube.";
+ const inp=document.createElement("input");inp.type="number";inp.min=6;inp.max=20;inp.value=14;inp.style.width="5em";$("ctl").append("d = ",inp);
+ btn("Build 2^d and add up lines",()=>{let d=+inp.value|0;$("out").textContent="";if(d<6||d>20){say("Choose d from 6 to 20 here. (Lean proves every d >= 6; lines longer than 2^20 take too long in a browser.)","y");return}
+  let k=0,b=d;while(b>13)b-=7,k++;say("2^"+d+" = 2^"+b+(k?" x 128"+(k>1?"^"+k:""):"")+"   ("+(k?"product theorem, "+k+" time"+(k>1?"s":""):"proved directly")+")");
+  let Q=base(b);Q.P=3;delete Q.F;const P7=mk(D[1]);for(;k--;)Q=prod(Q,P7);C=Q;say(head(Q,nl(Q.n)));check(Q,0)})}
+
+// ---- 4D trimagic hypertrefoil over GF(13): A[u][j] = (u+1)^j, 12 x 12 ----
+function showKnot(){const p=13,A=[...Array(12)].map((_,u)=>{const r=[1];for(let j=1;j<12;j++)r.push(r[j-1]*(u+1)%p);return r});
+ const dirs=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[2,3,1,1],[2,10,1,1]],nm=["axis 1","axis 2","axis 3","axis 4","trefoil (2,3,1,1)","mirror trefoil (2,10,1,1)"];
+ $("info").textContent="4D TRIMAGIC HYPERTREFOIL over GF(13), side 13^3 = 2,197, cells 13^12\ntheorem HypertrefoilF13.hypertrefoil_f13_master_theorem   (HypertrefoilF13.lean; not yet part of the master theorem)\nLines: the 4 axes, the (2,3,1,1) torus-knot fibre and its mirror.\nW is the 12 x 12 matrix A[u][j] = (u+1)^j mod 13. Lean certifies the matrix; the sums below are computed here.";
+ const inv=a=>{let r=1;for(let i=0;i<11;i++)r=r*a%p;return r};let M=A.map(r=>[...r]),rk=0;
+ for(let c=0;c<12;c++){const i=M.findIndex((r,j)=>j>=rk&&r[c]);if(i<0)continue;[M[rk],M[i]]=[M[i],M[rk]];const q=inv(M[rk][c]);M.forEach((r,j)=>{if(j!=rk&&r[c]){const f=r[c]*q%p;for(let k=0;k<12;k++)r[k]=((r[k]-f*M[rk][k])%p+p)%p}});rk++}
+ say("rank of W mod 13 = "+rk+" of 12",rk==12?"g":"r");
+ const H=dirs.map(v=>A.map(r=>[0,1,2].map(k=>v.reduce((s,vi,i)=>s+vi*r[3*i+k],0)%p)));
+ H.forEach((h,q)=>{let ok=1;for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)for(let c=b+1;c<12;c++){const x=h[a],y=h[b],z=h[c],d=x[0]*(y[1]*z[2]-y[2]*z[1])-x[1]*(y[0]*z[2]-y[2]*z[0])+x[2]*(y[0]*z[1]-y[1]*z[0]);if(d%p==0)ok=0}
+  say(nm[q]+": every 3 rows of the direction matrix independent (strength 3) "+(ok?"holds":"FAILS"),ok?"g":"r")});
+ btn("Add up sample lines",async()=>{busy=1;const N=13n**12n,a=N*(N+1n),T=[a/2n,a*(2n*N+1n)/6n,a*a/4n].map(v=>v/13n**9n);let bad=0,cnt=0;
+  for(let q=0;q<6;q++)for(let rep=0;rep<3;rep++){const s0=[...Array(12)].map(()=>Math.random()*p|0),s=[0n,0n,0n];
+   for(let t=0;t<2197;t++){const tt=[t%13,(t/13|0)%13,t/169|0];let v=1n;for(let u=11;u>=0;u--){let o=0;for(let j=0;j<12;j++)o+=A[u][j]*(s0[j]+dirs[q][j/3|0]*tt[j%3]);v=v*13n+B(o%p)}v-=13n**12n-1n;let w=v;for(let k=0;k<3;k++){s[k]+=w;w*=v}}
+   cnt++;if(!s.every((v,k)=>v==T[k]))bad++;await new Promise(r=>setTimeout(r))}
+  say(cnt+" random lines (3 per direction) x powers 1..3 added up; wrong sums: "+bad+"\nmagic sums: "+T.map(fmt).join(" | "),bad?"r":"g");busy=0});btn("Spin on/off",()=>spin=!spin)}
+// ---- perfect tetramagic nonary hypertime-crystal: GF(81) Vandermonde lifted to a 40 x 40 matrix over GF(9) ----
+function showTC(){cur.shape="tess";
+ const A9=(x,y)=>(x%3+y%3)%3+3*(((x/3|0)+(y/3|0))%3),M9=(x,y)=>{const a=x%3,b=x/3|0,c=y%3,d=y/3|0;return((a*c-b*d)%3+3)%3+3*((a*d+b*c)%3)};
+ const AD=[...Array(9)].map((_,x)=>[...Array(9)].map((_,y)=>A9(x,y))),MU=[...Array(9)].map((_,x)=>[...Array(9)].map((_,y)=>M9(x,y)));
+ const NG=AD.map(r=>r.indexOf(0)),IV=MU.map(r=>r.indexOf(1));
+ const m81=(x,y)=>{const a=x%9,b=x/9|0,c=y%9,d=y/9|0;return AD[MU[a][c]][MU[4][MU[b][d]]]+9*AD[MU[a][d]][MU[b][c]]},pw=(x,k)=>{let r=1;while(k--)r=m81(r,x);return r};
+ const w=pw(12,4),pts=[...Array(20)].map((_,u)=>pw(w,u)),M=[...Array(40)].map(()=>Array(40).fill(0));
+ for(let u=0;u<20;u++)for(let k=0;k<20;k++){const a=m81(pw(9,k/4|0),pw(pts[u],k));[a,m81(9,a)].forEach((v,j)=>{M[2*u+j][2*k]=v%9;M[2*u+j][2*k+1]=v/9|0})}
+ const rank=R=>{R=R.map(r=>[...r]);let k=0;for(let c=0;c<R[0].length&&k<R.length;c++){let p=-1;for(let i=k;i<R.length;i++)if(R[i][c]){p=i;break}if(p<0)continue;[R[k],R[p]]=[R[p],R[k]];const iv=IV[R[k][c]];R[k]=R[k].map(x=>MU[iv][x]);
+   for(let i=0;i<R.length;i++)if(i!=k&&R[i][c]){const f=NG[R[i][c]];R[i]=R[i].map((x,j)=>AD[x][MU[f][R[k][j]]])}k++}return k};
+ $("info").textContent="PERFECT TETRAMAGIC NONARY HYPERTIME-CRYSTAL\n5 dimensions (4 of space, 1 of time), side 9^8 = 43,046,721, cells 9^40.\ntheorem HypertimeCrystalF9.hypertime_crystal_f9_master_theorem   (HypertimeCrystalF9.lean, no Mathlib)\nGF(9) = {a + b z}, z^2 = -1.  GF(81) = {x + y t}, t^2 = 1 + z.  w = (z + t)^4.  Points p_u = w^u, u = 0..19.\nA[u][4i+c] = t^i * p_u^(4i+c); each entry, and t times it, written as two GF(9) digits: a 40 x 40 matrix M.\nnumber(cell) = 1 + sum 9^r * (M x)_r, x = the 40 base-9 digits of the 5 coordinates.\nLean proves M invertible, strength 4 in 34 directions, and that every line of them has the four magic sums of powers 1..4.\nLines are digit-wise lines over GF(9). The drawing is one instant: a 4D slice.\nA second crystal (side 9^20, HypertimeCrystalAll.lean) is tetramagic in EVERY direction: second button.";
+ say("the 40 key numbers (row r of M as an integer, sum of M[r][c] * 9^c), rebuilt here from the formula:");say(M.map(r=>r.reduce((s,v,c)=>s+B(v)*9n**B(c),0n)).join(" "));
+ const rk=rank(M);say("rank of M over GF(9) = "+rk+" of 40"+(rk==40?"  -> every number 1..9^40 appears exactly once":"  FAIL"),rk==40?"g":"r");
+ const dirs=[];for(let m=1;m<32;m++)dirs.push([0,1,2,3,4].map(i=>m>>i&1));dirs.push([2,0,1,1,1],[2,3,1,1,1],[2,6,1,1,1]);
+ btn("Check strength 4 in the 34 directions",async()=>{busy=1;const st=say("checking ...");let bad=0,t0=performance.now();
+  for(let q=0;q<dirs.length;q++){const v=dirs[q],H=M.map(r=>[...Array(8)].map((_,j)=>{let s=0;for(let i=0;i<5;i++)s=AD[s][MU[v[i]][r[8*i+j]]];return s}));let ok=1;
+   for(let a=0;a<40&&ok;a++)for(let b=a+1;b<40&&ok;b++)for(let c=b+1;c<40&&ok;c++)for(let d=c+1;d<40;d++)if(rank([H[a],H[b],H[c],H[d]])<4){ok=0;break}
+   if(!ok)bad++;st.textContent="direction "+(q+1)+" of 34 ...\n";await new Promise(r=>setTimeout(r))}
+  st.textContent="34 directions (all 31 zero-one directions and 3 knot readings): every 4 of the 40 rows independent, 91,390 sets each; failures: "+bad+"   ("+((performance.now()-t0)/1e3).toFixed(1)+" s)\n";st.className=bad?"r":"g";busy=0});
+ btn("Every-direction crystal (side 9^20): rebuild and check",async()=>{busy=1;$("out").textContent="";const st=say("building ...");await new Promise(r=>setTimeout(r));
+  // GF(243) = F3[y], y^5 = y + 2 (code sum c_i 3^i).  K = GF(243)[z], z^2 = -1 (code re + 243 im).  g = y^2 + z.  p_u = g^(u+1).  A[u][k] = p_u^k.
+  const dc=c=>[0,1,2,3,4].map(i=>(c/3**i|0)%3),en=v=>v.reduce((s,x,i)=>s+x*3**i,0),T=new Map;
+  const m3=(a,b)=>{const k=a*243+b;if(T.has(k))return T.get(k);const A=dc(a),Bv=dc(b),q=Array(9).fill(0);for(let i=0;i<5;i++)for(let j=0;j<5;j++)q[i+j]=(q[i+j]+A[i]*Bv[j])%3;
+   for(let d=8;d>4;d--){const c=q[d];q[d]=0;q[d-4]=(q[d-4]+c)%3;q[d-5]=(q[d-5]+2*c)%3}const r=en(q.slice(0,5));T.set(k,r);return r};
+  const a3=(a,b)=>en(dc(a).map((x,i)=>(x+dc(b)[i])%3)),n3=a=>en(dc(a).map(x=>(3-x)%3));
+  const mK=(x,y)=>{const a=x%243,b=x/243|0,c=y%243,d=y/243|0;return a3(m3(a,c),n3(m3(b,d)))+243*a3(m3(a,d),m3(b,c))},aK=(x,y)=>a3(x%243,y%243)+243*a3(x/243|0,y/243|0);
+  const pK=(x,k)=>{let r=1;while(k--)r=mK(r,x);return r},co=x=>{const r=dc(x%243),m=dc(x/243|0);return r.map((v,j)=>v+3*m[j])};
+  const P=[...Array(20)].map((_,u)=>pK(252,u+1)),MM=[...Array(100)].map(()=>Array(100).fill(0));
+  for(let u=0;u<20;u++)for(let k=0;k<20;k++){const e=pK(P[u],k);for(let a=0;a<5;a++)co(mK(3**a,e)).forEach((v,b2)=>MM[5*u+a][5*k+b2]=v)}
+  say("the 20 points (codes): "+P.join(" "));say("the first 3 of the 100 key numbers (row r of M as an integer):\n"+MM.slice(0,3).map(r=>r.reduce((s,v,c)=>s+B(v)*9n**B(c),0n)).join("\n"));
+  const rk=rank(MM);say("rank of M over GF(9) = "+rk+" of 100"+(rk==100?"  -> every number 1..9^100 appears exactly once":"  FAIL"),rk==100?"g":"r");await new Promise(r=>setTimeout(r));
+  const Q=P.map(p=>{const q=pK(p,4);return[0,1,2,3,4].map(i=>pK(q,i))}),ind=Q.every(q=>rank(q.map(co))==5);
+  say("at each of the 20 points, 1, q, q^2, q^3, q^4 (q = p^4) are independent over GF(9): "+(ind?"yes":"NO"),ind?"g":"r");
+  let bad=0,nd=0;const v=[0,0,0,0,0];for(let c=1;c<59049;c++){for(let i=0,t=c;i<5;i++,t=t/9|0)v[i]=t%9;if(v.find(x=>x)!=1)continue;nd++;
+   for(const q of Q){let z=0;for(let i=0;i<5;i++)if(v[i])z=aK(z,mK(v[i]%3+243*(v[i]/3|0),q[i]));if(!z)bad++}
+   if(nd%500==0){st.textContent="direction "+nd+" of 7381 ...\n";await new Promise(r=>setTimeout(r))}}
+  st.textContent="every direction of GF(9)^5: "+nd+" directions x 20 points, S_v(p) = 0 found "+bad+" times\n";st.className=bad?"r":"g";
+  say("So every direction has strength 4. Lean (hypertime_crystal_all_master_theorem) proves from this that every line of every direction,\nand every ordinary unbroken diagonal, has the four magic sums. Broken (wrap-around) integer-step diagonals do not; they are not claimed.");busy=0});
+ btn("Spin on/off",()=>spin=!spin)}
+function showCert(){$("info").textContent="OTHER SHAPES in the master theorem (UnifiedMultimagic.unified_multimagic_master_theorem, ultra/Ultra/Unified.lean)";
+ say("These are certified in Lean as matrices with the needed independence and dual distance. This page lists them; it does not recompute them.\n\n"+
+ "- Pentamagic 3D cube, side 2^20: 60 x 60 matrix over F2 built over GF(16); all 7 directions, dual distance 6.\n"+
+ "- Tetramagic 4D tesseract, side 2^20: 80 x 80 matrix over F2 built over GF(32); all 15 directions, dual distance 5.\n"+
+ "- Trimagic Sierpinski gasket S_8: 8 x 8 matrix over F3 built over GF(9); and the proof that odd-radix gaskets with edge 2^k cannot work.\n"+
+ "- Trimagic Sierpinski tetrahedron T_12: 24 x 24 matrix over F2 built over GF(16); 3 edge families, dual distance 4.\n"+
+ "- Harmonic design on the sphere S^11: 6 x 6 Cauchy matrix over GF(13), 13^6 points.\n\n"+
+ "The theorem states the certificates (row independence, dual distances, the obstruction, the character sum). It does not by itself state that the full objects are built.\nUse the buttons to see each shape.");
+ ["tess","gasket","sphere"].forEach(s=>btn(s=="tess"?"Tesseract":s=="gasket"?"Sierpinski":"Sphere",()=>cur.shape=s));cur.shape="tess"}
+function showLean(){$("info").textContent="VERIFY EVERYTHING WITH LEAN 4 ON YOUR OWN MACHINE";
+ say("1. git clone "+REPO+"\n2. cd perfect-multimagic-cubes-lean\n3. lake exe cache get        (fetches the pinned Mathlib build)\n4. bash ultra/build.sh       (compiles every module; prints the axioms each theorem depends on)\n\n"+
+ "Expect, for every theorem: depends on axioms: [propext, Classical.choice, Quot.sound]\n(the hexagonal prism line shows only propext, Classical.choice) and then: == all modules built\n\n"+
+ "What to read: ultra/Ultra/Defs.lean is the whole definition of a perfect trimagic cube (65 lines).\nultra/UltraFunnyUnifiedMultiMagic.lean is the one statement that contains every result.\nSearch the sources for sorry, admit, native_decide: there are none.\n\n"+
+ "Without Lean: every tab here rebuilds a cube from the integers shown, which are the same integers as in the Lean files, and adds up its lines with exact integer arithmetic. 'Save cube as .txt' writes orders 64 and 128 as plain numbers for any program to check.\n\n"+
+ "This page proves nothing by itself for the big orders: it shows the data and re-does the finite checks. The general statements (the engine, the product theorem, every 2^d) are proved in Lean.")}
+
+// ---- drawing: white wireframe on black ----
+const cv=$("cv"),g=cv.getContext("2d");
+function pr(p){const c=Math.cos(ang),s=Math.sin(ang);let x=p[0],y=p[1],z=p[2];
+ if(p.length>3){const w=p[3],c2=Math.cos(ang*.7),s2=Math.sin(ang*.7),X=x*c2-w*s2,W=x*s2+w*c2,k=1.3/(2.6-W);x=X*k;y*=k;z*=k}
+ const X=x*c-z*s,Z=x*s+z*c,Y=y*.92-Z*.38,k=118/(1+(y*.38+Z*.92)*.15);return[210+X*k,210-Y*k]}
+function seg(a,b,col,lw){g.strokeStyle=col;g.lineWidth=lw||1;g.beginPath();g.moveTo(...pr(a));g.lineTo(...pr(b));g.stroke()}
+function box(dim){const V=[...Array(1<<dim)].map((_,i)=>[...Array(dim)].map((_,k)=>i>>k&1?1:-1));V.forEach((a,i)=>{for(let k=0;k<dim;k++)if(!(i>>k&1))seg(a,V[i|1<<k],"#fff")})}
+function poly(f,N,col){let a=f(0);for(let i=1;i<=N;i++){const b=f(i/N*2*Math.PI);seg(a,b,col,1.5);a=b}}
+function tet(a,b,c,d,k){if(!k){[[a,b],[a,c],[a,d],[b,c],[b,d],[c,d]].forEach(e=>seg(e[0],e[1],"#fff"));return}const m=(p,q)=>p.map((v,i)=>(v+q[i])/2);
+ tet(a,m(a,b),m(a,c),m(a,d),k-1);tet(m(a,b),b,m(b,c),m(b,d),k-1);tet(m(a,c),m(b,c),c,m(c,d),k-1);tet(m(a,d),m(b,d),m(c,d),d,k-1)}
+function draw(){g.fillStyle="#000";g.fillRect(0,0,420,420);if(spin)ang+=.006;const s=cur.hex?"hex":cur.i=="knot"?"knot":cur.shape||"cube";
+ if(s=="cube"){box(3);if(C){const e=C.n-1,P=(l,t)=>[0,1,2].map(k=>((l[k]^(l[3]>>k&1?t:0))/e)*2-1);
+   seen.forEach(q=>seg(P(q[0],0),P(q[0],e),q[1]?"rgba(70,255,140,.45)":"#f55"));if(hot)seg(P(hot,0),P(hot,e),"#fd4",3)}}
+ else if(s=="hex"){const h=k=>[Math.cos(k*Math.PI/3),0,Math.sin(k*Math.PI/3)];for(let k=0;k<6;k++){const a=h(k),b=h(k+1);[-.8,.8].forEach(y=>seg([a[0],y,a[2]],[b[0],y,b[2]],"#fff"));seg([a[0],-.8,a[2]],[a[0],.8,a[2]],"#fff")}
+   seg([0,-.8,0],[0,.8,0],"#fd4",2);[0,1,2].forEach(k=>seg([0,0,0],h(k),["#4f8","#6cf","#f8c"][k],2))}
+ else if(s=="knot"||s=="tess"){box(4);if(s=="knot")[1,-1].forEach(q=>poly(u=>{const R=.62+.28*Math.cos(3*u);return[R*Math.cos(2*u),.28*q*Math.sin(3*u),R*Math.sin(2*u)]},160,q>0?"#fd4":"#6cf"))}
+ else if(s=="gasket")tet([1,-.8,-.6],[-1,-.8,-.6],[0,-.8,1.1],[0,.9,0],3);
+ else{for(let k=1;k<6;k++){const y=Math.cos(k*Math.PI/6),r=Math.sin(k*Math.PI/6);poly(u=>[r*Math.cos(u),y,r*Math.sin(u)],48,"#fff")}for(let k=0;k<6;k++)poly(u=>[Math.sin(u)*Math.cos(k*Math.PI/6),Math.cos(u),Math.sin(u)*Math.sin(k*Math.PI/6)],48,"#888")}
+ requestAnimationFrame(draw)}
+
+D.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.onclick=()=>{if(!busy)pick(o)};$("tabs").append(b)});
+// optional start: #t64 or #t64/full, #t64/sample, #t64/txt, #prod/14, #knot/sample
+const h=location.hash.slice(1).split("/"),o0=D.find(o=>o.i==h[0])||D[0];pick(o0);draw();
+if(h[1]){const b=[...$("ctl").querySelectorAll("button")];if(o0.w)({full:()=>check(C,1,o0.hex),sample:()=>check(C,0,o0.hex),txt:()=>txt(C,o0,0)})[h[1]]();
+ else if(o0.i=="prod"){$("ctl").querySelector("input").value=h[1];b[0].click()}else if(o0.i=="knot"||o0.i=="tc")b[h[1]=="all"?1:0].click()}
+</script>
+
+<script>(()=>{const $=id=>document.getElementById(id),p=$('paper'),a=$('wpaudio'),sel=$('wpchapter'),v=$('wpvoice'),c=$('wpvis'),g=c.getContext('2d');let run=true,idx=0,frame=0,playing=false;const sections=[...p.querySelectorAll('section')];sections.forEach((s,i)=>{let o=document.createElement('option');o.value=i;o.textContent=s.querySelector('h1,h2')?.textContent||'Title';sel.append(o)});function choose(i,scroll=true){idx=Math.max(0,Math.min(sections.length-1,i));sel.value=idx;sections.forEach((s,j)=>s.classList.toggle('active',j===idx));if(scroll)sections[idx].scrollIntoView({block:'start'});paint()}function play(){a.src='assets/audio/contrary/'+v.value+'_'+String(idx).padStart(2,'0')+'.mp3';$('wpstatus').textContent='Loading Piper '+v.value+' high…';playing=true;a.play().catch(()=>{$('wpstatus').textContent='Audio unavailable. Run the included Piper builder and keep assets beside this HTML.';playing=false})}a.onplaying=()=>$('wpstatus').textContent='Piper '+v.value+' high · chapter '+(idx+1);a.onerror=()=>{$('wpstatus').textContent='Audio error '+(a.error?.code||0)+' | '+(a.error?.message||'Check MP3 path')+' | '+a.src;playing=false;console.error(a.error,a.src)};a.onended=()=>{if(playing&&idx+1<sections.length){choose(idx+1);play()}else playing=false};sel.onchange=()=>{a.pause();playing=false;choose(+sel.value)};v.onchange=()=>{a.pause();playing=false};$('wpplay').onclick=()=>{if(!a.paused){a.pause();playing=false}else play()};$('wpnext').onclick=()=>{a.pause();playing=false;choose(idx+1)};$('wpanim').onclick=()=>{run=!run;paint()};$('wpopen').onclick=()=>{p.hidden=false;$('w').hidden=true;$('w').style.display='none';$('tabs').hidden=true;$('wpopen').hidden=true;choose(0,false);p.scrollIntoView();};$('wpback').onclick=()=>{p.hidden=true;$('w').hidden=false;$('w').style.display='';$('tabs').hidden=false;$('wpopen').hidden=false;a.pause();playing=false};function text(t,x,y,color='#fff'){g.fillStyle=color;g.fillText(t,x,y)}function bars(labels,values,log=false){let max=Math.max(...values.map(x=>log?Math.log10(x+1):x));labels.forEach((l,i)=>{let y=40+i*31,w=(log?Math.log10(values[i]+1):values[i])/max*290; text(l,8,y+13);g.fillStyle='#4f8';g.fillRect(170,y,w*(run?Math.min(1,frame%180/40):1),17);text(values[i].toLocaleString(),470,y+13)})}const roots=[25,269,207,243,239,73,135,297,271,275,89,109,209,127,313,95];function grid(power){let line=Math.floor(frame/45)%10;roots.forEach((x,i)=>{let r=i>>2,j=i%4,hit=line<4?r===line:line<8?j===line-4:line===8?r===j:r+j===3;g.strokeStyle=hit?'#fd4':'#555';g.strokeRect(12+j*116,35+r*43,116,43);text((x**power).toLocaleString(),19+j*116,60+r*43,hit?'#fd4':'#fff')});let cells=roots.filter((_,i)=>line<4?(i>>2)===line:line<8?i%4===line-4:line===8?(i>>2)===i%4:(i>>2)+i%4===3);text('Power '+power+' · line '+(line+1)+' · sum '+cells.reduce((s,x)=>s+x**power,0).toLocaleString(),12,232,'#6cf')}function paint(){g.fillStyle='#000';g.fillRect(0,0,620,260);g.font='14px monospace';let t=sections[idx].querySelector('h1,h2')?.textContent||'';text(t.slice(0,75),8,20,'#6cf');if(/^8\./.test(t))bars(['Quadruples','Sum groups','Eligible groups','Core lines','Row-pair events','Witnesses'],[614597725,89251921,29110511,1849,36,0],true);else if(/^12\./.test(t)||/^13\./.test(t)||/^14\./.test(t))bars(['mod 7','mod 9','mod 13','mod 19','mod 27'],[620,620,3248,60780,233976],true);else if(/^9\./.test(t)||/^4\./.test(t))grid(1+Math.floor(frame/450)%3);else if(/^10\./.test(t))bars(['f = 1','f = 2','f = 3','f = 4','f = 8','f = 12'],[264,574,414,504,506,246]);else if(/^7\./.test(t))bars(['V31 N=125','V32 N=192'],[81.6794,12.5775]);else if(/^11\./.test(t))bars(['Projective points','Positive entry sets'],[509600,1],true);else{let labels=['Anomaly','Reformulation','Exact experiment','Formal proof','Correction'];labels.forEach((l,i)=>{let x=310+180*Math.cos(i*2*Math.PI/5-1.57),y=135+80*Math.sin(i*2*Math.PI/5-1.57);g.strokeStyle=i===Math.floor(frame/45)%5?'#fd4':'#555';g.strokeRect(x-72,y-15,144,30);text(l,x-65,y+5)});text('GOOD WINS',270,139,'#4f8')}}function tick(){if(!p.hidden&&run&&!document.hidden){frame++;paint()}requestAnimationFrame(tick)}tick();choose(0,false)})();</script>
+
+<!-- CONTRARY_PRESENTATION_V4 -->
+<style>
+#wpbar button{margin:2px}
+#wpall{background:#4f8;color:#000;border-color:#4f8;font-weight:bold}
+#wpstop{border-color:#f55;color:#f55}
+#wpstage{background:#000;border-bottom:1px solid #444;padding:4px 0}
+#wpstage canvas{width:100%;max-width:760px;height:auto;display:block}
+#wpstage small{display:block;margin:3px 0}
+#wpstage progress{width:100%;height:5px;accent-color:#4f8}
+#wpstage.full{position:sticky;top:0;z-index:3}
+#wpbar{position:relative}
+#wpstage.full #wpbar{position:relative}
+#wpbar audio{width:260px}
+#wpstage canvas{border:0}
+#wpbody section.active{border-left:2px solid #4f8;padding-left:8px}
+#wpstage.full canvas{max-height:35vh;object-fit:contain}
+@media(max-width:600px){
+ #wpbar audio{width:100%}
+ #wpstage.full canvas{max-height:27vh}
+}
+</style>
+<script>
+(()=>{
+"use strict";
+
+const $=id=>document.getElementById(id);
+const paper=$("paper");
+const bar=$("wpbar");
+const a=$("wpaudio");
+const chapter=$("wpchapter");
+const voice=$("wpvoice");
+const status=$("wpstatus");
+const playButton=$("wpplay");
+
+const sections=[...$("wpbody").querySelectorAll("section")];
+
+const GREEN="#4f8", BLUE="#6cf", GOLD="#fd4",
+      RED="#f55", WHITE="#fff", GRAY="#777";
+
+let continuous=false;
+let animation=true;
+let generation=0;
+let selected=0;
+let phase=0;
+let lastTime=0;
+
+// Compact presentation controls.
+
+function button(id,label,fn){
+    const b=document.createElement("button");
+    b.id=id;
+    b.textContent=label;
+    b.onclick=fn;
+    return b;
+}
+
+const all=button("wpall","PLAY ALL",()=>{
+    continuous=true;
+    stage.classList.add("full");
+    selectChapter(0,true);
+    start(true);
+});
+
+const stop=button("wpstop","STOP",()=>{
+    generation++;
+    continuous=false;
+    a.pause();
+    if(a.readyState) a.currentTime=0;
+    stage.classList.remove("full");
+    message("Narration stopped.");
+});
+
+const prev=button("wpprev","Previous",()=>{
+    navigate(selected-1);
+});
+
+const focus=button("wpfocus","Presentation",()=>{
+    stage.classList.toggle("full");
+});
+
+const direct=button("wpdirect","Test audio",()=>{
+    window.open(source(),"_blank");
+});
+
+const speed=document.createElement("select");
+
+speed.setAttribute("aria-label","Narration speed");
+
+[0.75,1,1.15,1.25,1.5,1.75,2].forEach(x=>{
+    const o=document.createElement("option");
+    o.value=x;
+    o.textContent=x+"×";
+    speed.append(o);
+});
+
+speed.value=1;
+
+speed.onchange=()=>{
+    a.playbackRate=Number(speed.value);
+};
+
+playButton.before(all);
+playButton.after(stop,prev,focus,direct,speed);
+
+// New compact animated infographic stage.
+// The original canvas is retained but hidden.
+
+$("wpvis").hidden=true;
+$("wpvis").style.display="none";
+
+const stage=document.createElement("div");
+stage.id="wpstage";
+
+paper.insertBefore(stage,bar);
+stage.append(bar);
+
+const canvas=document.createElement("canvas");
+
+canvas.width=760;
+canvas.height=340;
+canvas.setAttribute(
+    "aria-label",
+    "Animated mathematical research infographic"
+);
+
+stage.append(canvas);
+
+const caption=document.createElement("small");
+stage.append(caption);
+
+const progress=document.createElement("progress");
+progress.max=sections.length;
+progress.value=0;
+stage.append(progress);
+
+const ctx=canvas.getContext("2d");
+
+function message(t){
+    status.textContent=t;
+    console.log("[CONTRARY]",t);
+}
+
+function source(){
+    return new URL(
+        "assets/audio/contrary/"+
+        voice.value+"_"+
+        String(selected).padStart(2,"0")+
+        ".mp3",
+        document.baseURI
+    ).href;
+}
+
+function title(){
+    return sections[selected]
+        .querySelector("h1,h2")?.textContent||"Introduction";
+}
+
+function selectChapter(i,scroll){
+    selected=Math.max(
+        0,Math.min(sections.length-1,i)
+    );
+
+    chapter.value=selected;
+
+    sections.forEach((s,j)=>{
+        s.classList.toggle("active",j===selected);
+    });
+
+    phase=0;
+
+    caption.textContent=
+        "Chapter "+(selected+1)+"/"+
+        sections.length+" · "+title();
+
+    progress.value=selected;
+
+    if(scroll){
+        const y=sections[selected]
+            .getBoundingClientRect().top+
+            window.scrollY-
+            stage.getBoundingClientRect().height-12;
+
+        window.scrollTo({
+            top:Math.max(0,y),
+            behavior:"instant"
+        });
+    }
+
+    paint();
+}
+
+function load(){
+    generation++;
+    a.pause();
+    a.src=source();
+    a.preload="metadata";
+    a.muted=false;
+    a.volume=1;
+    a.playbackRate=Number(speed.value);
+    a.load();
+    message("Loading "+voice.value+
+            " high · chapter "+(selected+1));
+}
+
+async function start(restart=false){
+
+    if(restart||a.src!==source()){
+        load();
+    }
+
+    const ticket=generation;
+
+    try{
+        await a.play();
+
+        if(ticket!==generation)return;
+
+        message(
+            (continuous?"PLAY ALL":"Chapter playback")+
+            " · "+voice.value+" high · "+
+            (selected+1)+"/"+sections.length
+        );
+
+    }catch(e){
+
+        if(ticket!==generation)return;
+
+        continuous=false;
+
+        message("Playback error: "+e.name+
+                " — "+e.message);
+    }
+}
+
+function navigate(i){
+    continuous=false;
+    selectChapter(i,true);
+    load();
+}
+
+playButton.onclick=()=>{
+    if(!a.paused){
+        a.pause();
+    }else{
+        start(false);
+    }
+};
+
+chapter.onchange=()=>{
+    navigate(Number(chapter.value));
+};
+
+voice.onchange=()=>{
+    const wasPlaying=!a.paused;
+    load();
+    if(wasPlaying)start(false);
+};
+
+$("wpnext").onclick=()=>{
+    navigate(selected+1);
+};
+
+$("wpanim").onclick=()=>{
+    animation=!animation;
+    paint();
+};
+
+a.onplaying=()=>{
+    playButton.textContent="PAUSE";
+};
+
+a.onpause=()=>{
+    playButton.textContent="RESUME";
+};
+
+a.onloadedmetadata=()=>{
+    if(a.paused){
+        message("Audio ready · "+
+                voice.value+" high · "+
+                a.duration.toFixed(1)+" seconds");
+    }
+};
+
+a.onerror=()=>{
+    continuous=false;
+    message(
+        "Media error "+(a.error?.code||0)+
+        " · "+(a.error?.message||"Unknown")+
+        " · "+a.src
+    );
+};
+
+a.onended=()=>{
+    if(continuous&&selected+1<sections.length){
+
+        selectChapter(selected+1,true);
+        start(true);
+
+    }else{
+
+        continuous=false;
+        playButton.textContent="Play chapter";
+        progress.value=selected+1;
+        message(
+            selected===sections.length-1?
+            "Complete narration finished.":
+            "Chapter finished."
+        );
+    }
+};
+
+a.ontimeupdate=()=>{
+    const f=a.duration?
+        a.currentTime/a.duration:0;
+
+    progress.value=selected+f;
+};
+
+const oldOpen=$("wpopen").onclick;
+
+$("wpopen").onclick=e=>{
+    if(oldOpen)oldOpen.call($("wpopen"),e);
+
+    continuous=false;
+    selectChapter(0,false);
+    load();
+};
+
+const oldBack=$("wpback").onclick;
+
+$("wpback").onclick=e=>{
+    continuous=false;
+    generation++;
+    a.pause();
+    stage.classList.remove("full");
+
+    if(oldBack)oldBack.call($("wpback"),e);
+};
+
+// =============================================
+// PROCEDURAL INFOGRAPHICS
+// =============================================
+
+function text(t,x,y,color=WHITE,size=13){
+    ctx.font=size+"px monospace";
+    ctx.fillStyle=color;
+    ctx.fillText(String(t),x,y);
+}
+
+function line(x,y,X,Y,color=GRAY,width=1){
+    ctx.strokeStyle=color;
+    ctx.lineWidth=width;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(X,Y);
+    ctx.stroke();
+}
+
+function rect(x,y,w,h,color=GRAY,fill=false){
+    ctx.lineWidth=1;
+    ctx.strokeStyle=color;
+    ctx.fillStyle=color;
+    if(fill)ctx.fillRect(x,y,w,h);
+    else ctx.strokeRect(x,y,w,h);
+}
+
+function dot(x,y,r,color){
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fill();
+}
+
+function arrow(x,y,X,Y,color=GRAY){
+    line(x,y,X,Y,color,1.5);
+    const t=Math.atan2(Y-y,X-x);
+    line(X,Y,X-9*Math.cos(t-.5),
+         Y-9*Math.sin(t-.5),color);
+    line(X,Y,X-9*Math.cos(t+.5),
+         Y-9*Math.sin(t+.5),color);
+}
+
+function fmt(x){
+    return Number(x).toLocaleString("en-US");
+}
+
+function subtitle(t){
+    text(t,15,48,GOLD,13);
+}
+
+function footer(t){
+    text(t,15,326,BLUE,12);
+}
+
+function step(n){
+    return Math.floor(phase/3)%n;
+}
+
+function reveal(){
+    return Math.min(1,(phase%3)/.65);
+}
+
+// 1. Research cycle.
+
+function cycle(){
+
+    subtitle("CONTRARY RIGOR · certificate-first discovery");
+
+    const labels=[
+        "Anomaly",
+        "Reformulation",
+        "Exact experiment",
+        "Formal proof",
+        "Correction"
+    ];
+
+    const pts=labels.map((_,i)=>{
+        const t=i*2*Math.PI/5-Math.PI/2;
+        return [
+            380+235*Math.cos(t),
+            177+100*Math.sin(t)
+        ];
+    });
+
+    const active=step(5);
+
+    pts.forEach((p,i)=>{
+        const q=pts[(i+1)%5];
+        arrow(p[0],p[1],q[0],q[1],
+              i===active?GOLD:GRAY);
+    });
+
+    pts.forEach((p,i)=>{
+        rect(p[0]-79,p[1]-17,158,34,
+             i===active?GREEN:GRAY);
+        ctx.fillStyle="#000";
+        ctx.fillRect(p[0]-77,p[1]-15,154,30);
+        text(labels[i],p[0]-labels[i].length*3.8,
+             p[1]+5,i===active?GREEN:WHITE);
+    });
+
+    text("GOOD WINS",327,180,GREEN,17);
+
+    footer("Failure is evidence for the next iteration.");
+}
+
+// 2. Rotating finite-field cube.
+
+function cube(){
+
+    subtitle("Compact witness matrix → reconstructed cube");
+
+    const angle=phase*.38;
+    const ca=Math.cos(angle);
+    const sa=Math.sin(angle);
+
+    function project(x,y,z){
+        const X=x*ca-z*sa;
+        const Z=x*sa+z*ca;
+
+        return [
+            245+X*86,
+            175-y*80+Z*29
+        ];
+    }
+
+    for(let i=0;i<8;i++){
+
+        const v=[0,1,2].map(
+            k=>i>>k&1?1:-1
+        );
+
+        for(let k=0;k<3;k++){
+
+            if(i>>k&1)continue;
+
+            const w=v.slice();
+            w[k]=1;
+
+            const p=project(...v);
+            const q=project(...w);
+
+            line(...p,...q,WHITE);
+        }
+    }
+
+    for(let j=0;j<5;j++){
+
+        const y=-1+j/2;
+
+        for(let k=0;k<5;k++){
+
+            const z=-1+k/2;
+
+            const p=project(-1,y,z);
+            const q=project(1,y,z);
+
+            line(...p,...q,
+                j===step(5)?GREEN:"#244436");
+        }
+    }
+
+    text("W · v over F₂",460,104,BLUE,18);
+    text("Rank = full",460,139,GREEN);
+    text("Distinct entries",460,166);
+    text("Moment invariance",460,193);
+    text("Lean certificate",460,220,GOLD);
+
+    footer("Geometry is generated from arithmetic, not stored imagery.");
+}
+
+// 3. Exact magic-square line scanner.
+
+const roots=[
+    25,269,207,243,
+    239,73,135,297,
+    271,275,89,109,
+    209,127,313,95
+];
+
+const dur=[16,3,2,13,5,10,11,8,
+           9,6,7,12,4,15,14,1];
+
+const lines=[
+    ...Array.from({length:4},(_,i)=>
+        [0,1,2,3].map(j=>4*i+j)),
+    ...Array.from({length:4},(_,j)=>
+        [0,1,2,3].map(i=>4*i+j)),
+    [0,5,10,15],[3,6,9,12]
+];
+
+function square(useAnomaly){
+
+    const A=useAnomaly?roots:dur;
+
+    const power=useAnomaly?
+        1+Math.floor(phase/12)%3:1;
+
+    const k=Math.floor(phase/.95)%10;
+
+    const S=lines[k].reduce(
+        (s,i)=>s+A[i]**power,0
+    );
+
+    const target=lines[0].reduce(
+        (s,i)=>s+A[i]**power,0
+    );
+
+    subtitle(useAnomaly?
+        "Nonproduct anomaly · powers 1, 2 and 3":
+        "Fourth-order magic geometry · ten lines");
+
+    A.forEach((v,i)=>{
+        const x=15+i%4*116;
+        const y=67+(i>>2)*53;
+        const hit=lines[k].includes(i);
+
+        rect(x,y,116,53,hit?GOLD:GRAY);
+
+        text(fmt(v**power),x+8,y+30,
+             hit?GOLD:WHITE);
+    });
+
+    text("POWER "+power,510,100,BLUE,18);
+    text("LINE "+(k+1)+"/10",510,135);
+    text("Sum:",510,170);
+    text(fmt(S),510,195,GOLD,20);
+
+    text(S===target?"MATCH":"DEFECT",
+         510,235,S===target?GREEN:RED,18);
+
+    footer(useAnomaly?
+        "Powers 1 and 3 agree on rows and columns; power 2 does not.":
+        "Illustration: ordinary Dürer square, not a cubic witness.");
+}
+
+// 4. Cubic cancellation.
+
+function cancellation(){
+
+    subtitle("Mean-mediated cancellation: 3mΔ₂ + Δ₃ = 0");
+
+    const D=[
+        -6000,-6016,-8080,-16,
+        -5440,-7920,-6720
+    ];
+
+    const k=step(D.length);
+
+    const q=558*D[k];
+    const c=-q;
+
+    const w=Math.abs(q)/4508640*285;
+
+    text("Mean m = 186",20,87,BLUE,17);
+    text("Coupling 3m = 558",20,113);
+
+    line(380,135,380,254,WHITE);
+
+    rect(380-w*reveal(),154,
+         w*reveal(),33,RED,true);
+
+    rect(380,201,w*reveal(),33,GREEN,true);
+
+    text("3mΔ₂ = "+fmt(q),20,147,RED);
+    text("Δ₃ = "+fmt(c),395,194,GREEN);
+
+    text("Combined defect = 0",
+         245,284,GOLD,20);
+
+    footer("Exact defect pair "+(k+1)+"/7 · opposite contributions.");
+}
+
+// 5. Hypergraph pruning.
+
+function hypergraph(){
+
+    subtitle("Hypergraph 2-core elimination · illustrative geometry");
+
+    const k=step(4);
+
+    for(let i=0;i<4;i++){
+
+        rect(32,82+i*45,210,31,GREEN);
+        rect(42+i*50,70,31,210,BLUE);
+
+        for(let j=0;j<4;j++){
+            dot(57+i*50,97+j*45,4,WHITE);
+        }
+    }
+
+    const extras=[
+        [260,86],[281,147],[265,222]
+    ];
+
+    extras.forEach((p,i)=>{
+
+        if(i<k)return;
+
+        line(207,97+i*45,...p,RED);
+        dot(...p,5,RED);
+    });
+
+    arrow(310,175,425,175,GOLD);
+
+    for(let i=0;i<4;i++){
+
+        rect(460,82+i*45,210,31,GREEN);
+        rect(470+i*50,70,31,210,BLUE);
+
+        for(let j=0;j<4;j++){
+            dot(485+i*50,97+j*45,4,WHITE);
+        }
+    }
+
+    text("Candidate lines",45,297);
+    text("Surviving core",465,297,GREEN);
+
+    footer("Remove degree-one vertices without deleting genuine row/column edges.");
+}
+
+// 6. Search reduction and quantitative charts.
+
+function bars(labels,values,log=false){
+
+    const max=Math.max(
+        ...values.map(x=>log?Math.log10(x+1):x)
+    );
+
+    const h=Math.min(38,235/labels.length);
+
+    labels.forEach((label,i)=>{
+
+        const y=65+i*h;
+
+        const value=log?
+            Math.log10(values[i]+1):values[i];
+
+        const w=max?value/max*310:0;
+
+        text(label,15,y+17);
+
+        rect(235,y,w*reveal(),20,
+             i===step(labels.length)?GOLD:GREEN,true);
+
+        text(fmt(values[i]),565,y+17,WHITE);
+    });
+}
+
+function reduction(){
+
+    subtitle("Exact enumeration → incidence pruning → candidates");
+
+    bars(
+        ["Quadruples","Core lines",
+         "Semimagic arrangements","Diagonal tests",
+         "Full witnesses"],
+        [614597725,1849,36,864,0],
+        true
+    );
+
+    footer("Logarithmic display · counts describe different computational objects.");
+}
+
+// 7. Walsh transform and cancellation.
+
+function walsh(){
+
+    subtitle("Walsh–Hadamard transform · forbidden frequencies");
+
+    const freq=[1,2,3,4,8,12];
+    const sq=[264,574,414,504,506,246];
+
+    for(let i=0;i<16;i++){
+
+        const x=25+(i%4)*48;
+        const y=76+(i>>2)*48;
+
+        const forbidden=freq.includes(i);
+
+        rect(x,y,42,42,
+             forbidden?GOLD:GRAY);
+
+        text(i.toString(2).padStart(4,"0"),
+             x+4,y+25,
+             forbidden?GOLD:WHITE);
+    }
+
+    arrow(240,170,315,170,BLUE);
+
+    const power=1+step(3);
+
+    text("Power "+power,330,79,BLUE,18);
+
+    freq.forEach((f,i)=>{
+
+        const y=98+i*30;
+
+        text("f="+f,330,y+13);
+
+        if(power===2){
+
+            rect(390,y,sq[i]/574*240,
+                 17,GOLD,true);
+
+            text(sq[i],650,y+13);
+
+        }else{
+
+            dot(390,y+8,4,GREEN);
+            text("0",650,y+13,GREEN);
+        }
+    });
+
+    footer("First and third forbidden coefficients vanish; second coefficients survive.");
+}
+
+// 8. Modular sieve.
+
+function sieve(){
+
+    subtitle("V39 · cubic-value patterns surviving local arithmetic");
+
+    const mods=[7,9,13,19,27];
+    const all=[6561,6561,390625,5764801,5764801];
+    const valid=[621,621,3249,60781,233977];
+
+    mods.forEach((m,i)=>{
+
+        const y=74+i*43;
+        const rate=100*valid[i]/all[i];
+
+        text("mod "+m,15,y+15);
+
+        rect(100,y,390,22,GRAY);
+
+        rect(100,y,390*rate/100*reveal(),
+             22,GREEN,true);
+
+        text(rate.toFixed(3)+"%",510,y+15,GOLD);
+        text(fmt(valid[i]),610,y+15);
+    });
+
+    footer("Modulus 13 retains approximately 0.832% of parameter tuples.");
+}
+
+// 9. Eight-parameter reconstruction.
+
+function reconstruct(){
+
+    subtitle("Eight free coordinates determine all sixteen magic values");
+
+    const free=[7,9,10,11,12,13,14,15];
+    const k=step(9);
+
+    for(let i=0;i<16;i++){
+
+        const x=20+i%4*100;
+        const y=70+(i>>2)*52;
+
+        const j=free.indexOf(i);
+
+        const known=j>=0;
+
+        rect(x,y,100,52,known?BLUE:GREEN);
+
+        text(
+            known?"t"+j:"C"+String(i).padStart(2,"0"),
+            x+8,y+21,
+            known?BLUE:GREEN
+        );
+
+        text(
+            known||k>=i%8?dur[i]:"?",
+            x+8,y+42,WHITE
+        );
+    }
+
+    text("Example: Dürer values",450,95,GOLD);
+    text("8 free coordinates",450,133,BLUE);
+    text("8 reconstructed",450,164,GREEN);
+    text("Integer coefficients",450,195);
+    text("No denominators",450,226);
+    text("Magic sum = 34",450,257,GOLD);
+
+    footer("Ordinary magic-value regression; the perfect-cube requirement remains open.");
+}
+
+// 10. Jacobian rank.
+
+function jacobian(){
+
+    subtitle("Local Jacobian rank · primitive cubic-value patterns");
+
+    const mods=[7,9,13,19,27];
+    const full=[250,0,2212,51486,0];
+    const singular=[370,620,1036,9294,233976];
+
+    mods.forEach((m,i)=>{
+
+        const y=75+i*43;
+
+        const f=full[i]/(full[i]+singular[i]);
+
+        text("mod "+m,15,y+15);
+
+        rect(110,y,390*f,23,GREEN,true);
+        rect(110+390*f,y,390*(1-f),
+             23,RED,true);
+
+        text((100*f).toFixed(2)+"%",
+             520,y+15);
+    });
+
+    text("Full rank",120,302,GREEN);
+    text("Rank deficient",300,302,RED);
+
+    footer("Characteristic three makes the ordinary cubic Jacobian vanish.");
+}
+
+// 11. Ternary arithmetic.
+
+function ternary(){
+
+    subtitle("The signed ternary alphabet: −1, 0, +1");
+
+    const k=step(3);
+    const vals=[-1,0,1];
+
+    vals.forEach((v,i)=>{
+
+        const x=115+i*240;
+
+        rect(x-55,91,110,78,
+             i===k?GOLD:GRAY);
+
+        text(v,x-10,140,
+             i===k?GOLD:WHITE,30);
+
+        arrow(x,177,x,211,BLUE);
+
+        text("mod 7: "+((v+7)%7),
+             x-55,235,GREEN);
+
+        text("mod 9: "+((v+9)%9),
+             x-55,263,BLUE);
+    });
+
+    footer("Both enumerations yield 621 patterns; exact set correspondence needs proof.");
+}
+
+// 12. Certificate pipeline.
+
+function pipeline(){
+
+    subtitle("From candidate arithmetic to a verified mathematical statement");
+
+    const labels=[
+        "Generate",
+        "Exact test",
+        "Witness",
+        "Lean",
+        "Audit"
+    ];
+
+    const active=step(labels.length);
+
+    labels.forEach((l,i)=>{
+
+        const x=15+i*148;
+
+        rect(x,125,125,65,
+             i===active?GOLD:GRAY);
+
+        text(l,x+10,160,
+             i===active?GREEN:WHITE);
+
+        if(i<labels.length-1){
+            arrow(x+125,157,x+147,157,BLUE);
+        }
+    });
+
+    text("No numerical near-misses",20,237);
+    text("No sorryAx",20,262,GREEN);
+    text("No unsupported prize claim",20,287,GOLD);
+
+    footer("A certificate establishes its statement, not historical priority.");
+}
+
+// 13. Degenerate rational-point generation.
+
+function degeneracy(){
+
+    subtitle("V38 · algebraic abundance is not arithmetic usefulness");
+
+    const count=Math.min(
+        300,Math.floor(phase%8*40)
+    );
+
+    for(let i=0;i<count;i++){
+
+        const x=35+(i*173%440);
+        const y=80+(i*97%210);
+
+        dot(x,y,2,"#555");
+    }
+
+    rect(25,70,465,230,GRAY);
+
+    arrow(510,180,565,180,GOLD);
+
+    dot(650,180,9,GREEN);
+
+    text("509,600 points",35,64);
+    text("1 original set",575,215,GREEN);
+
+    footer("No new distinct positive semimagic entry set emerged.");
+}
+
+// 14. Taxicab product wall.
+
+function taxicab(){
+
+    subtitle("Taxicab product constructions · twelve-line wall");
+
+    for(let i=0;i<12;i++){
+
+        const x=25+(i%6)*115;
+        const y=85+Math.floor(i/6)*65;
+
+        rect(x,y,100,45,GREEN);
+
+        text("Line "+(i+1),x+10,y+27,GREEN);
+    }
+
+    text("379,212 distinct-product configurations",
+         25,245,WHITE,17);
+
+    text("0 successful diagonal transversals",
+         25,280,RED,17);
+
+    footer("Empirical limitation of the tested product family, not a universal theorem.");
+}
+
+// Select the visualization appropriate to
+// the currently narrated chapter.
+
+function paint(){
+
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,760,340);
+
+    const heading=title();
+
+    text(
+        heading.length>92?
+        heading.slice(0,89)+"…":heading,
+        15,22,WHITE,13
+    );
+
+    line(15,31,745,31,GRAY);
+
+    switch(selected){
+
+        case 0: cube();break;
+        case 1: reduction();break;
+        case 2: reduction();break;
+        case 3: cycle();break;
+        case 4: cube();break;
+        case 5: square(false);break;
+        case 6: pipeline();break;
+        case 7: taxicab();break;
+        case 8: hypergraph();break;
+        case 9: reduction();break;
+        case 10: square(true);break;
+        case 11:
+            if(Math.floor(phase/12)%2)
+                cancellation();
+            else walsh();
+            break;
+        case 12: degeneracy();break;
+        case 13:
+            if(Math.floor(phase/12)%2)
+                sieve();
+            else reconstruct();
+            break;
+        case 14: jacobian();break;
+        case 15: ternary();break;
+        case 16: cycle();break;
+        case 17: pipeline();break;
+        case 18: reconstruct();break;
+        case 19: pipeline();break;
+        case 20: pipeline();break;
+        case 21: cycle();break;
+        default: cycle();
+    }
+}
+
+// Animation follows the chapter's audio clock.
+// This provides chapter-level synchronization,
+// not word-level forced alignment.
+//
+// While audio is paused, manual exploration
+// remains animated unless animation is disabled.
+
+function tick(now){
+
+    if(!paper.hidden&&!document.hidden&&animation){
+
+        if(now-lastTime>=40){
+
+            if(!a.paused&&a.readyState>=2){
+                phase=a.currentTime;
+            }else{
+                phase+=Math.min(
+                    .1,(now-lastTime)/1000
+                );
+            }
+
+            lastTime=now;
+            paint();
+        }
+    }
+
+    requestAnimationFrame(tick);
+}
+
+selectChapter(0,false);
+
+message("Piper ready · PLAY ALL or select a chapter.");
+
+requestAnimationFrame(tick);
+
+// Optional direct presentation link:
+// ultra_proof_page_extended.html#whitepaper
+//
+// Browsers generally require a user click
+// before starting audible media.
+
+if(location.hash==="#whitepaper"){
+    $("wpopen").click();
+}
+
+console.log(
+    "[CONTRARY] Presentation initialized:",
+    sections.length,"chapters"
+);
+
+})();
+</script>
