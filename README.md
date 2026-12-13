@@ -25,12 +25,14 @@
 | HypertimeCrystalAll.lean | `HypertimeCrystalAll.hypertime_crystal_all_master_theorem` | perfect tetramagic nonary hypertime-crystal, 5D, side 9^20, F9-linear: the four magic sums of powers 1-4 on every line of EVERY direction of GF(9)^5 and on every ordinary unbroken diagonal (no Mathlib; `lean HypertimeCrystalAll.lean`). Announcement: KRTAYLOR_HYPERTIME_CRYSTAL_EVERY_DIRECTION.txt |
 | HypertimeCrystalF9.lean | `HypertimeCrystalF9.hypertime_crystal_f9_power_sum_theorem` | the smaller crystal, side 9^8: the four magic sums on every line of 34 directions (no Mathlib). 40 key numbers: KRTAYLOR_PERFECT_TETRAMAGIC_NONARY_HYPERTIME_CRYSTAL.txt |
 | UnifiedMultimagic.lean | `UnifiedMultimagic.unified_multimagic_master_theorem` | dual-distance multimagic invariants: pentamagic 3D cube, tetramagic tesseract, Sierpinski S_8 and T_12, harmonic design on S^11 (zero dependencies) |
+| hexagon/MagicHexagonOrder11.lean | `magic_hexagon_order_eleven` | a magic hexagon of order 11: the 331 cells of the centred hexagon of side 11 hold -165..165, each once, and all 63 rows sum to 0 (no Mathlib; also in Rocq: hexagon/MagicHexagonOrder11.v). Beyond the largest order in the published list (order 10). See hexagon/README.md |
 
 The order-128 perfect trimagic cube: https://github.com/k-rahim-taylor/perfect-trimagic-cube-128-lean
 
 ## Check it without installing anything
 - **[ultra_proof_page.html](https://k-rahim-taylor.github.io/perfect-multimagic-cubes-lean/ultra_proof_page.html)**: one 28 KB page, no network, no outside code. It rebuilds every cube from its witness integers in your browser and adds up the lines in front of you.
 - `cubes/`: the perfect trimagic cubes of orders 64 and 128 as plain numbers, with a 36-line checker (`python3 check_cube_txt.py FILE`).
+- `series/`: magic series and magic squares: #semi-magic = (n!)^2 x #orthogonal pairs of partitions into magic series, counted for n = 3 and 4, and two sets with the same number of series but different numbers of squares (`python3 series/series.py`, `python3 series/cex.py`).
 - `paper/PAPER.md`: the paper (results, method, how to check); `paper/THE_CONTRARY_WHO_MADE_THE_CUBE_LAUGH.md`: the note on humour as method; `good_wins/GoodWins.lean`: the repeated-game theorems (needs Mathlib).
 
 ## Build
@@ -44,4 +46,4 @@ The order-128 perfect trimagic cube: https://github.com/k-rahim-taylor/perfect-t
 - PerfectTetramagicCube2048.lean: `5fa206615edd0daeefc1e571f758dd1c7be600e0efeb2a9e2885e8673385c4fd`
 - PerfectTetramagicCube4096.lean: `56f030792a2061f2f682dbd1f5b6cad2fe22c57832cfd4c837bb540830f6d588`
 - UnifiedMultimagic.lean: `e28de9499011194055a2bf69038daa637402e056e6b9a4dd04fe8cda35dd5608`
-- index.html: `bfb41f3c4b115f80ddfbf700e799ea58c4bdfa29e322b935a1fffaa56b253cdf`
+- index.html: `ee8cb310c938b9c4a38317be26e31f04128fa2c640aef46d01aba20a351f86e5`

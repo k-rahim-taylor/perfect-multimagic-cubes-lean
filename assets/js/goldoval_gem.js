@@ -18,7 +18,7 @@
 //   Quality: P.quality scales passes 1-4; P.autoQ steps it down when the frame rate stays under 28.
 
 // The shape registry. Each entry is everything the template needs; a new proven shape is one more entry at the end.
-//   id, name, sub (one plain line), solid (cube | prism6 | tetrix | gasket | sphere | torus | knot), dim, field, order or
+//   id, name, sub (one plain line), solid (cube | prism6 | hexplate | tetrix | gasket | sphere | torus | knot), dim, field, order or
 //   orders [{label, sub, lean}] (a picker: the picture is the same, the text changes), power (highest power), dirs: up to three
 //   colour families [{label, vecs (integer vectors) | sub (sub-gasket level) | circle}], lean {file, text, status}, opt {...}.
 //   Derived for older readers: fam (the three labels), ndirs (number of directions), powers ("1–3").
@@ -50,6 +50,7 @@ const GEM_LEAN = {
  "tet12": "FField.rowIndep A_tet12 ∧\n(∀ m : Fin 3, FField.hasDualMinDist (H_tet12 (mask2 m)) 4)",
  "s11": "FField.rowIndep A_s11 ∧\n(∀ {k : Nat} (cols : Fin k → Fin 6), (∀ a b, cols a = cols b → a = b) →\n  FField.hasDualMinDist (fun u j => A_s11 u (cols j)) (k + 1)) ∧\n(∀ (c m : Fin 6 → F13),\n  FField.hammingWeight c ≤ 3 →\n  FField.hammingWeight m ≤ 3 →\n  (∃ i0 : Fin 6, m i0 ≠ FField.zero) →\n  ∀ (off : F13) (χ : F13 → Int),\n    sumListInt (finList 13) χ = 0 →\n    sumListInt (FField.allVecs (finList 13) 6) (fun k =>\n      χ (FField.add (FField.sumFin (fun j => FField.mul (s11CombinedFreq c m j) (k j))) off)) = 0) ∧\n(∀ (c : Fin 6 → Int) (ρ2 : Int),\n  sumListInt (finList 6) c = 0 → sumListInt (finList 6) (fun a => c a * ρ2) = 0)",
  "timecrystal": "theorem hypertime_crystal_all_master_theorem :\n    FField.rowIndep A_all ∧\n    (∀ v : Fin 5 → F9, (v ≠ fun _ => FField.zero) → FField.hasDualMinDist (H_all v) 5) ∧\n    (∀ v : Fin 5 → F9, (v ≠ fun _ => FField.zero) → tetramagicAll v) ∧\n    tetramagicAll knotMod3 ∧ tetramagicAll knotZ ∧ tetramagicAll knotZMirror ∧\n    (∀ (pat : Fin 5 → Step), (∃ i, pat i ≠ Step.fixed) → ∀ x : Fin 5 → Nat,\n      diagSum pat x 1 = magic1 ∧ diagSum pat x 2 = magic2 ∧\n      diagSum pat x 3 = magic3 ∧ diagSum pat x 4 = magic4)\n    -- (one clause shortened; full text in HypertimeCrystalAll.lean)",
+ "hexagon11": "theorem magic_hexagon_order_eleven :\n    hex11.map (fun c => (c.1, c.2.1)) = grid11 ∧ hex11.length = 331 ∧\n    ((List.range 331).map (fun (i : Nat) => (i : Int) - 165)).all (fun v => (hex11.map (fun c => c.2.2)).count v == 1) = true ∧\n    ∀ d : Nat, d < 3 → ∀ i : Nat, i < 21 → rowSum d ((i : Int) - 10) = 0",
  "trefoil": "theorem hypertrefoil_f13_master_theorem :\n    FField.rowIndep A_trefoil ∧\n    (∀ j : Fin 4, FField.hasDualMinDist (H_trefoil (axisDir j)) 4) ∧\n    FField.hasDualMinDist (H_trefoil trefoilDir) 4 ∧\n    FField.hasDualMinDist (H_trefoil mirrorTrefoilDir) 4"
 };
 const MASTER = "ultra/UltraFunnyUnifiedMultiMagic.lean · ultra_funny_unified_multimagic", OK = "Checked by Lean: a conjunct of ultra_funny_unified_multimagic (build of 2026-12-09 03:58: rc 0, errors 0; axioms propext, Classical.choice, Quot.sound; no sorry, no native_decide).", CERT = " What it certifies is the algebra (row independence and dual distance); the file says this does not by itself state that the full object is built.";
@@ -101,7 +102,11 @@ export const GEM_SHAPES = [
   { id: "sphere11", name: "Hypersphere", sub: "Harmonic multimagic hypersphere on S¹¹ ⊂ ℝ¹² over GF(13): 13⁶ = 4,826,809 points of the Clifford torus T⁶", solid: "sphere", dim: 12, field: "GF(13)", order: 4826809, power: 3,
     dirs: [{ label: "Torus circles 1 and 2 (picture only)", circle: [0, 1] }, { label: "Torus circles 3 and 4 (picture only)", circle: [2, 3] },
       { label: "Torus circles 5 and 6 (picture only)", circle: [4, 5] }],
-    lean: { file: MASTER, text: GEM_LEAN.s11, status: OK + CERT + " The six circles drawn stand for the six circle coordinates of T⁶; they are a picture, not part of the statement." } }
+    lean: { file: MASTER, text: GEM_LEAN.s11, status: OK + CERT + " The six circles drawn stand for the six circle coordinates of T⁶; they are a picture, not part of the statement." } },
+  { id: "magichex11", name: "Magic hexagon", sub: "Magic hexagon of order 11: the 331 cells of the centred hexagon of side 11 hold −165 … 165, each once; all 63 rows (21 in each of 3 directions) sum to 0. Point antisymmetric: v(−q, −r) = −v(q, r)", solid: "hexplate", dim: 2, field: "ℤ (consecutive integers −165 … 165)", order: 11, power: 1,
+    dirs: [{ label: "Rows r = const (21)", vecs: [[1, 0]] }, { label: "Rows q = const (21)", vecs: [[0, 1]] }, { label: "Rows q + r = const (21)", vecs: [[1, -1]] }],
+    lean: { file: "hexagon/MagicHexagonOrder11.lean (and hexagon/MagicHexagonOrder11.v, Rocq)", text: GEM_LEAN.hexagon11,
+      status: "Checked by Lean on 2026-12-13 (v4.37.0-rc2, no Mathlib): axioms propext, Classical.choice, Quot.sound; no sorry, no native_decide. The Rocq file closes under the global context. Order 11 is beyond the largest order in the published list (order 10, 2026-09-28); nothing more is claimed." } }
 ];
 for (const e of GEM_SHAPES) { e.fam = e.dirs.map(f => f.label); e.ndirs = e.ndirs || (e.dirs === CUBE3_DIRS ? 7 : e.solid === "sphere" ? 6 : e.dirs.reduce((s, f) => s + (f.vecs ? f.vecs.length : 1), 0)); e.powers = "1–" + e.power; }
 
@@ -568,6 +573,19 @@ export function createGemWorld(THREE, renderer, opts = {}) {
     return genericDef([new THREE.Mesh(hexPrismGeo(R, L, .22), glass)], fams, { minY: -ap, thickN: .45, reach: R * .2,
       starAt: (k, phase) => { const t = phase * .2 + k * TAU / 3; return [Math.cos(t) * R * .45, Math.sin(t) * R * .45, (k - 1) * L * .4]; } }); }
 
+  // magic hexagon: a thin glass plate shaped like the centred hexagon (corners at 0°, 60°, ...), facing the viewer; its line
+  // families are its rows: r = const (0°), q = const (60°), q + r = const (120°); 7 sample rows each, clipped to the plate
+  function buildHexPlate(e) { const R = 2.05, L = .2, ap = R * Math.cos(Math.PI / 6), A = ap * .9;
+    const D = [[1, 0], [.5, Math.sqrt(3) / 2], [-.5, Math.sqrt(3) / 2]];
+    const clip = (c, d) => { let t0 = -1e9, t1 = 1e9; for (let k = 0; k < 6; k++) { const an = Math.PI / 6 + k * Math.PI / 3, nx = Math.cos(an), ny = Math.sin(an), nc = nx * c[0] + ny * c[1], nd = nx * d[0] + ny * d[1];
+        if (Math.abs(nd) < 1e-9) continue; const t = (A - nc) / nd; if (nd > 0) t1 = Math.min(t1, t); else t0 = Math.max(t0, t); } return [t0, t1]; };
+    const fams = [0, 1, 2].map(f => { const d = D[f], n = [-d[1], d[0]], lines = [];
+      if ((famOf(e, f).vecs || []).length) for (const s of [-.75, -.5, -.25, 0, .25, .5, .75]) { const c = [n[0] * s * A, n[1] * s * A], [t0, t1] = clip(c, d);
+        lines.push([[c[0] + d[0] * t0, c[1] + d[1] * t0, (f - 1) * L * .3], [c[0] + d[0] * t1, c[1] + d[1] * t1, (f - 1) * L * .3]]); }
+      return { lines, ctr: p => [p[0], p[1], -.3] }; });
+    return genericDef([new THREE.Mesh(hexPrismGeo(R, L, .12), glass)], fams, { minY: -ap, thickN: .8, reach: R * .14,
+      starAt: (k, phase) => { const t = phase * .2 + k * TAU / 3; return [Math.cos(t) * R * .5, Math.sin(t) * R * .5, 0]; } }); }
+
   // Sierpinski gasket S_8 as a thick glass plate (drawn to level 3: 27 solid triangles); its line families are sub-gaskets:
   // the outlines of the sub-triangles of a level (2: the 9 sub-gaskets of 729 cells, 4: the 81 of 81 cells, 6: the 729 of 9 cells)
   function gasketTris(A, B, C, lv, out) { if (!lv) { out.push([A, B, C]); return out; } const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -594,7 +612,7 @@ export function createGemWorld(THREE, renderer, opts = {}) {
 
   // --- every registry entry through its builder (knot, torus and tetrix are bespoke and exist once each)
   const used = new Set(), BUILD = { knot: () => knotDef, torus: () => torusDef, tetrix: () => tetrixDef,
-    cube: e => e.dim === 4 ? buildCube4(e) : buildCube3(e), prism6: buildPrism6, gasket: buildGasket, sphere: buildSphere };
+    cube: e => e.dim === 4 ? buildCube4(e) : buildCube3(e), prism6: buildPrism6, hexplate: buildHexPlate, gasket: buildGasket, sphere: buildSphere };
   for (const e of GEM_SHAPES) { let def = (BUILD[e.solid] || BUILD.sphere)(e);
     if (used.has(def)) { console.warn("goldoval_gem: the bespoke solid " + e.solid + " exists once; entry " + e.id + " is drawn as a sphere"); def = buildSphere(e); }
     used.add(def); def.entry = e; addShape(def); }
