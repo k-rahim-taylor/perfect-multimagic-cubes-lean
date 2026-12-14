@@ -721,6 +721,17 @@ svg.bars{width:100%;height:auto;overflow:visible}
 .inf-gk{color:#6ee7b7;letter-spacing:.06em;text-transform:uppercase}
 #app.gold .inf-uni .c-yel,#app.gold .inf-deep .c-yel{color:#F5C542}
 
+
+/* HYPERTIME tab (12-13; add_hypertime_tab_2612.py) */
+#hyperBtn{height:max(30px,3.8vmin);margin-left:.5em;border-radius:99em;padding:0 1.1em;font-weight:700;letter-spacing:.04em;background:linear-gradient(135deg,rgba(82,229,255,.28),rgba(214,107,255,.28));border:1px solid rgba(120,210,255,.45);color:#fff;cursor:pointer}
+#hyperBtn:hover,#hyperBtn:focus-visible{box-shadow:0 0 16px rgba(82,229,255,.45);outline:none}
+#app.gold #hyperBtn{background:linear-gradient(135deg,rgba(16,185,129,.35),rgba(245,197,66,.25));border-color:#6ee7b7}
+#hyperOv{position:fixed;inset:0;z-index:2147483000;background:#02030a;display:none}
+#hyperOv.open{display:block}
+#hyperOv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#hyperOv .hyperBar{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:2}
+#hyperOv .hyperBar a,#hyperOv .hyperBar button{font:600 12px/1 system-ui,sans-serif;color:#eaf4ff;background:rgba(8,12,28,.78);border:1px solid rgba(110,210,255,.35);border-radius:99em;padding:8px 14px;text-decoration:none;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -779,6 +790,7 @@ svg.bars{width:100%;height:auto;overflow:visible}
     <div id="tog" role="group" aria-label="Style">
       <button data-m="m1" aria-pressed="true">3B1B</button><button data-m="m2" aria-pressed="false">ThingyExplainr</button><button data-m="gold" aria-pressed="false">GOLDOVAL</button>
     </div>
+    <button id="hyperBtn" title="Hypertime crystal: the 4D folding engine, full screen">HYPERTIME</button>
   </div>
   <div id="foot">Styles inspired by 3Blue1Brown and Kurzgesagt; not affiliated with either.</div>
   <!-- GOLDOVAL:html -->
@@ -85909,6 +85921,14 @@ SC.inf_universe = (c, m) => { const { k, tb, t } = c, pr = infPr(m, k, tb);
 };
 function NAR_INF_MAX(tb, k) { return k === 3 ? Math.min(149, 20 + tb * 9) : 149; }
 
+
+/* HYPERTIME tab (add_hypertime_tab_2612.py) */
+(() => { const ov = $("hyperOv"), fr = $("hyperFr"), btn = $("hyperBtn"), x = $("hyperX"); if (!ov || !btn) return;
+  const open = () => { try { pause(); } catch (e) {} fr.src = "hypertime_multimagic.html"; ov.classList.add("open"); x.focus(); };
+  const close = () => { ov.classList.remove("open"); fr.src = "about:blank"; btn.focus(); };
+  btn.addEventListener("click", open); x.addEventListener("click", close);
+  addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("open")) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
+})();
 setStyle(S.mode); APP.classList.toggle("m1", S.mode === "m1"); APP.classList.toggle("m2", S.mode === "m2");
 document.querySelectorAll("#tog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === S.mode)));
 buildSegs(); setTitleText(); buildOverlay();
@@ -85930,5 +85950,6 @@ if (RENDER) {
 }
 
 </script>
+<div id="hyperOv" role="dialog" aria-modal="true" aria-label="Hypertime crystal"><iframe id="hyperFr" title="Hypertime crystal"></iframe><div class="hyperBar"><a href="hypertime_multimagic.html" target="_blank" rel="noopener">open in a new tab ↗</a><button id="hyperX" aria-label="Close the hypertime crystal">✕ back to the story</button></div></div>
 </body>
 </html>
