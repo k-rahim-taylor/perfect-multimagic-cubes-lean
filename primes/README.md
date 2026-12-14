@@ -50,3 +50,37 @@ cd primes && coqc -Q . P OddPrimeMultimagicCubes.v
 It prints "Closed under the global context" for each main theorem.
 
 Both files open with the proof retold as an Alice-in-Wonderland joke whose punch line is the main theorem, `perfectCube`.
+
+# Every large power of every prime, in every base (Lean 4 + Rocq)
+
+`LargePowerMultimagicCubes.lean` and `LargePowerMultimagicCubes.v` prove the same theorems, with the same names. The check outputs are
+`LargePower_CHECK_lean437.txt` and `LargePower_CHECK_rocq901.txt`.
+
+## What is proved
+Let `Magic P n` mean: a Boyer-perfect P-multimagic cube of order n exists (a bijection onto 1..n³ with equal sums of k-th powers, k = 1..P, on
+all 3n² + 6n + 4 lines).
+
+| Theorem | Statement |
+|---|---|
+| `sufficient` | For a prime p, if 27·(3d)^P·p^P + 1 < p^d, a linear digit map gives `Magic P (p^d)`: there are more good choices than bad lines. |
+| `compose` | `Magic P n` and `Magic P m` give `Magic P (n·m)` (product construction). |
+| `fromSeeds` | Orders p^a and p^(a+1) give `Magic P (p^d)` for every d ≥ a(a+1): two neighbouring exponents reach every large total. |
+| `allLargePowers` | For every prime p and every P, all sufficiently large powers p^d carry a perfect P-multimagic cube. |
+| `anyBase` | The same for every integer base b > 1. |
+| `ratioToOne` | Orders exist within any ratio above a target size. |
+| `largeOrders` | The prime, base and ratio results together. |
+| Certificates | `cert3_5`, `cert5_4`, `cert7_4`, `cert5_6`, `cert7_6`, `cert3_8`, `curveSeeds`: explicit cubes of orders 3^5, 5^4, 7^4, 5^6, 7^6, 3^8 and 11^3, each checked along all 13 line directions by a checker proved sound once. |
+
+## Checks
+- **Lean** v4.37.0-rc2 with this repository's Mathlib: exit 0, no errors. The axioms are only `propext`, `Classical.choice` and
+  `Quot.sound`.
+- **Rocq** 9.0.1: 31 of 31 main results closed under the global context.
+
+## What is NOT claimed
+- An optimal threshold.
+- The borderline cases (p, m, P) = (3, 7, 4) and (7, 5, 4). They remain open: 2·10^8 candidates each were searched with none found, which is
+  not a proof either way.
+- Pandiagonal (Nasik) lines.
+- Novelty against all literature.
+
+Both files open with the proof retold as an Alice-in-Wonderland joke whose punch line is `allLargePowers`.
