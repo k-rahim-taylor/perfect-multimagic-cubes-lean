@@ -1,0 +1,4 @@
+Lean v4.37.0-rc2 + Mathlib; master file Moonshots_Ultra_Funny_Unified_Multi_Magic.lean and Moonshots/M1..M7.lean
+errors: 0
+'MoonshotsUltraFunnyUnifiedMultiMagic.moonshots_ultra_funny_unified_multimagic' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms lines in the master file: 103
